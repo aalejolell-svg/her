@@ -14,6 +14,7 @@ import media
 import memory
 import onboarding
 import phrases
+import initiative
 import presence
 import silence
 import privacy
@@ -93,8 +94,14 @@ def main():
     silence.her_said(hello)   # "¿cómo te fue en la entrevista?" también cuenta como pregunta
     reminders.start(lambda text: speak.say(voice, text))   # después del saludo: lo vencido se avisa en orden
 
+    def said_alone(text):   # función 27: lo que dijo por iniciativa queda en la charla y el cerebro lo sabe
+        chats.log_turn("her", text)
+        memory._notes.append(f"hace un momento, por tu cuenta, le dijiste a ale: «{text}»")
+    initiative.start(lambda text: speak.say(voice, text), said_alone)
+
     try:
         for event, audio in vad.listen():
+            initiative.touch()   # alguien habla: la iniciativa espera
             if event == "start":
                 print("🎙  ...", end="", flush=True)
                 threading.Thread(target=transcribe.wake, args=(stt,), daemon=True).start()
@@ -154,6 +161,7 @@ def main():
             chats.log_turn("ale", text, private)
             chats.log_turn("her", answer, private)
             silence.her_said(answer)
+            initiative.touch()
             if first_time and onboarding.check_done():
                 first_time = False
             if after:
