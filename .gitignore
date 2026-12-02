@@ -4,3 +4,4 @@ __pycache__/
 models/
 her.db
 ui_state.json
+.hud-profile/

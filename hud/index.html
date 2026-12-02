@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Her — núcleo</title>
+  <style>
+    /* Igual que el HUD del Jarvis viejo (apps/desktop/src/renderer/index.html), salvo el fondo:
+       el viejo era transparente encima del escritorio; acá es una ventana común con el fondo
+       oscuro que usaba el simulador del viejo (dev/index.html, desk=dark). */
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(ellipse at 30% 40%, #0d1420, #04060a 70%); }
+    #stage { position: fixed; inset: 0; }
+    #veil { position: fixed; inset: 0; background: #05080D; opacity: 0; pointer-events: none; transition: none; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <div id="stage"><div id="veil"></div></div>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
