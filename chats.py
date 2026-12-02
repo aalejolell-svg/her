@@ -20,13 +20,22 @@ SESSION = datetime.now().strftime("%Y-%m-%d %H:%M:%S")   # esta ejecución de He
 def _db():
     con = sqlite3.connect(DB)
     con.execute("CREATE TABLE IF NOT EXISTS turns (id INTEGER PRIMARY KEY, ts TEXT DEFAULT CURRENT_TIMESTAMP, "
-                "session TEXT, who TEXT, text TEXT)")
+                "session TEXT, who TEXT, text TEXT, private INTEGER DEFAULT 0)")
+    if "private" not in [c[1] for c in con.execute("PRAGMA table_info(turns)")]:   # base de antes de privacidad
+        con.execute("ALTER TABLE turns ADD COLUMN private INTEGER DEFAULT 0")
     return con
 
 
-def log_turn(who, text):
+def log_turn(who, text, private=False):
     with _db() as con:
-        con.execute("INSERT INTO turns (session, who, text) VALUES (?, ?, ?)", (SESSION, who, text))
+        con.execute("INSERT INTO turns (session, who, text, private) VALUES (?, ?, ?, ?)",
+                    (SESSION, who, text, int(private)))
+
+
+def mark_last_private():
+    """'Eso es privado': el último intercambio (ale y Her) pasa a privado."""
+    with _db() as con:
+        con.execute("UPDATE turns SET private = 1 WHERE id IN (SELECT id FROM turns ORDER BY id DESC LIMIT 2)")
 
 
 def last_chat():
@@ -36,7 +45,7 @@ def last_chat():
                           "GROUP BY session ORDER BY max(ts) DESC LIMIT 1", (SESSION,)).fetchone()
         if not row:
             return None
-        lines = con.execute("SELECT who, text FROM turns WHERE session = ? ORDER BY id DESC LIMIT ?",
+        lines = con.execute("SELECT who, text FROM turns WHERE session = ? AND private = 0 ORDER BY id DESC LIMIT ?",
                             (row[0], LAST_LINES)).fetchall()[::-1]
     ended = datetime.fromisoformat(row[1] + "+00:00").astimezone().replace(tzinfo=None)   # SQLite guarda en UTC
     return ended, [f"{'ale' if w == 'ale' else 'vos'}: {t}" for w, t in lines]

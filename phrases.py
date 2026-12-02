@@ -48,7 +48,8 @@ def add(kind, text):
 def prompt_block():
     with _db() as con:
         mine = [t for (t,) in con.execute("SELECT text FROM phrases WHERE kind = 'frase'")]
-    return "Tus frases y muletillas propias (usalas de vez en cuando, sin abusar): " + " / ".join(mine)
+    return ("Tus frases y muletillas propias (usá como mucho una cada cuatro o cinco respuestas, y no siempre la "
+            "misma): " + " / ".join(mine))
 
 
 def joke():

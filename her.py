@@ -15,6 +15,7 @@ import memory
 import onboarding
 import phrases
 import presence
+import privacy
 import reminders
 import speak
 import transcribe
@@ -26,8 +27,8 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (presence.handle, confirm.handle, reminders.handle, memory.handle, journal.handle, phrases.handle,
-         media.handle, apps.handle)
+LOCAL = (presence.handle, privacy.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
+         phrases.handle, media.handle, apps.handle)
 
 
 def already_running():
@@ -105,6 +106,7 @@ def main():
             t = time.perf_counter()
             answer, after = local_command(text)
             facts_ms = 0
+            private = False
             if answer:
                 who = "local"
                 log.info(f"Orden: {answer!r}")
@@ -112,14 +114,21 @@ def main():
                 facts = world.context(text)   # hora siempre; clima si preguntás
                 facts_ms = (time.perf_counter() - t) * 1000
                 t = time.perf_counter()
-                facts += "".join(f"\n[Memoria: {n}.]" for n in memory.take_notes())   # lo que se olvidó
-                answer, who = brain.ask(f"{text}\n{facts}")
-                answer = memory.extract(answer)   # las líneas RECORDAR se guardan y no se dicen
+                private = privacy.is_private(text)
+                if private:   # salud, plata, claves, íntimo o marcado: solo Qwen, nunca Claude
+                    answer, who = brain.ask_local(f"{text}\n{facts}", memory.private_block())
+                else:
+                    facts += "".join(f"\n[Memoria: {n}.]" for n in memory.take_notes())   # lo que se olvidó
+                    answer, who = brain.ask(f"{text}\n{facts}")
+                saved = memory.TAG.search(answer)
+                answer = memory.extract(answer, private)   # las líneas RECORDAR se guardan y no se dicen
+                if private and not saved and not text.rstrip().endswith("?"):
+                    memory.add("ale dijo: " + text, private=True)   # Qwen no siempre marca qué recordar
             brain_ms = (time.perf_counter() - t) * 1000
-            print(f"💬 Her ({who}): {answer}")
+            print(f"💬 Her ({who}{', privado' if private else ''}): {answer}")
             voice_ms = speak.say(voice, answer)
-            chats.log_turn("ale", text)
-            chats.log_turn("her", answer)
+            chats.log_turn("ale", text, private)
+            chats.log_turn("her", answer, private)
             if first_time and onboarding.check_done():
                 first_time = False
             if after:

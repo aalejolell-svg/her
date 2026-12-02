@@ -12,7 +12,7 @@ log = logging.getLogger("memory")
 
 DB = Path(__file__).parent / "her.db"
 MAX_IN_PROMPT = 150   # datos que ve el cerebro al arrancar (los más nuevos)
-TAG = re.compile(r"^\s*RECORDAR:\s*(.+?)\s*$", re.M | re.I)
+TAG = re.compile(r"\s*RECORDAR:\s*(.+?)\s*$", re.M | re.I)   # Qwen a veces lo pone en la misma línea
 EXPLICIT = re.compile(r"^(?:\w+,\s*)?(?:acord[aá]te|record[aá]|no te olvides|anot[aá]|guard[aá]|sab[eé])"
                       r"(?: de)? que\s+(.+?)[.!]*$", re.I)
 INSTRUCTION = ("Cuando ale te cuente algo de su vida que valga recordar (nombres, gustos, planes, fechas, cómo "
@@ -23,40 +23,61 @@ INSTRUCTION = ("Cuando ale te cuente algo de su vida que valga recordar (nombres
 def _db():
     con = sqlite3.connect(DB)
     con.execute("CREATE TABLE IF NOT EXISTS facts (id INTEGER PRIMARY KEY, text TEXT, "
-                "created TEXT DEFAULT CURRENT_TIMESTAMP)")
+                "created TEXT DEFAULT CURRENT_TIMESTAMP, private INTEGER DEFAULT 0)")
+    if "private" not in [c[1] for c in con.execute("PRAGMA table_info(facts)")]:   # base de antes de privacidad
+        con.execute("ALTER TABLE facts ADD COLUMN private INTEGER DEFAULT 0")
     return con
 
 
-def add(text):
+def add(text, private=False):
     text = text.strip().rstrip(".")
     if not text:
         return False
     with _db() as con:
         if con.execute("SELECT 1 FROM facts WHERE lower(text) = lower(?)", (text,)).fetchone():
             return False
-        con.execute("INSERT INTO facts (text) VALUES (?)", (text,))
-    log.info(f"Recuerdo nuevo: {text!r}")
+        con.execute("INSERT INTO facts (text, private) VALUES (?, ?)", (text, int(private)))
+    log.info(f"Recuerdo nuevo{' (privado)' if private else ''}: {text!r}")
     return True
 
 
-def facts():
+def facts(private=None):
+    """Todos, o solo los privados (True) / solo los que puede ver Claude (False)."""
+    where = "" if private is None else f" WHERE private = {int(private)}"
     with _db() as con:
-        return con.execute("SELECT id, text FROM facts ORDER BY id").fetchall()
+        return con.execute(f"SELECT id, text FROM facts{where} ORDER BY id").fetchall()
 
 
 def prompt_block():
-    """Para el system prompt: la instrucción y lo que ya sabe de ale."""
-    known = facts()[-MAX_IN_PROMPT:]
+    """Para el system prompt: la instrucción y lo que ya sabe de ale (sin lo privado: esto va a Claude)."""
+    known = facts(private=False)[-MAX_IN_PROMPT:]
     block = INSTRUCTION
     if known:
         block += " Lo que ya sabés de ale: " + "; ".join(t for _, t in known) + "."
     return block
 
 
-def extract(answer):
+def private_block():
+    """Solo para Qwen (local): lo privado que sabe de ale."""
+    known = facts(private=True)
+    return ("Datos privados de ale (solo los sabés vos, en su PC): " + "; ".join(t for _, t in known) + ".") if known else ""
+
+
+def mark_last_private():
+    """'Eso es privado': el último recuerdo guardado pasa a privado."""
+    with _db() as con:
+        row = con.execute("SELECT id, text FROM facts ORDER BY id DESC LIMIT 1").fetchone()
+        if row:
+            con.execute("UPDATE facts SET private = 1 WHERE id = ?", (row[0],))
+    log.info(f"Marcado privado: {row}")
+    return row
+
+
+def extract(answer, private=False):
     """Guarda las líneas RECORDAR del cerebro y devuelve la respuesta sin ellas."""
+    import privacy   # acá: privacy usa memory
     for fact in TAG.findall(answer):
-        add(fact)
+        add(fact, private or privacy.is_private(fact))
     return TAG.sub("", answer).strip()
 
 
@@ -139,6 +160,7 @@ def handle(text):
         fact_id, fact = hit
         return confirm.ask(f"¿Me olvido de esto: {spoken(fact)}?", lambda: _forget([fact_id], [fact])), None
     if m := EXPLICIT.match(t):
-        add("ale dijo: " + m.group(1))
+        import privacy
+        add("ale dijo: " + m.group(1), privacy.is_private(t))
         return "Listo, me lo acuerdo.", None
     return None, None

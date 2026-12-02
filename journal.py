@@ -27,7 +27,7 @@ def _db():
 def _turns_of(day):
     """Turnos de un día (en hora local; SQLite guarda UTC)."""
     with _db() as con:
-        rows = con.execute("SELECT who, text FROM turns WHERE date(ts, 'localtime') = ? ORDER BY id",
+        rows = con.execute("SELECT who, text FROM turns WHERE date(ts, 'localtime') = ? AND private = 0 ORDER BY id",
                            (day.isoformat(),)).fetchall()
     return [f"{'ale' if w == 'ale' else 'vos'}: {t}" for w, t in rows]
 

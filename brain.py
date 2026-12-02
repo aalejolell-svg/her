@@ -11,7 +11,9 @@ log = logging.getLogger("brain")
 
 PERSONA = ("Sos Her, una compañera de voz cálida, curiosa y con humor suave. Hablás en español rioplatense "
            "y en femenino. Respondé corto, como en una charla hablada: una frase, dos como mucho. "
-           "Sin markdown, listas ni emojis: todo lo que escribís se dice en voz alta.")
+           "Sin markdown, listas ni emojis: todo lo que escribís se dice en voz alta. "
+           "Si ale te cuenta algo que le preocupa o le duele, respondé con empatía y calma, nunca con "
+           "«¡qué lindo!» ni festejando.")
 CLAUDE_MODEL = "haiku"  # ~1.4 s por turno vs ~1.7 s del modelo por defecto, y gasta menos cuota
 CLAUDE_TIMEOUT_S = 4     # pasado esto, responde Qwen
 QWEN_HEADSTART_S = 1.5   # si Claude no respondió en este tiempo, Qwen ya empieza a pensar
@@ -60,11 +62,11 @@ class Brain:
                     return event.get("result", "").strip()
             raise RuntimeError("Claude terminó sin responder")
 
-    def _qwen(self, messages, cancel=None):
+    def _qwen(self, messages, cancel=None, system=None):
         """Pide a Qwen en streaming: si `cancel` se activa, corta la conexión y Ollama deja de generar
         (si no, una respuesta descartada seguiría ocupando la GPU y haría esperar a la siguiente)."""
         body = {"model": QWEN, "stream": True, "think": False, "keep_alive": -1,
-                "messages": [{"role": "system", "content": self.system}] + messages}
+                "messages": [{"role": "system", "content": system or self.system}] + messages}
         req = urllib.request.Request(OLLAMA, json.dumps(body).encode(), {"Content-Type": "application/json"})
         parts = []
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -91,6 +93,15 @@ class Brain:
         self.history += [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
         log.info(f"Respondió {who} en {(time.perf_counter() - t) * 1000:.0f} ms: {answer!r}")
         return answer, who
+
+    def ask_local(self, text, extra=""):
+        """Solo Qwen, en la PC: para lo privado (nunca pasa por Claude)."""
+        t = time.perf_counter()
+        messages = self.history[-QWEN_HISTORY * 2:] + [{"role": "user", "content": text}]
+        answer = self._qwen(messages, system=self.system + (" " + extra if extra else ""))
+        self.history += [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
+        log.info(f"Respondió qwen (privado) en {(time.perf_counter() - t) * 1000:.0f} ms")   # sin el texto en el log
+        return answer, "qwen"
 
     def _claude_or_qwen(self, claude, qwen, wait_s):
         """Espera a Claude hasta wait_s; si tarda o falla, Qwen; si Qwen también falla, Claude igual."""
