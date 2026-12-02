@@ -2,18 +2,22 @@
 Función 32: núcleo de partículas a pantalla completa en el monitor izquierdo que reacciona a la voz.
 Es una ventana común: no queda encima de todo ni es transparente; si abrís algo ahí, lo tapa.
 Recibe los mensajes de Her por UDP (ui_bus.py)."""
+import ctypes
+import ctypes.wintypes
 import json
 import math
 import socket
 import sys
+import threading
 import time
+from pathlib import Path
 
 import numpy as np
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QImage, QPainter
 from datetime import datetime
 
-from PySide6.QtWidgets import QApplication, QFrame, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QFrame, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 import ui_bus
 
@@ -185,15 +189,46 @@ QLabel#state { font-size: 18px; }
 """
 
 
+STATE_FILE = Path(__file__).with_name("ui_state.json")   # qué paneles dejaste minimizados
+
+
+def _ui_state():
+    try:
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 class Panel(QFrame):
-    def __init__(self, title):
+    """Función 35: panel minimizable: clic en el título lo pliega o despliega (y se acuerda)."""
+
+    def __init__(self, title, grow=False):
         super().__init__()
+        self.title, self.grow = title, grow
         self.setProperty("class", "panel")
-        self.box = QVBoxLayout(self)
-        self.box.setContentsMargins(14, 10, 14, 12)
-        head = QLabel(title.upper())
-        head.setProperty("class", "title")
-        self.box.addWidget(head)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(14, 10, 14, 12)
+        self.head = QPushButton(cursor=Qt.PointingHandCursor, flat=True)
+        self.head.setStyleSheet("QPushButton { color: #4fc3e0; font: 600 11px 'Segoe UI'; letter-spacing: 2px;"
+                                " text-align: left; border: none; padding: 0; }")
+        self.head.clicked.connect(self.toggle)
+        outer.addWidget(self.head)
+        self.body = QWidget()
+        self.box = QVBoxLayout(self.body)
+        self.box.setContentsMargins(0, 4, 0, 0)
+        outer.addWidget(self.body, 1)
+        self.set_open(not _ui_state().get("closed", {}).get(title, False))
+
+    def set_open(self, on):
+        self.body.setVisible(on)
+        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding if on and self.grow else QSizePolicy.Maximum)
+        self.head.setText(("▾  " if on else "▸  ") + self.title.upper())
+
+    def toggle(self):
+        self.set_open(not self.body.isVisible())
+        state = _ui_state()
+        state.setdefault("closed", {})[self.title] = not self.body.isVisible()
+        STATE_FILE.write_text(json.dumps(state), encoding="utf-8")
 
 
 class Desk(QWidget):
@@ -210,7 +245,7 @@ class Desk(QWidget):
         lay.setContentsMargins(12, 12, 12, 12)
         lay.setSpacing(10)
         self.p_time, self.p_state = Panel("Hora"), Panel("Estado")
-        self.p_notes, self.p_chat = Panel("Avisos"), Panel("Charla")
+        self.p_notes, self.p_chat = Panel("Avisos"), Panel("Charla", grow=True)
         self.clock, self.date = QLabel(objectName="clock"), QLabel()
         self.p_time.box.addWidget(self.clock)
         self.p_time.box.addWidget(self.date)
@@ -222,9 +257,9 @@ class Desk(QWidget):
         self.chat = QLabel(wordWrap=True, textFormat=Qt.RichText)
         self.chat.setAlignment(Qt.AlignTop)
         self.p_chat.box.addWidget(self.chat, 1)
-        for p in (self.p_time, self.p_state, self.p_notes):
+        for p in (self.p_time, self.p_state, self.p_notes, self.p_chat):
             lay.addWidget(p)
-        lay.addWidget(self.p_chat, 1)
+        lay.addStretch(1)
         self.lines, self.reminders, self.alerts = [], [], []
         self.set_state("idle")
         self.refresh_notes()
@@ -268,6 +303,40 @@ class Desk(QWidget):
             self.grab().save(msg["path"])
 
 
+class AltJ:
+    """Función 35: Alt+J en cualquier lado muestra u oculta a Her (núcleo y escritorio).
+    Atajo global de Windows (RegisterHotKey) en un hilo propio; la ventana lo lee en su timer."""
+    MOD_ALT, MOD_NOREPEAT, WM_HOTKEY = 0x1, 0x4000, 0x312
+
+    def __init__(self):
+        self.pressed = threading.Event()
+        self.ok = threading.Event()
+        threading.Thread(target=self.loop, daemon=True).start()
+        self.ok.wait(1)
+
+    def loop(self):
+        user32 = ctypes.windll.user32
+        if not user32.RegisterHotKey(None, 1, self.MOD_ALT | self.MOD_NOREPEAT, ord("J")):
+            return   # otro programa ya usa Alt+J
+        self.ok.set()
+        msg = ctypes.wintypes.MSG()
+        while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+            if msg.message == self.WM_HOTKEY:
+                self.pressed.set()
+
+
+def toggle_all(windows):
+    """Si están a la vista, se minimizan; si no, vuelven (sin quedar 'siempre encima')."""
+    showing = any(w.isVisible() and not w.isMinimized() for w in windows)
+    for w in windows:
+        if showing:
+            w.showMinimized()
+        else:
+            w.showNormal()
+            w.raise_()
+            w.activateWindow()
+
+
 def left_screen(app):
     """El monitor izquierdo (o el único que haya)."""
     return min(app.screens(), key=lambda s: s.geometry().x())
@@ -291,6 +360,15 @@ def main():
     main_area = app.primaryScreen().availableGeometry()
     desk.setGeometry(main_area.right() - 400, main_area.top() + 40, 380, main_area.height() - 80)
     desk.show()
+    hotkey = AltJ()
+    if not hotkey.ok.is_set():
+        print("Alt+J ya lo usa otro programa")
+
+    def check_hotkey():
+        if hotkey.pressed.is_set():
+            hotkey.pressed.clear()
+            toggle_all([core, desk])
+    QTimer(core, timeout=check_hotkey, interval=100).start()
     app.exec()
 
 

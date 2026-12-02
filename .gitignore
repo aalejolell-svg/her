@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 models/
 her.db
+ui_state.json
