@@ -1,0 +1,23 @@
+# Her
+
+Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memoria, iniciativa) y en Jarvis de Iron Man (control de la PC, núcleo visual). Habla en español rioplatense con una voz femenina cálida (voz femenina de Kokoro, sin clonar a ninguna actriz). La voz es la entrada principal; mouse y teclado quedan de respaldo.
+
+**Stack:** faster-whisper (oído), Kokoro (voz), Claude Code CLI de cerebro con Qwen3 8B local de respaldo, SQLite local.
+
+## Reglas
+1. Una función por vez, en el orden de la hoja de ruta (56 funciones, 8 niveles).
+2. No se avanza hasta que la anterior anda en la PC de ale y él la probó.
+3. Cada función tiene una prueba ("digo X, pasa Y") y una línea de log.
+4. Código chico y legible. Nada que no se use todavía.
+5. Todo lo posible corre en local. Lo privado (P2/P3) nunca sale de la PC.
+
+## Estado
+- [x] 1. Detectar el HyperX SoloCast y mostrar el nivel de audio → `python mic.py`
+- [ ] 2. Detectar cuándo hablo (VAD)
+
+## Cómo correr
+```
+pip install -r requirements.txt
+python mic.py
+```
+El log queda en `her.log`.
