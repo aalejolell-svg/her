@@ -18,7 +18,7 @@ TITLE = "Her — Ajedrez"
 OPEN = re.compile(r"\b(?:juguemos|jugar|jugamos|quiero jugar|una partida)\b.*\bajedrez\b|\bpartida de ajedrez\b|\babr[ií] el ajedrez\b", re.I)
 CLOSE = re.compile(r"\b(?:cerr[aá]|termin[aá]|sal[ií] del?|basta de)\s+(?:el |la )?(?:ajedrez|partida)\b", re.I)
 LEVEL = re.compile(r"\bnivel (\d{1,2})\b", re.I)
-MOVE = re.compile(r"\b(pe[oó]n|caballo|alfil|torre|dama|reina|rey|enroque|enroco|[a-h]\s?[1-8]|deshac[eé]|deshacer|atr[aá]s|"
+MOVE = re.compile(r"\b(pe[oó]n|caballo|alfil|torre|dama|reina|rey|enroque|enroco|rind[aeo]|[a-h]\s?[1-8]|deshac[eé]|deshacer|atr[aá]s|"
                   r"me rindo|abandono|rendirme|tablas|empate|revancha|otra partida|nueva partida|come|captura|corona)\b", re.I)
 _proc = [None]
 

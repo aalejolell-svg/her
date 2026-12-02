@@ -77,9 +77,9 @@ class Barge:
 
     def need(self, play_db):
         """Umbral para este cuadro: lo que se espera de eco de Her + 10 dB (y nunca menos que el piso)."""
-        if play_db is None:
+        if play_db is None or play_db < -60:   # todavía no suena (Kokoro generando) o pausa: el umbral de siempre
             return self.threshold
-        return max(self.base, play_db + self.coupling + 10)
+        return max(self.threshold, play_db + self.coupling + 10)   # el eco solo lo sube, nunca lo baja
 
     def push(self, db, play_db=None):
         """TRAER 37 (supresión de eco): con play_db (lo que Her hace sonar) el umbral sigue a su voz: cuando ella
