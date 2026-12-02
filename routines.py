@@ -32,7 +32,7 @@ WORDS = {"cinco": 5, "diez": 10, "quince": 15, "veinte": 20, "treinta": 30}
 LIST = re.compile(r"\bqu[eé] rutinas tengo\b|\bmis rutinas\b|\bqu[eé] comandos (propios|m[ií]os) tengo\b", re.I)
 DELETE = re.compile(r"^(?:\w+,\s*)?(?:borr[aá]|elimin[aá]|sac[aá])\s+la rutina\s+(?:de\s+)?(?P<name>.+?)[.!]*$", re.I)
 HISTORY = re.compile(r"\bqu[eé] rutinas (corrieron|se hicieron|hiciste) hoy\b", re.I)
-SPLIT = re.compile(r"\s*,\s*(?:y\s+)?|\s+y\s+(?=(?:abr|cerr|pon|baj|sub|dec|mostr|mand|pas|busc|le[eé]|sac|hac|ma[xn]|apag|silenci))", re.I)
+SPLIT = re.compile(r"\s*,\s*(?:y\s+)?|\s+y\s+(?=(?:abr|cerr|pon|baj|sub|dec|mostr|mand|pas|busc|le[eé]|sac|hac|ma[xn]|apag|silenci|paus|segu|anot|agreg|copi|apret|guard|mov|orden|cambi|prend|traeme|reanud|qu[eé] |cu[aá]nt))", re.I)
 
 run_local = None   # her.py: función que hace una orden local y devuelve la respuesta (o None)
 say = print        # her.py: la voz de Her (para las rutinas con horario)

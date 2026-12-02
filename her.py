@@ -2,6 +2,7 @@
 import ctypes
 from datetime import datetime
 import logging
+import re
 import sys
 import threading
 import time
@@ -104,6 +105,12 @@ def local_command(text):
     meant = context.rewrite(text)   # TRAER 10: "más" tras el volumen, "no, Discord" tras "abrí Spotify"
     if meant != text:
         log.info(f"Contexto: {text!r} = {meant!r}")
+    if steps := compound_steps(meant):   # TRAER 35: "abrí Spotify y bajá el volumen"
+        done = [(s, *local_command(s)) for s in steps]
+        if any(a for _, a, _ in done):
+            afters = [f for _, _, f in done if f]
+            said = " ".join(a if a else f"«{s}» no lo puedo hacer sola." for s, a, _ in done)
+            return said, ((lambda: [f() for f in afters]) if afters else None)
     for handler in LOCAL:
         try:
             answer, after = handler(meant)
@@ -120,6 +127,19 @@ def local_command(text):
 
 
 last_local = None
+VERB = re.compile(r"^(?:abr[ií]|cerr[aá]|pon[eé]|baj[aá]|sub[ií]|dec[ií]me|mostr[aá]|mand[aá]|pas[aá]|busc[aá]|le[eé]me|sac[aá]|"
+                  r"hac[eé]|maximiz[aá]|minimiz[aá]|apag[aá]|prend[eé]|silenci[aá]|paus[aá]|segu[ií]|anot[aá]|agreg[aá]|copi[aá]|"
+                  r"apret[aá]|guard[aá]|mov[eé]|orden[aá]|cambi[aá]|traeme|deten[eé]|par[aá]|reanud[aá]|qu[eé]|cu[aá]nt)\w*\b", re.I)
+
+
+def compound_steps(text):
+    """TRAER 35: parte una orden compuesta solo si cada pedazo empieza con un verbo de orden (y no hay dos puntos,
+    que son de "escribí: …" o "anotá: …")."""
+    if ":" in text or (" y " not in text and "," not in text):
+        return None
+    parts = [p.strip(" ¿?¡!.") for p in routines.SPLIT.split(text.strip(" .!"))]
+    parts = [p for p in parts if p]
+    return parts if len(parts) >= 2 and all(VERB.match(p) for p in parts) else None
 
 
 def _routine_step(step):
