@@ -16,7 +16,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 2. ~~Parada de emergencia: "pará todo" corta la voz, la música que puso y lo pendiente (EMERGENCY_STOP).~~
 3. ~~Traer una app al frente: "mostrame Discord" (APP_FOCUS).~~
 4. ~~YouTube: "poné en YouTube lofi" (YOUTUBE_PLAY).~~
-5. Quién sos, qué podés hacer y cómo funcionás (SELF_WHO / SELF_CAPS / SELF_HOW).
+5. ~~Quién sos, qué podés hacer y cómo funcionás (SELF_WHO / SELF_CAPS / SELF_HOW).~~
 6. Nivel de sarcasmo por voz, de 0 a 100 (SARCASM_SET).
 7. Nivel de iniciativa por voz: "hablame menos" o "hablame más" (INITIATIVE_SET).
 8. Memoria: "olvidá lo último", "no guardes nada" y "ya podés guardar", "guardá esta charla".
