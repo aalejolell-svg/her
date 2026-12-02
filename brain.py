@@ -1,6 +1,8 @@
 """Función 5: charlar con un cerebro (Claude Code CLI, con Qwen3 8B local si Claude tarda más de 4 s)."""
 import json
 import logging
+import queue
+import re
 import subprocess
 import threading
 import time
@@ -42,13 +44,14 @@ class Brain:
         # Proceso persistente: sin arranque por turno (~1.5 s menos) y con memoria de la charla.
         # Sin herramientas, MCP ni settings del usuario: solo charla, lo más liviano posible.
         self.claude = subprocess.Popen(
-            ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+            ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
              "--model", CLAUDE_MODEL, "--system-prompt", self.system, "--tools", "", "--strict-mcp-config", "--setting-sources", ""],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             text=True, encoding="utf-8", bufsize=1)
         log.info(f"Claude ({CLAUDE_MODEL}) iniciado")
 
-    def _claude(self, text):
+    def _claude(self, text, deltas=None):
+        """Respuesta completa de Claude; si se pasa `deltas` (una cola), va dejando ahí el texto a medida que llega."""
         with self.lock:   # si el turno anterior se pasó de tiempo, esperamos a que termine
             if self.claude.poll() is not None:
                 log.warning("Claude se cerró, lo reinicio")
@@ -58,6 +61,10 @@ class Brain:
             self.claude.stdin.flush()
             for line in self.claude.stdout:
                 event = json.loads(line)
+                if deltas is not None and event.get("type") == "stream_event":
+                    delta = event["event"].get("delta", {})
+                    if delta.get("type") == "text_delta":
+                        deltas.put(delta["text"])
                 if event.get("type") == "result":
                     return event.get("result", "").strip()
             raise RuntimeError("Claude terminó sin responder")
@@ -94,6 +101,38 @@ class Brain:
         log.info(f"Respondió {who} en {(time.perf_counter() - t) * 1000:.0f} ms: {answer!r}")
         return answer, who
 
+    def stream(self, text):
+        """Función 23: como ask(), pero va devolviendo pedazos para decir apenas Claude los escribe.
+        Al terminar, self.last = (respuesta completa, quién). Si Claude no empieza a escribir en
+        QWEN_HEADSTART_S, sigue como ask() (Qwen de respaldo) y devuelve todo junto al final."""
+        t = time.perf_counter()
+        deltas = queue.Queue()
+        claude = self.pool.submit(self._claude, text, deltas)
+        try:
+            first = deltas.get(timeout=QWEN_HEADSTART_S)
+        except queue.Empty:
+            first = None
+        if first is None:   # Claude lento (o caído): igual que siempre, con Qwen compitiendo
+            messages = self.history[-QWEN_HISTORY * 2:] + [{"role": "user", "content": text}]
+            cancel = threading.Event()
+            qwen = self.pool.submit(self._qwen, messages, cancel)
+            answer, who = self._claude_or_qwen(claude, qwen, CLAUDE_TIMEOUT_S - QWEN_HEADSTART_S)
+            cancel.set()
+            yield from _speakable(iter([answer]))
+        else:
+            def pieces():
+                yield first
+                while not claude.done() or not deltas.empty():
+                    try:
+                        yield deltas.get(timeout=0.05)
+                    except queue.Empty:
+                        pass
+            yield from _speakable(pieces())
+            answer, who = claude.result(), "claude"
+        self.history += [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
+        log.info(f"Respondió {who} (en streaming) en {(time.perf_counter() - t) * 1000:.0f} ms: {answer!r}")
+        self.last = (answer, who)
+
     def ask_local(self, text, extra=""):
         """Solo Qwen, en la PC: para lo privado (nunca pasa por Claude)."""
         t = time.perf_counter()
@@ -114,3 +153,35 @@ class Brain:
         except Exception as e:
             log.warning(f"Qwen falló ({e}), espero a Claude")
             return claude.result(), "claude"
+
+
+_SENTENCE_END = re.compile(r"(?<=[.!?…,;:])\s+")
+_CONNECTOR = re.compile(r" (?=(?:y|que|pero|porque|con|sobre|cuando|donde|para|aunque|mientras|así|si) )")
+_HIDDEN = re.compile(r"\s*RECORDAR:?")   # lo que va de ahí en adelante no se dice
+
+
+def _speakable(texts, min_len=15):
+    """Junta el texto que va llegando y suelta frases enteras (o pedazos hasta una coma de min_len o más),
+    sin la parte RECORDAR. El primer pedazo sale apenas hay una coma: así Her empieza a hablar antes."""
+    buf, said = "", 0
+    for text in texts:
+        buf += text
+        visible = _HIDDEN.split(buf)[0]
+        pending = visible[said:]
+        cut = None
+        for m in _SENTENCE_END.finditer(pending):
+            if len(pending[:m.start()].strip()) >= min_len or pending[m.start() - 1] in ".!?…":
+                cut = m.end()
+        if not cut and not said and len(pending) >= 45:   # 1ª frase larga: se corta antes de un conector
+            m = _CONNECTOR.search(pending, 25)           # (Kokoro tarda ~12 ms por letra en el 1er pedazo)
+            cut = m.start() + 1 if m else None
+        if cut:
+            piece = pending[:cut].strip()
+            said += cut
+            if piece:
+                yield piece
+        if _HIDDEN.search(buf):
+            continue
+    rest = _HIDDEN.split(buf)[0][said:].strip()
+    if rest:
+        yield rest

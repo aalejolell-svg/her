@@ -51,6 +51,7 @@ _speaking = threading.Lock()   # una sola voz a la vez (ej. un aviso mientras He
 talking = threading.Event()    # Her está sonando (el mic lo usa para el barge-in)
 stop = threading.Event()       # función 22: ale la interrumpió, se calla
 interrupted = False            # si la última respuesta se cortó
+first_text_ms = 0              # con texto en streaming: cuánto tardó en llegar el primer pedazo
 
 
 def say(kokoro, text):
@@ -70,16 +71,24 @@ def say(kokoro, text):
 
 
 def _say(kokoro, text):
+    """`text` puede ser un texto o un iterador de pedazos que van llegando (función 23: streaming)."""
+    global first_text_ms
     t = time.perf_counter()
-    sentences = chunks(text)
+    sentences = chunks(text) if isinstance(text, str) else text
+    first_text_ms = 0
     ready = queue.Queue()
 
     def generate():
-        for s in sentences:
-            if stop.is_set():
-                break
-            ready.put(kokoro.create(s, voice=VOICE, speed=SPEED, lang=LANG))
-        ready.put(None)
+        global first_text_ms
+        try:
+            for s in sentences:
+                if not first_text_ms:
+                    first_text_ms = (time.perf_counter() - t) * 1000
+                if stop.is_set():
+                    break
+                ready.put(kokoro.create(s, voice=VOICE, speed=SPEED, lang=LANG))
+        finally:
+            ready.put(None)
 
     threading.Thread(target=generate, daemon=True).start()
     first_ms = None
@@ -87,7 +96,7 @@ def _say(kokoro, text):
         samples, rate = item
         if first_ms is None:
             first_ms = (time.perf_counter() - t) * 1000
-            log.info(f"Dice ({first_ms:.0f} ms hasta la 1ª frase, {len(sentences)} frases): {text!r}")
+            log.info(f"Dice ({first_ms:.0f} ms hasta la 1ª frase): {text if isinstance(text, str) else '(streaming)'!r}")
         if stop.is_set():
             break
         sd.play(samples, rate)

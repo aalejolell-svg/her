@@ -77,6 +77,11 @@ def extract(answer, private=False):
     """Guarda las líneas RECORDAR del cerebro y devuelve la respuesta sin ellas."""
     import privacy   # acá: privacy usa memory
     for fact in TAG.findall(answer):
+        fact = re.sub(r"\s*\([^)]*\)\s*$", "", fact)   # "(dato ya conocido...)": notas del cerebro, no datos
+        new = _words(fact)
+        if any(len(new & _words(t)) >= 0.7 * len(new) for _, t in facts()):
+            log.info(f"Ya lo sabía, no lo repito: {fact!r}")
+            continue
         add(fact, private or privacy.is_private(fact))
     return TAG.sub("", answer).strip()
 

@@ -40,6 +40,13 @@ def already_running():
     return ctypes.get_last_error() == 183   # ERROR_ALREADY_EXISTS
 
 
+def _echo(pieces):
+    """Muestra cada pedazo en pantalla a medida que se dice."""
+    for p in pieces:
+        print(p, end=" ", flush=True)
+        yield p
+
+
 def local_command(text):
     """Órdenes que Her hace sola, sin pasar por el cerebro (más rápido): (respuesta, algo_para_después) o (None, None)."""
     for handler in LOCAL:
@@ -107,6 +114,7 @@ def main():
             answer, after = local_command(text)
             facts_ms = 0
             private = False
+            streamed = False
             if answer:
                 who = "local"
                 log.info(f"Orden: {answer!r}")
@@ -117,16 +125,26 @@ def main():
                 private = privacy.is_private(text)
                 if private:   # salud, plata, claves, íntimo o marcado: solo Qwen, nunca Claude
                     answer, who = brain.ask_local(f"{text}\n{facts}", memory.private_block())
-                else:
+                else:   # función 23: Her empieza a decir la 1ª frase mientras Claude escribe el resto
                     facts += "".join(f"\n[Memoria: {n}.]" for n in memory.take_notes())   # lo que se olvidó
-                    answer, who = brain.ask(f"{text}\n{facts}")
+                    pieces = brain.stream(f"{text}\n{facts}")
+                    print("💬 Her: ", end="", flush=True)
+                    voice_ms = speak.say(voice, _echo(pieces))
+                    for _ in pieces:   # si la interrumpiste, igual se termina de recibir la respuesta
+                        pass
+                    answer, who = brain.last
+                    brain_ms, voice_ms = speak.first_text_ms, voice_ms - speak.first_text_ms
+                    streamed = True
                 saved = memory.TAG.search(answer)
                 answer = memory.extract(answer, private)   # las líneas RECORDAR se guardan y no se dicen
                 if private and not saved and not text.rstrip().endswith("?"):
                     memory.add("ale dijo: " + text, private=True)   # Qwen no siempre marca qué recordar
-            brain_ms = (time.perf_counter() - t) * 1000
-            print(f"💬 Her ({who}{', privado' if private else ''}): {answer}")
-            voice_ms = speak.say(voice, answer)
+            if streamed:
+                print(f" ({who})")
+            else:
+                brain_ms = (time.perf_counter() - t) * 1000
+                print(f"💬 Her ({who}{', privado' if private else ''}): {answer}")
+                voice_ms = speak.say(voice, answer)
             if speak.interrupted:   # función 22: la cortaste; lo que dijiste encima ya viene como próximo turno
                 print("   ✋ (la interrumpiste)")
                 answer += " [ale me interrumpió]"

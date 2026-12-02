@@ -35,6 +35,7 @@ python apps.py "Abrí la calculadora"` (falta que ale la pruebe)
 - [x] 20. Ver, editar y borrar lo que recuerda: por voz "¿qué sabés de mí?", "olvidate de lo de mi hermana" y "olvidate de todo lo que sabés de mí" (piden confirmación; el cerebro deja de saberlo en el momento). Ver todo y editar: `python memoria.py` (falta que ale la pruebe)
 - [x] 21. Charla natural sin palabra clave: contesta todo lo que le decís, menos frases que Whisper inventa con ruido ("¡Suscríbete!", "Subtítulos por Amara") y muletillas sueltas ("mmm", "eh", "bueno") (falta que ale la pruebe)
 - [x] 22. Interrumpirla mientras habla (barge-in): si le hablás encima (~240 ms de voz más fuerte que su eco), se calla y contesta lo que dijiste. Su propia voz no la corta (probado con el volumen al 28%; si subís mucho el volumen y se corta sola, subí `BARGE_DB` en vad.py) (falta que ale la pruebe)
+- [x] 23. Responder en streaming: Her dice la 1ª frase mientras Claude escribe el resto (respuestas largas: 2.9 s → 2.1 s; la 1ª frase larga se corta antes de un conector para que Kokoro arranque rápido). Si Claude no empieza a escribir en 1.5 s, sigue Qwen como antes (falta que ale la pruebe)
 
 ## Privacidad
 Lo privado nunca va a Claude: salud, plata, contraseñas, datos íntimos, lo que digas con "esto es privado: ..." o lo que marques después con "eso es privado". Se guarda marcado en `her.db` y esa charla la responde Qwen en la PC (~2.5-3 s). Claude no recibe recuerdos ni charlas privadas (`privacy.py`).
