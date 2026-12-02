@@ -25,6 +25,7 @@ import startup
 import pcinfo
 import health
 import displays
+import perf
 import context
 import greeting
 import journal
@@ -58,7 +59,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, presence.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, rgb.handle, confirm.handle, reminders.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, presence.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, reminders.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, media.handle, tidy.handle, files.handle, winmove.handle, apps.handle)
 
 
@@ -156,6 +157,7 @@ def main():
     reminders.start(remind)   # después del saludo: lo vencido se avisa en orden
     anticipate.start(remind, quiet=lambda: presence.state != "awake")   # función 44: 10 min antes
     health.say = remind   # TRAER 16: la respuesta de Windows Update llega después
+    perf.start(remind, quiet=lambda: presence.state != "awake")   # TRAER 18: historial y alertas de recursos
     show_reminders()
 
     def said_alone(text):   # función 27: lo que dijo por iniciativa queda en la charla y el cerebro lo sabe
