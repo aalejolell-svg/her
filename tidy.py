@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 import confirm
+import tasks
 import ui_bus
 
 log = logging.getLogger("tidy")
@@ -125,7 +126,8 @@ def handle(text):
     what = summary(moves)
 
     def do():
-        done = apply(moves)
+        with tasks.track(f"Ordenando {name}", kind="files"):
+            done = apply(moves)
         detail = summary([(Path(s), Path(d).parent) for s, d in done]) if done else "nada"
         ui_bus.send("notice", text=f"Ordené {name}: {detail}. «Deshacé el orden» lo vuelve atrás.")
         log.info(f"Ordenado {folder}: {len(done)} archivos")

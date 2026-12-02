@@ -9,6 +9,8 @@ import re
 import subprocess
 import threading
 
+import tasks
+
 log = logging.getLogger("health")
 
 DIAG = re.compile(r"\bhac[eé](me)? un diagn[oó]stico\b|\best[aá] todo bien con (windows|la (pc|compu))\b|"
@@ -76,10 +78,13 @@ def updates_text(titles):
 
 
 def _updates_later():
+    t = tasks.start("Buscando actualizaciones de Windows", kind="system")
     try:
         text = updates_text(_ps(PS_UPDATES, 120))
+        tasks.end(t, True)
     except Exception as e:
         log.warning(f"Windows Update falló ({e})")
+        tasks.end(t, False, e)
         text = "No pude consultar Windows Update."
     say(text)
 
