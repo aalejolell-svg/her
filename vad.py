@@ -18,7 +18,7 @@ MARGIN_DB = 12         # cuánto más fuerte que el ruido tiene que ser la voz
 MIN_THRESHOLD_DB = -55 # umbral mínimo, por si el cuarto está en silencio total
 MAX_THRESHOLD_DB = -45 # umbral máximo: la voz normal al SoloCast llega a ~-35 dB
 START_FRAMES = 3       # cuadros fuertes seguidos para decir "empezó" (~90 ms)
-END_MS = 700           # silencio necesario para decir "terminó". Nunca menos de 500: cortaría las pausas para pensar
+END_MS = 500         # silencio necesario para decir "terminó". Nunca menos de 500: cortaría las pausas para pensar
 PREROLL_FRAMES = 10    # audio previo que se guarda para no cortar el arranque (~300 ms)
 
 

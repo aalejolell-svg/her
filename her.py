@@ -1,5 +1,6 @@
 """Her: escucha, entiende, piensa y responde con voz."""
 import logging
+import threading
 import time
 
 import speak
@@ -24,6 +25,7 @@ def main():
         for event, audio in vad.listen():
             if event == "start":
                 print("🎙  ...", end="", flush=True)
+                threading.Thread(target=transcribe.wake, args=(stt,), daemon=True).start()
                 continue
             t = time.perf_counter()
             text = transcribe.transcribe(stt, audio)

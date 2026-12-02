@@ -45,6 +45,12 @@ def warm_up(model):
     transcribe(model, silence)
 
 
+def wake(model):
+    """Con la GPU quieta unos segundos Whisper tarda ~400 ms en vez de ~220: se llama apenas
+    empezás a hablar, así la GPU ya está despierta cuando terminás."""
+    list(model.transcribe(np.zeros(8000, dtype=np.float32), language="es", beam_size=1)[0])
+
+
 def transcribe(model, audio):
     # vad_filter (Silero) descarta ruidos que, sin filtro, Whisper inventa como "¡Suscríbete al canal!"
     segments, _ = model.transcribe(audio, language="es", beam_size=1, vad_filter=True)
