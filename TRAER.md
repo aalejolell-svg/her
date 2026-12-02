@@ -32,7 +32,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 16. ~~Salud, solo lectura: servicios caídos, actualizaciones pendientes, antivirus y diagnóstico.~~
 17. ~~Monitores por voz: cuáles hay y cambiar el principal o la resolución.~~
 18. ~~Historial de rendimiento y alertas de recursos (RAM, disco o temperatura altos).~~
-19. Escribir texto, apretar teclas y hacer clic por voz.
+19. ~~Escribir texto, apretar teclas y hacer clic por voz.~~
 20. Archivos: leer un txt, escribir una nota y mover un archivo (dentro de tus carpetas).
 21. Captura de pantalla por voz: "sacá una captura".
 
