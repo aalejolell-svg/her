@@ -25,7 +25,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 11. ~~Portapapeles por voz: "¿qué copié?" y "copiá esto: …".~~
 
 ## Sistema por voz (rama h2/sistema)
-12. Apagar, reiniciar, suspender y bloquear, siempre con confirmación.
+12. ~~Apagar, reiniciar, suspender y bloquear, siempre con confirmación.~~
 13. Procesos: qué está consumiendo, y cerrar uno (con confirmación).
 14. Programas de inicio de Windows: listarlos y activar o desactivar cada uno.
 15. Info del equipo: versión de Windows, cuánto hace que está prendida y espacio en disco.

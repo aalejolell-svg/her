@@ -35,7 +35,8 @@ def handle(text):
         return None, None
     if YES.match(t):
         log.info(f"Confirmado: {question!r}")
-        return action(), None
+        result = action()   # texto, o (texto, algo para después de decirlo)
+        return result if isinstance(result, tuple) else (result, None)
     if NO.match(t):
         log.info(f"No confirmado: {question!r}")
         return "Dale, lo dejo como está.", None
