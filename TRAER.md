@@ -42,7 +42,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 24. ~~Red, subida y bajada (system.network).~~
 25. ~~Clima en el HUD (ambient.weather).~~
 26. ~~Confirmaciones en pantalla (confirm.request).~~
-27. Tareas en curso (task.*).
+27. ~~Tareas en curso (task.*).~~
 
 ## Funciones grandes del viejo
 28. Noticias: resumen, seguir o dejar temas, "contame más", "no me interesa".
