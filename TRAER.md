@@ -13,7 +13,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 
 ## Fácil (órdenes cortas)
 1. ~~Silencio por un rato: "callate 10 minutos" (SILENCE_FOR).~~
-2. Parada de emergencia: "pará todo" corta la voz, la música que puso y lo pendiente (EMERGENCY_STOP).
+2. ~~Parada de emergencia: "pará todo" corta la voz, la música que puso y lo pendiente (EMERGENCY_STOP).~~
 3. Traer una app al frente: "mostrame Discord" (APP_FOCUS).
 4. YouTube: "poné en YouTube lofi" (YOUTUBE_PLAY).
 5. Quién sos, qué podés hacer y cómo funcionás (SELF_WHO / SELF_CAPS / SELF_HOW).
