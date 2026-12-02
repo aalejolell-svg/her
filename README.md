@@ -38,6 +38,7 @@ python apps.py "Abrí la calculadora"` (falta que ale la pruebe)
 - [x] 23. Responder en streaming: Her dice la 1ª frase mientras Claude escribe el resto (respuestas largas: 2.9 s → 2.1 s; la 1ª frase larga se corta antes de un conector para que Kokoro arranque rápido). Si Claude no empieza a escribir en 1.5 s, sigue Qwen como antes (falta que ale la pruebe)
 - [x] 24. Tono según la hora (`tone.py`): de noche (22 a 7) habla más bajo (55%), más lenta y con calma; de día (9 a 20) más directa y con energía; a la mañana y a la tardecita, en el medio (falta que ale la pruebe)
 - [x] 25. Silencio elegante (`silence.py`): si te pregunta algo y no contestás (más de 25 s), no repite la pregunta ni reclama; cuando volvés a hablar sigue con lo tuyo, y por media hora no te habla por iniciativa propia (falta que ale la pruebe)
+- [x] 26. Risa, pausa y compañía: se ríe cuando algo le causa gracia ("jaja" suena "ja, ja"), hace pausas de verdad ("(pausa)" = 0.8 s de silencio), y si te descargás o solo comentás algo, acompaña ("uf, te entiendo, acá estoy") sin interrogarte. Ya no menciona la hora si no viene al caso (falta que ale la pruebe)
 
 ## Privacidad
 Lo privado nunca va a Claude: salud, plata, contraseñas, datos íntimos, lo que digas con "esto es privado: ..." o lo que marques después con "eso es privado". Se guarda marcado en `her.db` y esa charla la responde Qwen en la PC (~2.5-3 s). Claude no recibe recuerdos ni charlas privadas (`privacy.py`).

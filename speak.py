@@ -8,6 +8,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+import numpy as np
 import sounddevice as sd
 import tone
 from kokoro_onnx import Kokoro
@@ -20,6 +21,18 @@ FILES = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
 VOICE = "ef_dora"   # única voz femenina en español de Kokoro
 LANG = "es-419"     # español latino: seseo ("hacé" = "asé"), más cerca del rioplatense
 SPEED = 1.0
+
+
+PAUSE = re.compile(r"\s*\((?:pausa|silencio)\)\s*", re.I)
+PAUSE_S = 0.8
+LAUGH = re.compile(r"\b[jJ]a(?:ja)+\b|\b[jJ]e(?:je)+\b")
+HUM = re.compile(r"\b[mM]{2,}\b\.*")
+
+
+def speakable(text):
+    """Lo que Kokoro pronuncia mal: "jajaja" sale de un tirón (mejor "ja, ja") y "mmm" lo deletrea."""
+    text = LAUGH.sub(lambda m: f"{m.group(0)[:2]}, {m.group(0)[:2].lower()}", text)
+    return HUM.sub("Ajá", text).strip()
 
 
 def load_voice():
@@ -87,8 +100,12 @@ def _say(kokoro, text):
                     first_text_ms = (time.perf_counter() - t) * 1000
                 if stop.is_set():
                     break
-                samples, rate = kokoro.create(s, voice=VOICE, speed=SPEED * tone.speed(), lang=LANG)
-                ready.put((samples * tone.volume(), rate))   # función 24: de noche, más bajo y lento
+                for i, part in enumerate(PAUSE.split(s)):   # función 26: "(pausa)" es un silencio de verdad
+                    if i:
+                        ready.put((np.zeros(int(PAUSE_S * 24000), np.float32), 24000))
+                    if part := speakable(part):
+                        samples, rate = kokoro.create(part, voice=VOICE, speed=SPEED * tone.speed(), lang=LANG)
+                        ready.put((samples * tone.volume(), rate))   # función 24: de noche, más bajo y lento
         finally:
             ready.put(None)
 
