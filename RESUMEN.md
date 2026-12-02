@@ -17,3 +17,15 @@
 - **TRAER 3 · Al frente:** "mostrame Discord" o "traeme Chrome al frente".
 - **TRAER 4 · YouTube:** "poné lofi en YouTube" abre el primer video, ya sonando.
 - **TRAER 5 · Quién es:** "¿quién sos?", "¿qué podés hacer?", "¿cómo funcionás?".
+
+## Tanda 3 · TRAER 6 a 15
+- **6 · Sarcasmo:** "sarcasmo al 70", "subí el sarcasmo", "sin sarcasmo", "¿cuánto sarcasmo tenés?".
+- **7 · Iniciativa:** "hablame menos", "hablame más seguido", "no me hables sola", "iniciativa normal".
+- **8 · Memoria:** "olvidá lo último"; "no guardes nada" y después "ya podés guardar"; "guardá esta charla" (queda en her/charlas).
+- **9 · Susurro:** "hablá bajito" y "hablá normal".
+- **10 · Contexto:** "bajá el volumen" y después "más" o "menos"; "abrí Spotify" y después "no, Discord".
+- **11 · Portapapeles:** "¿qué copié?", "copiá: nos vemos a las 8", "copiá lo que dijiste".
+- **12 · Energía:** "bloqueá la compu", "apagá la compu" (te da 30 s; "cancelá el apagado"). Siempre pregunta antes.
+- **13 · Procesos:** "¿qué está consumiendo?", "forzá el cierre de X" (pregunta antes).
+- **14 · Inicio:** "¿qué arranca con Windows?", "sacá Steam del inicio".
+- **15 · Equipo:** "¿cuánto espacio me queda?", "¿hace cuánto está prendida?", "¿qué compu tengo?".
