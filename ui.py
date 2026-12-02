@@ -13,6 +13,7 @@ import threading
 import frames
 import hud_server
 import sysinfo
+import hudfeed
 import ui_bus
 
 user32 = ctypes.windll.user32
@@ -97,6 +98,7 @@ def main():
         procs.append(hud_server.open_window("work", "m1", displays, main_mon[:4]))
     frames.start()
     threading.Thread(target=metrics, daemon=True).start()
+    hudfeed.start(hud_server.publish)   # TRAER 22-25: música, red y clima al HUD
     threading.Thread(target=hotkey, daemon=True).start()
     try:
         while True:

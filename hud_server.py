@@ -24,7 +24,7 @@ PROFILE = Path(__file__).with_name(".hud-profile")   # perfil propio de Edge: no
 TITLES = {"presence": "Her — núcleo", "work": "Her — escritorio"}
 EDGE = [Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft/Edge/Application/msedge.exe",
         Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Microsoft/Edge/Application/msedge.exe"]
-SKIP = {"her_level", "mic_level", "metrics"}   # se mandan igual, pero no se guardan para quien se conecta tarde
+SKIP = {"her_level", "mic_level", "metrics", "net", "spectrum"}   # se mandan igual, pero no se guardan para quien se conecta tarde
 
 _clients = []
 _lock = threading.Lock()

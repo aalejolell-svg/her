@@ -18,3 +18,8 @@ Lo que no se pudo terminar o probar del todo, y por qué.
 - Para tu calendario de Google hace falta su enlace privado iCal (Google Calendar → Configuración → tu
   calendario → "Dirección secreta en formato iCal"). Pegalo en `her/calendar_url.txt` (no se sube a GitHub).
   No lo puedo sacar yo: es una clave tuya. Los eventos que se repiten (RRULE) todavía no se leen.
+
+## TRAER 22-27 · Datos nuevos del HUD (música, espectro, red, clima, confirmaciones, tareas)
+- Están conectados y el HUD los valida y los guarda, pero no pude verlos en pantalla: con tu HUD abierto, una
+  segunda ventana de prueba pierde la GPU ("GPU state invalid") y queda en blanco. Para verlos: reiniciá Her y
+  mirá el escritorio del monitor principal (panel de música, red y clima).
