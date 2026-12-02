@@ -95,11 +95,8 @@ def screen_text():
 
 
 def clipboard_text():
-    import subprocess
-    out = subprocess.run(["powershell", "-NoProfile", "-Command",
-                          "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Clipboard -Raw"],
-                         capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW).stdout
-    return out.decode("utf-8", "replace").strip()
+    import clip
+    return (clip.read() or "").strip()
 
 
 def handle(text):

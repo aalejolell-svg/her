@@ -17,6 +17,7 @@ import stop
 import tone
 import youtube
 import chats
+import clip
 import confirm
 import context
 import greeting
@@ -51,7 +52,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, presence.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, rgb.handle, confirm.handle, reminders.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, presence.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, rgb.handle, confirm.handle, reminders.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, media.handle, tidy.handle, files.handle, winmove.handle, apps.handle)
 
 
@@ -104,7 +105,7 @@ def local_command(text):
 
 
 last_local = None
-PRIVATE_LOCAL = {"notify", "explain"}   # lo que leen de tus notificaciones queda privado: nunca va a Claude
+PRIVATE_LOCAL = {"notify", "explain", "clip"}   # lo que leen de tus notificaciones queda privado: nunca va a Claude
 
 
 def main():
@@ -214,6 +215,7 @@ def main():
             answer += " [ale me interrumpió]"
         chats.log_turn("ale", text, private)
         chats.log_turn("her", answer, private)
+        clip.last_said[0] = answer   # TRAER 11: "copiá lo que dijiste"
         silence.her_said(answer)
         initiative.touch()
         if first_time and onboarding.check_done():
