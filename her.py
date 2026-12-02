@@ -6,6 +6,7 @@ import sys
 import threading
 import time
 
+import anticipate
 import apps
 import chats
 import confirm
@@ -61,8 +62,9 @@ def presence_state():
 def show_reminders():
     """Función 34: lo pendiente, para el panel de avisos."""
     titles = {"timer": "Timer", "alarm": "Alarma"}
-    ui_bus.send("reminders", events=[{"id": i, "title": titles.get(k, m), "start": int(w.timestamp() * 1000)}
-                                     for i, w, k, m in reminders.pending()[:6]])
+    events = [{"id": i, "title": titles.get(k, m), "start": int(w.timestamp() * 1000)} for i, w, k, m in reminders.pending()]
+    events = sorted(events + anticipate.calendar_events(), key=lambda e: e["start"])[:6]
+    ui_bus.send("reminders", events=events)
 
 
 def _echo(pieces):
@@ -124,6 +126,7 @@ def main():
         speak.say(voice, text)
         show_reminders()
     reminders.start(remind)   # después del saludo: lo vencido se avisa en orden
+    anticipate.start(remind, quiet=lambda: presence.state != "awake")   # función 44: 10 min antes
     show_reminders()
 
     def said_alone(text):   # función 27: lo que dijo por iniciativa queda en la charla y el cerebro lo sabe

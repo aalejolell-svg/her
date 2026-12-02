@@ -12,3 +12,9 @@ Lo que no se pudo terminar o probar del todo, y por qué.
 ## Latencia: primer turno lento mientras abre el HUD
 - Los primeros ~25 s (la apertura del HUD en dos ventanas) Whisper puede tardar 3-5 s en el primer turno.
   La placa queda justa de memoria (Qwen 5,6 GB + HUD 0,5 GB). Decidiste dejarlo así.
+
+## Función 44 · Calendario
+- Los avisos 10 minutos antes ya andan con los recordatorios que le pedís a Her.
+- Para tu calendario de Google hace falta su enlace privado iCal (Google Calendar → Configuración → tu
+  calendario → "Dirección secreta en formato iCal"). Pegalo en `her/calendar_url.txt` (no se sube a GitHub).
+  No lo puedo sacar yo: es una clave tuya. Los eventos que se repiten (RRULE) todavía no se leen.
