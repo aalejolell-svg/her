@@ -15,12 +15,15 @@ Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memo
 - [x] 1. Detectar el HyperX SoloCast y mostrar el nivel de audio → `python mic.py`
 - [x] 2. Detectar cuándo hablo (VAD) → `python vad.py`
 - [x] 3. Transcribir lo que digo (faster-whisper large-v3-turbo en GPU) → `python transcribe.py`
-- [x] 4. Responder con voz local (Kokoro, voz `ef_dora`, español latino) → `python speak.py "texto"` (falta que ale la pruebe)
-- [ ] 5. Charlar con un cerebro (Claude Code CLI, Qwen3 8B de respaldo)
+- [x] 4. Responder con voz local (Kokoro, voz `ef_dora`, español latino) → `python speak.py "texto"`
+- [x] 5. Charlar con un cerebro: Claude Code CLI persistente (~1-2 s), Qwen3 8B local si tarda más de 4 s → `python her.py` (falta que ale la pruebe)
+- [ ] 6. Log claro de cada paso
 
 ## Cómo correr
+Necesita [Ollama](https://ollama.com) con `ollama pull qwen3:8b` (respaldo local) y Claude Code instalado.
 ```
 pip install -r requirements.txt
+python her.py   # Her completa: escucha, piensa y responde con voz
 python mic.py
 ```
 El log queda en `her.log`.

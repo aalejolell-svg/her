@@ -1,6 +1,9 @@
-"""Función 4: responder con voz local (Kokoro, voz femenina en español latino)."""
+﻿"""Función 4: responder con voz local (Kokoro, voz femenina en español latino)."""
 import logging
+import queue
+import re
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -32,13 +35,39 @@ def load_voice():
     return kokoro
 
 
+def chunks(text, min_len=15):
+    """Corta en frases, y las frases largas en comas (sin dejar pedacitos de menos de min_len),
+    así el primer pedazo se genera rápido y Her empieza a hablar antes."""
+    out = []
+    for piece in re.split(r"(?<=[.!?…,;:])\s+", text.strip()):
+        if out and len(out[-1]) < min_len and out[-1][-1] not in ".!?…":
+            out[-1] += " " + piece
+        elif piece:
+            out.append(piece)
+    return out
+
+
 def say(kokoro, text):
+    """Habla frase por frase: mientras dice una, ya genera la siguiente."""
     t = time.perf_counter()
-    samples, rate = kokoro.create(text, voice=VOICE, speed=SPEED, lang=LANG)
-    ms = (time.perf_counter() - t) * 1000
-    log.info(f"Dice ({ms:.0f} ms para {len(samples) / rate:.1f} s de audio): {text!r}")
-    sd.play(samples, rate)
-    sd.wait()
+    sentences = chunks(text)
+    ready = queue.Queue()
+
+    def generate():
+        for s in sentences:
+            ready.put(kokoro.create(s, voice=VOICE, speed=SPEED, lang=LANG))
+        ready.put(None)
+
+    threading.Thread(target=generate, daemon=True).start()
+    first = True
+    while (item := ready.get()) is not None:
+        samples, rate = item
+        if first:
+            log.info(f"Dice ({(time.perf_counter() - t) * 1000:.0f} ms hasta la 1ª frase, "
+                     f"{len(sentences)} frases): {text!r}")
+            first = False
+        sd.play(samples, rate)
+        sd.wait()
 
 
 def main():
