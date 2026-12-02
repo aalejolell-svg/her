@@ -101,6 +101,7 @@ function handle(m: any) {
     case 'media': {     // TRAER 22: lo que está sonando
       const { k: _k, ...rest } = m; emit('media.now_playing', rest as never, 'bridge'); break;
     }
+    case 'spectrum': emit('media.spectrum', { bands: m.bands }, 'bridge'); break;   // TRAER 23
     case 'net': emit('system.network', { down_bps: m.down_bps, up_bps: m.up_bps }, 'bridge'); break;   // TRAER 24
     case 'palette': for (const fn of paletteListeners) fn(); break;
     case 'quit': window.close(); break;

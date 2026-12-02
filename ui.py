@@ -14,6 +14,7 @@ import frames
 import hud_server
 import sysinfo
 import hudfeed
+import spectrum
 import ui_bus
 
 user32 = ctypes.windll.user32
@@ -99,6 +100,7 @@ def main():
     frames.start()
     threading.Thread(target=metrics, daemon=True).start()
     hudfeed.start(hud_server.publish)   # TRAER 22-25: música, red y clima al HUD
+    spectrum.start(hud_server.publish)  # TRAER 23: espectro de lo que suena
     threading.Thread(target=hotkey, daemon=True).start()
     try:
         while True:
