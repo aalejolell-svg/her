@@ -14,6 +14,7 @@ import media
 import memory
 import onboarding
 import phrases
+import growth
 import initiative
 import presence
 import silence
@@ -74,11 +75,12 @@ def main():
     t = time.perf_counter()
     retake = chats.start_retake()   # en paralelo con la carga de modelos: no demora el arranque
     journal.catch_up()   # bitácora de los días anteriores, en segundo plano
+    growth.catch_up()    # función 28: una vez por semana, lo que aprendió de cómo charlar con vos
     last = chats.last_chat()
     stt = transcribe.load_model()
     voice = speak.load_voice()
     first_time = onboarding.pending()   # función 19: la primera vez, charla de presentación
-    extra = [memory.prompt_block(), phrases.prompt_block()]
+    extra = [memory.prompt_block(), phrases.prompt_block(), growth.prompt_block()]
     extra += [chats.context_block(last)] if last else []
     extra += [onboarding.INSTRUCTION] if first_time else []
     brain = Brain(" ".join(extra))
