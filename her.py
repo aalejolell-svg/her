@@ -127,6 +127,9 @@ def main():
             brain_ms = (time.perf_counter() - t) * 1000
             print(f"💬 Her ({who}{', privado' if private else ''}): {answer}")
             voice_ms = speak.say(voice, answer)
+            if speak.interrupted:   # función 22: la cortaste; lo que dijiste encima ya viene como próximo turno
+                print("   ✋ (la interrumpiste)")
+                answer += " [ale me interrumpió]"
             chats.log_turn("ale", text, private)
             chats.log_turn("her", answer, private)
             if first_time and onboarding.check_done():

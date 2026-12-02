@@ -20,6 +20,10 @@ MAX_THRESHOLD_DB = -45 # umbral máximo: la voz normal al SoloCast llega a ~-35 
 START_FRAMES = 3       # cuadros fuertes seguidos para decir "empezó" (~90 ms)
 END_MS = 500         # silencio necesario para decir "terminó". Nunca menos de 500: cortaría las pausas para pensar
 PREROLL_FRAMES = 10    # audio previo que se guarda para no cortar el arranque (~300 ms)
+# Función 22 (barge-in): mientras Her habla, su voz se cuela en el mic (~-48 dB, picos de -43 con el volumen al 28%).
+# Para cortarla hace falta voz claramente más fuerte (ale habla a ~-35 dB) durante ~240 ms.
+BARGE_DB = -40
+BARGE_FRAMES = 8       # cuadros fuertes de los últimos 10
 
 
 def frame_db(frame):
@@ -61,6 +65,21 @@ class Vad:
         return (self.frames - END_MS // FRAME_MS) * FRAME_MS / 1000
 
 
+class Barge:
+    """Mientras Her habla: ¿ale le está hablando encima? Recibe dB por cuadro."""
+
+    def __init__(self, threshold_db):
+        self.threshold = max(BARGE_DB, threshold_db + 8)
+        self.recent = collections.deque(maxlen=10)
+
+    def push(self, db):
+        self.recent.append(db >= self.threshold)
+        return sum(self.recent) >= BARGE_FRAMES
+
+    def reset(self):
+        self.recent.clear()
+
+
 def listen():
     """Abre el HyperX, calibra y va devolviendo ('start', None) y ('end', audio) por cada frase."""
     idx, dev = find_hyperx()
@@ -69,10 +88,28 @@ def listen():
         print("No encontré el HyperX. Corré `python mic.py` para ver los micrófonos.")
         sys.exit(1)
 
+    import speak
     frames = queue.Queue()
+    barge = None     # se arma después de calibrar
+    held = collections.deque(maxlen=PREROLL_FRAMES + BARGE_FRAMES + 2)   # lo dicho encima de Her
 
     def on_audio(data, n, time, status):
-        frames.put(data[:, 0].copy())
+        frame = data[:, 0].copy()
+        if barge is None or not speak.talking.is_set() or speak.stop.is_set():
+            if held:
+                if speak.stop.is_set():   # la cortó: lo que dijo ale va primero, sin perder el arranque
+                    for f in held:
+                        frames.put(f)
+                held.clear()   # si no, era solo la voz de Her: se descarta
+                barge.reset()
+            frames.put(frame)
+            return
+        # Her habla: lo que entra es casi todo su propia voz y no se escucha, salvo que ale la interrumpa
+        held.append(frame)
+        if barge.push(frame_db(frame)):
+            log.info("Barge-in: ale habla encima, Her se calla")
+            speak.stop.set()
+            barge.reset()
 
     block = RATE * FRAME_MS // 1000
     with sd.InputStream(device=idx, channels=1, samplerate=RATE, blocksize=block,
@@ -86,6 +123,7 @@ def listen():
         print(f"Ruido {noise:.1f} dB, umbral {threshold:.1f} dB. Hablá. Ctrl+C para salir.\n")
 
         vad = Vad(threshold)
+        barge = Barge(threshold)
         recent = collections.deque(maxlen=PREROLL_FRAMES)
         speech = []
         while True:

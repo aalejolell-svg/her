@@ -48,13 +48,25 @@ def chunks(text, min_len=15):
 
 
 _speaking = threading.Lock()   # una sola voz a la vez (ej. un aviso mientras Her contesta)
+talking = threading.Event()    # Her está sonando (el mic lo usa para el barge-in)
+stop = threading.Event()       # función 22: ale la interrumpió, se calla
+interrupted = False            # si la última respuesta se cortó
 
 
 def say(kokoro, text):
     """Habla frase por frase: mientras dice una, ya genera la siguiente.
     Devuelve los ms hasta que empezó a sonar la 1ª frase."""
+    global interrupted
     with _speaking:
-        return _say(kokoro, text)
+        stop.clear()
+        talking.set()
+        try:
+            return _say(kokoro, text)
+        finally:
+            talking.clear()
+            interrupted = stop.is_set()
+            if interrupted:
+                log.info("Interrumpida: se calla")
 
 
 def _say(kokoro, text):
@@ -64,6 +76,8 @@ def _say(kokoro, text):
 
     def generate():
         for s in sentences:
+            if stop.is_set():
+                break
             ready.put(kokoro.create(s, voice=VOICE, speed=SPEED, lang=LANG))
         ready.put(None)
 
@@ -74,8 +88,15 @@ def _say(kokoro, text):
         if first_ms is None:
             first_ms = (time.perf_counter() - t) * 1000
             log.info(f"Dice ({first_ms:.0f} ms hasta la 1ª frase, {len(sentences)} frases): {text!r}")
+        if stop.is_set():
+            break
         sd.play(samples, rate)
-        sd.wait()
+        end = time.perf_counter() + len(samples) / rate
+        while time.perf_counter() < end and not stop.is_set():   # como sd.wait(), pero se puede cortar
+            time.sleep(0.02)
+        if stop.is_set():
+            sd.stop()
+            break
     return first_ms or 0
 
 
