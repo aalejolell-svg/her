@@ -9,6 +9,7 @@ import time
 import anticipate
 import apps
 import notify
+import explain
 import chats
 import confirm
 import greeting
@@ -43,7 +44,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (presence.handle, privacy.handle, honest.handle, screen.handle, sysinfo.handle, rgb.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
+LOCAL = (presence.handle, privacy.handle, honest.handle, screen.handle, sysinfo.handle, explain.handle, rgb.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, media.handle, tidy.handle, files.handle, winmove.handle, apps.handle)
 
 
@@ -91,7 +92,7 @@ def local_command(text):
 
 
 last_local = None
-PRIVATE_LOCAL = {"notify"}   # lo que leen de tus notificaciones queda privado: nunca va a Claude
+PRIVATE_LOCAL = {"notify", "explain"}   # lo que leen de tus notificaciones queda privado: nunca va a Claude
 
 
 def main():
@@ -116,6 +117,7 @@ def main():
     extra += [chats.context_block(last)] if last else []
     extra += [onboarding.INSTRUCTION] if first_time else []
     brain = Brain(" ".join(extra))
+    explain.brain = brain
     apps.preload()
     files.start()   # función 42: índice de tus archivos, en segundo plano
     log.info(f"Her lista en {time.perf_counter() - t:.1f} s")

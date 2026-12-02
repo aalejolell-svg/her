@@ -12,4 +12,7 @@ winrt-Windows.UI.Notifications
 winrt-Windows.UI.Notifications.Management
 winrt-Windows.ApplicationModel
 openrgb-python
+winrt-Windows.Media.Ocr
+winrt-Windows.Graphics.Imaging
+winrt-Windows.Globalization
 psutil
