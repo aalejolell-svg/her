@@ -12,6 +12,7 @@ log = logging.getLogger("brain")
 PERSONA = ("Sos Her, una compañera de voz cálida, curiosa y con humor suave. Hablás en español rioplatense "
            "y en femenino. Respondé corto, como en una charla hablada: una frase, dos como mucho. "
            "Sin markdown, listas ni emojis: todo lo que escribís se dice en voz alta.")
+CLAUDE_MODEL = "haiku"  # ~1.4 s por turno vs ~1.7 s del modelo por defecto, y gasta menos cuota
 CLAUDE_TIMEOUT_S = 4     # pasado esto, responde Qwen
 QWEN_HEADSTART_S = 1.5   # si Claude no respondió en este tiempo, Qwen ya empieza a pensar
 OLLAMA = "http://localhost:11434/api/chat"
@@ -39,10 +40,10 @@ class Brain:
         # Sin herramientas, MCP ni settings del usuario: solo charla, lo más liviano posible.
         self.claude = subprocess.Popen(
             ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-             "--system-prompt", PERSONA, "--tools", "", "--strict-mcp-config", "--setting-sources", ""],
+             "--model", CLAUDE_MODEL, "--system-prompt", PERSONA, "--tools", "", "--strict-mcp-config", "--setting-sources", ""],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             text=True, encoding="utf-8", bufsize=1)
-        log.info("Claude iniciado")
+        log.info(f"Claude ({CLAUDE_MODEL}) iniciado")
 
     def _claude(self, text):
         with self.lock:   # si el turno anterior se pasó de tiempo, esperamos a que termine
