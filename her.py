@@ -15,6 +15,7 @@ import memory
 import onboarding
 import phrases
 import growth
+import honest
 import initiative
 import moods
 import presence
@@ -32,7 +33,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (presence.handle, privacy.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
+LOCAL = (presence.handle, privacy.handle, honest.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
          phrases.handle, media.handle, apps.handle)
 
 
@@ -134,7 +135,7 @@ def main():
                 who = "local"
                 log.info(f"Orden: {answer!r}")
             else:
-                facts = world.context(text) + hush + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
+                facts = world.context(text) + hush + honest.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
                 facts_ms = (time.perf_counter() - t) * 1000
                 t = time.perf_counter()
                 private = privacy.is_private(text)
