@@ -21,6 +21,7 @@ import initiative
 import moods
 import presence
 import screen
+import rgb
 import sysinfo
 import ui_bus
 import prosody
@@ -37,7 +38,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (presence.handle, privacy.handle, honest.handle, screen.handle, sysinfo.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
+LOCAL = (presence.handle, privacy.handle, honest.handle, screen.handle, sysinfo.handle, rgb.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
          phrases.handle, media.handle, apps.handle)
 
 
