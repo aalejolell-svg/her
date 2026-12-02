@@ -14,6 +14,8 @@ from ctypes import wintypes
 
 import psutil
 
+import confirm
+
 log = logging.getLogger("apps")
 
 # Nunca se cierran: ahí corren Her y Claude, o es el escritorio mismo
@@ -124,6 +126,14 @@ def close_app(spoken):
         if app and any(p in _norm(app[0]).replace(" ", "") for p in PROTECTED | {"terminal"}):
             return "Eso no lo cierro: ahí corro yo."
         return f"No hay ninguna ventana de {_target(spoken)} abierta."
+    # Cerrar puede perder trabajo: primero se pregunta (función 13)
+    app = find_app(spoken)
+    name = app[0] if app else _target(spoken)
+    extra = f" Tiene {len(hits)} ventanas abiertas." if len(hits) > 1 else ""
+    return confirm.ask(f"¿Cierro {name}?{extra}", lambda: _close(hits, spoken))
+
+
+def _close(hits, spoken):
     for hwnd, _, _ in hits:
         user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
     for _ in range(15):   # hasta 1.5 s, pero contesta apenas se cierra

@@ -6,6 +6,7 @@ import threading
 import time
 
 import apps
+import confirm
 import greeting
 import media
 import reminders
@@ -17,8 +18,9 @@ from brain import Brain
 
 log = logging.getLogger("her")
 
-# Recordatorios primero: "avisame en 5 minutos que pause la música" no es pausar ahora
-LOCAL = (reminders.handle, media.handle, apps.handle)
+# En orden: confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta), después
+# recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
+LOCAL = (confirm.handle, reminders.handle, media.handle, apps.handle)
 
 
 def already_running():

@@ -8,6 +8,8 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import confirm
+
 log = logging.getLogger("reminders")
 
 DB = Path(__file__).parent / "her.db"
@@ -129,6 +131,17 @@ def _describe(when, kind, message, now):
     return f"{'alarma' if kind == 'alarm' else message} {spoken_time(when, now)}"
 
 
+def _cancel(chosen, now):
+    with _db() as con:
+        con.executemany("UPDATE reminders SET done = 1 WHERE id = ?", [(x[0],) for x in chosen])
+    log.info(f"Cancelados: {[x[0] for x in chosen]}")
+    if len(chosen) > 1:
+        return f"Listo, cancelé {len(chosen)} cosas."
+    _, when, kind, message = chosen[0]
+    what = {"timer": "el ", "alarm": "la "}.get(kind, "el recordatorio de ") + _describe(when, kind, message, now)
+    return f"Listo, cancelé {what}."
+
+
 def handle(text):
     """Órdenes de alarmas/timers/recordatorios: (respuesta, None) o (None, None)."""
     if not TRIGGER.search(text):
@@ -139,21 +152,14 @@ def handle(text):
         items = pending()
         if not items:
             return "No tenés nada programado.", None
-        if re.search(r"\btod[oa]s\b", t):
-            chosen = items
-        else:
-            kind = "timer" if re.search(r"timer|temporizador", t) else "alarm" if "alarma" in t else None
-            # el del tipo pedido; si no hay, "la alarma" también puede ser un recordatorio
-            chosen = [next((x for x in items if kind is None or x[2] == kind), None)
-                      or next((x for x in items if kind == "alarm" and x[2] == "reminder"), items[0])]
-        with _db() as con:
-            con.executemany("UPDATE reminders SET done = 1 WHERE id = ?", [(x[0],) for x in chosen])
-        log.info(f"Cancelados: {[x[0] for x in chosen]}")
-        if len(chosen) > 1:
-            return f"Listo, cancelé {len(chosen)} cosas.", None
-        _, when, kind, message = chosen[0]
-        what = {"timer": "el ", "alarm": "la "}.get(kind, "el recordatorio de ") + _describe(when, kind, message, now)
-        return f"Listo, cancelé {what}.", None
+        if re.search(r"\btod[oa]s\b", t) and len(items) > 1:   # borrar todo: primero se pregunta (función 13)
+            return confirm.ask(f"¿Borro las {len(items)} cosas que tenés programadas?",
+                               lambda: _cancel(items, now)), None
+        kind = "timer" if re.search(r"timer|temporizador", t) else "alarm" if "alarma" in t else None
+        # el del tipo pedido; si no hay, "la alarma" también puede ser un recordatorio
+        chosen = [next((x for x in items if kind is None or x[2] == kind), None)
+                  or next((x for x in items if kind == "alarm" and x[2] == "reminder"), items[0])]
+        return _cancel(chosen, now), None
     if re.search(r"qu[eé] (alarmas|recordatorios|timers?|tengo)|cu[aá]nto (le )?falta|ten[eé]s algo", t):
         items = pending()
         if not items:
