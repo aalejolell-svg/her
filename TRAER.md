@@ -58,6 +58,6 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 38. ~~Memoria semántica: buscar por significado, no solo por palabras (me03-hybrid-rag).~~
 39. ~~Tareas largas en segundo plano con Claude Code: misiones, estado y cancelar (in09).~~
 40. ~~Ventiladores y refrigeración: lectura y aviso, sin tocar el hardware.~~
-41. Ajedrez holográfico contra Jarvis (Stockfish local, h3/ajedrez).
+41. ~~Ajedrez holográfico contra Jarvis (Stockfish local, h3/ajedrez).~~
 42. Métricas internas de Her (observability-pl07).
 43. Paneles de preferencias, permisos y herramientas del HUD (prefs, policy y tool.*).

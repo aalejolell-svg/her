@@ -30,6 +30,7 @@ import wake
 import recall
 import missions
 import cooling
+import ajedrez
 import procs
 import startup
 import pcinfo
@@ -72,7 +73,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, presence.handle, study.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -303,7 +304,7 @@ def main():
         with lock:
             print("⌨  ", end="")
             turn(text, None, 0)
-    ui_bus.listen_commands(typed)
+    ui_bus.listen_commands(typed, say=lambda t: speak.say(voice, t))   # TRAER 41: el rival del ajedrez
 
     try:
         for event, audio in vad.listen():

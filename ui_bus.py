@@ -36,7 +36,7 @@ def launch():
 COMMAND_PORT = 47816   # al revés: lo que ale escribe en el HUD (paleta o buscador) hacia Her
 
 
-def listen_commands(fn):
+def listen_commands(fn, say=None):
     """Hilo que recibe los pedidos escritos y llama fn(texto). Si el puerto está ocupado, no hace nada."""
     import threading
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -48,13 +48,24 @@ def listen_commands(fn):
     def loop():
         while True:
             try:
-                text = json.loads(sock.recv(65536)).get("text", "").strip()
-            except (ValueError, OSError):
+                msg = json.loads(sock.recv(65536))
+                text = msg.get("text", "").strip()
+            except (ValueError, OSError, AttributeError):
                 continue
-            if text:
+            if text and msg.get("say"):   # TRAER 41: una página (el ajedrez) le pide a Her que diga algo
+                if say:
+                    say(text[:300])
+            elif text:
                 fn(text[:500])
     threading.Thread(target=loop, daemon=True).start()
     return True
+
+
+def send_say(text):
+    try:
+        _sock.sendto(json.dumps({"text": text, "say": True}).encode(), ("127.0.0.1", COMMAND_PORT))
+    except OSError:
+        pass
 
 
 def send_command(text):

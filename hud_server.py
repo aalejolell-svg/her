@@ -8,6 +8,7 @@ import ctypes.wintypes as wt
 import json
 import logging
 import mimetypes
+mimetypes.add_type("application/wasm", ".wasm")   # Stockfish del ajedrez
 import os
 import queue
 import subprocess
@@ -56,6 +57,9 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/command":   # lo escrito en la paleta o el buscador: a Her, como si lo dijera
             import ui_bus
             ui_bus.send_command(str(body.get("text", "")))
+        elif self.path == "/say":   # TRAER 41: el rival del ajedrez habla con la voz de Her
+            import ui_bus
+            ui_bus.send_say(str(body.get("text", "")))
         self.send_response(204)
         self.end_headers()
 
