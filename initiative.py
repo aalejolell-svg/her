@@ -5,11 +5,13 @@
 Nunca de noche (22 a 8), ni en "no molestar" o después de despedirse, ni si no le contestaste la última
 pregunta (función 25), ni mientras alguien habla, ni más de una vez cada 45 minutos."""
 import logging
+import re
 import threading
 import time
 from datetime import datetime, timedelta
 
 import presence
+import screen
 import silence
 import speak
 import world
@@ -63,13 +65,46 @@ def _refresh_forecast(now):
              f"despejado {_forecast['clear']}")
 
 
+LEVELS = {"apagada": None, "baja": 2 * 3600, "normal": GAP_S, "alta": 20 * 60}   # TRAER 7: INITIATIVE_SET del viejo
+SET = [(re.compile(r"\bno me hables sola\b|\bsin iniciativa\b|\bapag[aá] (la )?iniciativa\b|\bno hables sola\b", re.I), "apagada"),
+       (re.compile(r"\bhablame menos\b|\biniciativa baja\b|\bbaj[aá] (la )?iniciativa\b|\bmenos iniciativa\b", re.I), "baja"),
+       (re.compile(r"\bhablame m[aá]s( seguido)?\b|\biniciativa alta\b|\bsub[ií] (la )?iniciativa\b|\bm[aá]s iniciativa\b", re.I), "alta"),
+       (re.compile(r"\biniciativa normal\b|\bhablame (sola )?como siempre\b|\bpod[eé]s volver a hablar sola\b", re.I), "normal")]
+ASK_LEVEL = re.compile(r"\bcu[aá]nta iniciativa\b|\bqu[eé] nivel de iniciativa\b", re.I)
+_level = []
+
+
+def level():
+    if not _level:
+        _level.append(screen.get("initiative", "normal"))
+    return _level[0]
+
+
+def handle(text):
+    if ASK_LEVEL.search(text):
+        return f"Tengo la iniciativa en {level()}.", None
+    for rx, name in SET:
+        if rx.search(text):
+            screen.put("initiative", name)
+            _level[:] = [name]
+            log.info(f"Iniciativa: {name}")
+            return {"apagada": "Dale, no te hablo sola. Te contesto cuando me hables.",
+                    "baja": "Dale, te hablo sola mucho menos.",
+                    "alta": "Dale, te voy a hablar más seguido cuando tenga algo para decirte.",
+                    "normal": "Listo, iniciativa normal."}[name], None
+    return None, None
+
+
 def allowed(now):
     hour = datetime.fromtimestamp(now).hour
     if hour >= QUIET_HOURS[0] or hour < QUIET_HOURS[1]:
         return False
     if presence.state != "awake" or silence.went_quiet(now) or speak.talking.is_set():
         return False
-    return now - _last_activity >= CALM_S and now - _last_said >= GAP_S
+    gap = LEVELS.get(level(), GAP_S)
+    if gap is None:
+        return False
+    return now - _last_activity >= CALM_S and now - _last_said >= gap
 
 
 def pick(now):
