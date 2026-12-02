@@ -6,6 +6,7 @@ import threading
 import time
 
 import apps
+import chats
 import confirm
 import greeting
 import media
@@ -57,12 +58,15 @@ def main():
         sys.exit(0)
     print("Despertando a Her...")
     t = time.perf_counter()
+    retake = chats.start_retake()   # en paralelo con la carga de modelos: no demora el arranque
+    last = chats.last_chat()
     stt = transcribe.load_model()
     voice = speak.load_voice()
-    brain = Brain(memory.prompt_block())
+    brain = Brain(memory.prompt_block() + (" " + chats.context_block(last) if last else ""))
     apps.preload()
     log.info(f"Her lista en {time.perf_counter() - t:.1f} s")
-    hello = greeting.greeting()
+    line = retake()   # "¿Cómo te fue en la entrevista?"
+    hello = greeting.greeting(short=True) + " " + line if line else greeting.greeting()
     log.info(f"Saludo: {hello!r}")
     print(f"💬 Her: {hello}")
     speak.say(voice, hello)
@@ -102,6 +106,8 @@ def main():
             brain_ms = (time.perf_counter() - t) * 1000
             print(f"💬 Her ({who}): {answer}")
             voice_ms = speak.say(voice, answer)
+            chats.log_turn("ale", text)
+            chats.log_turn("her", answer)
             if after:
                 after()   # ej. silenciar: después de avisar, si no Her no se escucha
             # Total = desde que te callaste hasta que Her empieza a sonar

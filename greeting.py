@@ -15,8 +15,10 @@ def part_of_day(now):
     return "madrugada" if h < 5 else "mañana" if h < 12 else "tarde" if h < 20 else "noche"
 
 
-def greeting(now=None):
-    return random.choice(GREETINGS[part_of_day(now or datetime.now())])
+def greeting(now=None, short=False):
+    """short: el saludo simple ("Buen día, Ale."), para cuando sigue otra frase."""
+    options = GREETINGS[part_of_day(now or datetime.now())]
+    return options[0] if short else random.choice(options)
 
 
 if __name__ == "__main__":
