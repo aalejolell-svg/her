@@ -24,6 +24,9 @@ Necesita [Ollama](https://ollama.com) con `ollama pull qwen3:8b` (respaldo local
 ```
 pip install -r requirements.txt
 python her.py   # Her completa: escucha, piensa y responde con voz
-python mic.py
+python mic.py          # 1. nivel del mic
+python vad.py          # 2. avisa cuándo hablás
+python transcribe.py   # 3. escribe lo que decís
+python speak.py "Hola" # 4. Her habla
 ```
 El log queda en `her.log`.
