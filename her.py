@@ -21,6 +21,7 @@ import initiative
 import moods
 import presence
 import screen
+import files
 import rgb
 import winmove
 import sysinfo
@@ -40,7 +41,7 @@ log = logging.getLogger("her")
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
 LOCAL = (presence.handle, privacy.handle, honest.handle, screen.handle, sysinfo.handle, rgb.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
-         phrases.handle, media.handle, winmove.handle, apps.handle)
+         phrases.handle, media.handle, files.handle, winmove.handle, apps.handle)
 
 
 def already_running():
@@ -106,6 +107,7 @@ def main():
     extra += [onboarding.INSTRUCTION] if first_time else []
     brain = Brain(" ".join(extra))
     apps.preload()
+    files.start()   # función 42: índice de tus archivos, en segundo plano
     log.info(f"Her lista en {time.perf_counter() - t:.1f} s")
     line = retake()   # "¿Cómo te fue en la entrevista?"
     hello = greeting.greeting(short=True) + " " + line if line else greeting.greeting()
