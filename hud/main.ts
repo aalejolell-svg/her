@@ -101,6 +101,9 @@ function handle(m: any) {
     case 'media': {     // TRAER 22: lo que está sonando
       const { k: _k, ...rest } = m; emit('media.now_playing', rest as never, 'bridge'); break;
     }
+    case 'confirm':     // TRAER 26: las preguntas de Her ("¿Cierro Discord?") en pantalla
+      emit('confirm.request', { request_id: m.id, action: m.text, detail: m.text, risk: 'R2', expires_at: m.expires }, 'kernel'); break;
+    case 'confirm_end': emit('confirm.resolve', { request_id: m.id, decision: m.decision }, 'kernel'); break;
     case 'weather': {   // TRAER 25
       const { k: _k, ...rest } = m; emit('ambient.weather', rest as never, 'bridge'); break;
     }

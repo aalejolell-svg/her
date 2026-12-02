@@ -35,6 +35,7 @@ def handle(text):
         log.warning(f"No pude pausar ({e})")
         paused = 0
     confirm._pending = None
+    confirm._end("denied")
     if presence._timer:
         presence._timer.cancel()
         presence._timer = None

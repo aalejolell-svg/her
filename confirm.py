@@ -1,8 +1,11 @@
 """Función 13: pedir confirmación antes de algo importante ("¿Cierro Discord?" -> "sí" / "no").
 La pregunta queda pendiente para la próxima frase; si decís otra cosa o pasan 20 s, se olvida."""
+import itertools
 import logging
 import re
 import time
+
+import ui_bus
 
 log = logging.getLogger("confirm")
 
@@ -17,9 +20,22 @@ _pending = None   # (pregunta, acción, vence)
 def ask(question, action):
     """Deja pendiente `action` (devuelve la respuesta a decir) y devuelve la pregunta para Her."""
     global _pending
+    _end("expired")   # si había otra pendiente, se cae
     _pending = (question, action, time.time() + TIMEOUT_S)
+    _shown.append(f"c{int(time.time() * 1000)}-{next(_seq)}")
+    ui_bus.send("confirm", id=_shown[-1], text=question, expires=int((time.time() + TIMEOUT_S) * 1000))   # TRAER 26
     log.info(f"Pregunta: {question!r}")
     return question
+
+
+_shown = []   # id de la pregunta que está en pantalla
+_seq = itertools.count()
+
+
+def _end(decision):
+    """TRAER 26: saca la pregunta del HUD (approved / denied / expired)."""
+    if _shown:
+        ui_bus.send("confirm_end", id=_shown.pop(), decision=decision)
 
 
 def handle(text):
@@ -31,14 +47,18 @@ def handle(text):
     _pending = None
     t = text.strip().lstrip("¡¿")
     if time.time() > expires:
+        _end("expired")
         log.info(f"Venció sin respuesta: {question!r}")
         return None, None
     if YES.match(t):
         log.info(f"Confirmado: {question!r}")
+        _end("approved")
         result = action()   # texto, o (texto, algo para después de decirlo)
         return result if isinstance(result, tuple) else (result, None)
     if NO.match(t):
         log.info(f"No confirmado: {question!r}")
+        _end("denied")
         return "Dale, lo dejo como está.", None
     log.info(f"Otra cosa en vez de sí/no, olvido: {question!r}")
+    _end("expired")
     return None, None
