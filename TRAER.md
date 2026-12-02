@@ -53,7 +53,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 33. ~~"¿Estás despierto?" de madrugada y protocolo casa limpia.~~
 34. ~~Logs sin datos sensibles (redacción de claves, mails y rutas).~~
 35. ~~Órdenes compuestas: "abrí Spotify y poné música" (h2/comprension).~~
-36. Palabra clave "Jarvis" (openWakeWord).
+36. ~~Palabra clave "Jarvis" (openWakeWord).~~
 37. Cortarle mientras habla (eco cancelado y barge-in).
 38. Memoria semántica: buscar por significado, no solo por palabras (me03-hybrid-rag).
 39. Tareas largas en segundo plano con Claude Code: misiones, estado y cancelar (in09).

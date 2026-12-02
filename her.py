@@ -26,6 +26,7 @@ import clip
 import confirm
 import power
 import nightly
+import wake
 import procs
 import startup
 import pcinfo
@@ -68,7 +69,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, presence.handle, study.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, presence.handle, study.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -216,6 +217,12 @@ def main():
     def turn(text, audio, stt_ms):
         """Un turno de charla con lo que dijo (o escribió) ale."""
         nonlocal first_time
+        heard, text = text, wake.gate(text, audio is not None)   # TRAER 36: con palabra clave, solo lo que la nombra
+        if text is None:
+            log.info(f"Oyó sin palabra clave, no contesta: {heard!r}")
+            print(f"\r👂 {heard}")
+            return
+        wake.answered()
         if presence.ignoring(text):   # despedida o no molestar: escucha, pero no contesta
             log.info(f"Oyó ({presence.state}, no contesta): {text!r}")
             print(f"\r💤 {text}")
