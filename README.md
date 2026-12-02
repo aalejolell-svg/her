@@ -21,12 +21,14 @@ Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memo
 - [x] 7. Arrancar con doble clic y sola al iniciar Windows (una sola copia a la vez) → `python accesos.py` crea los accesos (falta que ale la pruebe)
 - [x] 8. Hora, fecha y clima reales (reloj de la PC + Open-Meteo, gratis y sin clave). Ciudad por defecto: Buenos Aires (Caballito), `CITY`/`HOME` en `world.py` → `python world.py "¿Qué clima hace en Córdoba?"` (falta que ale la pruebe)
 - [x] 9. Volumen y música: "subí/bajá el volumen", "volumen al 40", "silenciá", "pausá/poné música", "pasá el tema", "¿qué está sonando?". Her lo hace sola (~1.2 s, sin el cerebro) y verifica con el audio real. Probado con YouTube en Chrome. Spotify sin probar sonando: estaba en pausa, Windows igual lo informaba "sonando" y no aceptaba play → `python media.py "Subí el volumen"` (falta que ale la pruebe)
+- [x] 10. Abrir y cerrar programas: "abrí Chrome", "cerrá Discord". Busca en los programas del menú Inicio; cierra como la X (pregunta si guardar) y nunca cierra terminales ni el Explorador → `python apps.py "Abrí la calculadora"` (falta que ale la pruebe)
 
 ## Cómo correr
 Necesita [Ollama](https://ollama.com) con `ollama pull qwen3:8b` (respaldo local) y Claude Code instalado.
 ```
 pip install -r requirements.txt
 python her.py   # Her completa: escucha, piensa y responde con voz
+python apps.py "Abrí la calculadora"  # 10. ojo: lo abre de verdad
 python media.py "¿Qué está sonando?"  # 9. ojo: la orden se ejecuta de verdad
 python world.py "¿Qué hora es?"  # 8. muestra los datos reales que recibe el cerebro
 python accesos.py      # 7. acceso en el Escritorio + arranque con Windows (--quitar los borra)

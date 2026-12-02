@@ -5,6 +5,7 @@ import sys
 import threading
 import time
 
+import apps
 import media
 import speak
 import transcribe
@@ -14,6 +15,8 @@ from brain import Brain
 
 log = logging.getLogger("her")
 
+LOCAL = (media.handle, apps.handle)   # volumen/música, abrir/cerrar programas
+
 
 def already_running():
     """Una sola Her a la vez: si arrancó con Windows y hacés doble clic, no se abre otra
@@ -22,6 +25,19 @@ def already_running():
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     _mutex = kernel32.CreateMutexW(None, False, r"Local\HerCompanera")
     return ctypes.get_last_error() == 183   # ERROR_ALREADY_EXISTS
+
+
+def local_command(text):
+    """Órdenes que Her hace sola, sin pasar por el cerebro (más rápido): (respuesta, algo_para_después) o (None, None)."""
+    for handler in LOCAL:
+        try:
+            answer, after = handler(text)
+        except Exception as e:
+            log.warning(f"{handler.__module__} falló ({e})")
+            continue
+        if answer:
+            return answer, after
+    return None, None
 
 
 def main():
@@ -37,6 +53,7 @@ def main():
     stt = transcribe.load_model()
     voice = speak.load_voice()
     brain = Brain()
+    apps.preload()
     log.info(f"Her lista en {time.perf_counter() - t:.1f} s")
 
     try:
@@ -55,11 +72,7 @@ def main():
             log.info(f"Oyó: {text!r}")
             print(f"\r🧑 {text}")
             t = time.perf_counter()
-            try:   # volumen y música: Her lo hace sola, sin pasar por el cerebro
-                answer, after = media.handle(text)
-            except Exception as e:
-                log.warning(f"Volumen/música falló ({e})")
-                answer, after = None, None
+            answer, after = local_command(text)
             facts_ms = 0
             if answer:
                 who = "local"
