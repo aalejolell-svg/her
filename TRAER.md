@@ -38,7 +38,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 
 ## Pantalla (HUD): datos que el viejo mostraba y Her todavía no manda
 22. ~~Lo que está sonando (media.now_playing).~~
-23. Espectro de audio (media.spectrum).
+23. ~~Espectro de audio (media.spectrum).~~
 24. ~~Red, subida y bajada (system.network).~~
 25. Clima en el HUD (ambient.weather).
 26. Confirmaciones en pantalla (confirm.request).
