@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import sounddevice as sd
 import tone
+import ui_bus
 from kokoro_onnx import Kokoro
 
 log = logging.getLogger("tts")
@@ -119,9 +120,13 @@ def _say(kokoro, text):
         if stop.is_set():
             break
         sd.play(samples, rate)
-        end = time.perf_counter() + len(samples) / rate
+        began = time.perf_counter()
+        end = began + len(samples) / rate
         while time.perf_counter() < end and not stop.is_set():   # como sd.wait(), pero se puede cortar
+            i = int((time.perf_counter() - began) * rate)          # nivel de lo que suena ahora, para el núcleo
+            ui_bus.send("her_level", v=min(1.0, float(np.sqrt(np.mean(samples[i:i + rate // 25] ** 2))) * 6))
             time.sleep(0.02)
+        ui_bus.send("her_level", v=0.0)
         if stop.is_set():
             sd.stop()
             break

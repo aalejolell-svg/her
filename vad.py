@@ -7,6 +7,7 @@ import sys
 import numpy as np
 import sounddevice as sd
 
+import ui_bus
 from mic import find_hyperx
 
 log = logging.getLogger("vad")
@@ -95,6 +96,8 @@ def listen():
 
     def on_audio(data, n, time, status):
         frame = data[:, 0].copy()
+        if barge is not None:   # nivel de tu voz para el núcleo (0 = umbral, 1 = ~20 dB más fuerte)
+            ui_bus.send("mic_level", v=min(1.0, max(0.0, (frame_db(frame) - barge.threshold + 8) / 20)))
         if barge is None or not speak.talking.is_set() or speak.stop.is_set():
             if held:
                 if speak.stop.is_set():   # la cortó: lo que dijo ale va primero, sin perder el arranque

@@ -19,6 +19,7 @@ import honest
 import initiative
 import moods
 import presence
+import ui_bus
 import prosody
 import silence
 import privacy
@@ -75,6 +76,7 @@ def main():
         time.sleep(3)
         sys.exit(0)
     print("Despertando a Her...")
+    ui_bus.launch()   # nivel 5: la pantalla, en otro proceso (si falla, Her anda igual)
     t = time.perf_counter()
     retake = chats.start_retake()   # en paralelo con la carga de modelos: no demora el arranque
     journal.catch_up()   # bitácora de los días anteriores, en segundo plano
