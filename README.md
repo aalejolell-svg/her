@@ -16,7 +16,7 @@ Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memo
 - [x] 2. Detectar cuándo hablo (VAD) → `python vad.py`
 - [x] 3. Transcribir lo que digo (faster-whisper large-v3-turbo en GPU) → `python transcribe.py`
 - [x] 4. Responder con voz local (Kokoro, voz `ef_dora`, español latino) → `python speak.py "texto"`
-- [x] 5. Charlar con un cerebro: Claude Code CLI persistente (~1-2 s), Qwen3 8B local si tarda más de 4 s → `python her.py` (falta que ale la pruebe)
+- [x] 5. Charlar con un cerebro: Claude Code CLI persistente (~1-2 s), Qwen3 8B local si tarda más de 4 s → `python her.py`
 - [ ] 6. Log claro de cada paso
 
 ## Cómo correr
