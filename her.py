@@ -112,6 +112,7 @@ def main():
                 facts = world.context(text)   # hora siempre; clima si preguntás
                 facts_ms = (time.perf_counter() - t) * 1000
                 t = time.perf_counter()
+                facts += "".join(f"\n[Memoria: {n}.]" for n in memory.take_notes())   # lo que se olvidó
                 answer, who = brain.ask(f"{text}\n{facts}")
                 answer = memory.extract(answer)   # las líneas RECORDAR se guardan y no se dicen
             brain_ms = (time.perf_counter() - t) * 1000

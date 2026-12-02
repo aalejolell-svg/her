@@ -6,6 +6,8 @@ import re
 import sqlite3
 from pathlib import Path
 
+import confirm
+
 log = logging.getLogger("memory")
 
 DB = Path(__file__).parent / "her.db"
@@ -58,10 +60,85 @@ def extract(answer):
     return TAG.sub("", answer).strip()
 
 
+# Función 20: ver, editar y borrar lo que recuerda (por voz; editar y ver todo: python memoria.py)
+WHAT_DO_YOU_KNOW = re.compile(r"qu[eé] (sab[eé]s|record[aá]s|te acord[aá]s) de m[ií]|qu[eé] ten[eé]s guardado", re.I)
+FORGET_ALL = re.compile(r"(olv[ií]d[aá]te|borr[aá]) (de )?todo lo que (sab[eé]s|record[aá]s)", re.I)
+FORGET = re.compile(r"^(?:\w+,\s*)?(?:olv[ií]d[aá]te|borr[aá]|sac[aá])(?: de)?(?: lo de| que| eso de)?\s+(.+?)[.!]*$", re.I)
+_notes = []   # avisos para el cerebro: ya tiene en su contexto lo que se borró
+
+
+def delete(ids):
+    with _db() as con:
+        con.executemany("DELETE FROM facts WHERE id = ?", [(i,) for i in ids])
+    log.info(f"Recuerdos borrados: {ids}")
+
+
+def edit(fact_id, text):
+    with _db() as con:
+        con.execute("UPDATE facts SET text = ? WHERE id = ?", (text, fact_id))
+    log.info(f"Recuerdo {fact_id} editado: {text!r}")
+
+
+def _words(text):
+    return {w for w in re.findall(r"\w+", text.lower()) if len(w) > 3}
+
+
+def find(spoken):
+    """El recuerdo que más palabras comparte con lo dicho, o None."""
+    want = _words(spoken)
+    scored = [(len(want & _words(t)), i, t) for i, t in facts()]
+    best = max(scored, default=(0, None, None))
+    return best[1:] if best[0] else None
+
+
+YOU = {"mi": "tu", "mis": "tus", "me": "te", "yo": "vos", "conmigo": "con vos", "soy": "sos", "estoy": "estás",
+       "tengo": "tenés", "voy": "vas", "quiero": "querés", "puedo": "podés", "trabajo": "trabajás", "vivo": "vivís"}
+
+
+def spoken(fact):
+    """Para decírselo a ale: 'ale dijo: mi perro se llama Toto' -> 'tu perro se llama Toto'."""
+    if not fact.startswith("ale dijo: "):
+        return fact
+    return re.sub(r"\w+", lambda m: YOU.get(m.group(0).lower(), m.group(0)), fact.removeprefix("ale dijo: "))
+
+
+def take_notes():
+    """Lo que el cerebro tiene que dejar de saber (se manda una vez, con el próximo mensaje)."""
+    notes, _notes[:] = list(_notes), []
+    return notes
+
+
+def _forget(ids, texts):
+    delete(ids)
+    _notes.append("ale te pidió olvidar esto, ya no lo sabés ni lo menciones: " + "; ".join(texts))
+    return "Listo, me lo olvidé." if len(ids) == 1 else f"Listo, me olvidé de {len(ids)} cosas."
+
+
 def handle(text):
-    """'Acordate que mi hermana se llama Sofía': lo guarda sin pasar por el cerebro."""
-    m = EXPLICIT.match(text.strip("¡¿ "))
-    if not m:
-        return None, None
-    add("ale dijo: " + m.group(1))
-    return "Listo, me lo acuerdo.", None
+    """Guardar ("acordate que..."), ver ("¿qué sabés de mí?") y borrar ("olvidate de...") recuerdos."""
+    t = text.strip("¡¿ ")
+    if FORGET_ALL.search(t):
+        known = facts()
+        if not known:
+            return "No tengo nada guardado de vos.", None
+        return confirm.ask(f"¿Me olvido de las {len(known)} cosas que sé de vos?",
+                           lambda: _forget([i for i, _ in known], [x for _, x in known])), None
+    if WHAT_DO_YOU_KNOW.search(t):
+        known = facts()
+        if not known:
+            return "Todavía no sé nada de vos. ¡Contame!", None
+        recent = "; ".join(spoken(x) for _, x in known[-8:])
+        more = f" Y {len(known) - 8} cosas más; las ves todas con memoria punto pai." if len(known) > 8 else ""
+        if len(known) == 1:
+            return f"Sé una cosa: {recent}.", None
+        return f"Sé {len(known)} cosas. Las últimas: {recent}.{more}", None
+    if m := FORGET.match(t):
+        hit = find(m.group(1))
+        if not hit:
+            return None, None   # no es un recuerdo: puede ser otra cosa ("borrá el timer" ya se atendió antes)
+        fact_id, fact = hit
+        return confirm.ask(f"¿Me olvido de esto: {spoken(fact)}?", lambda: _forget([fact_id], [fact])), None
+    if m := EXPLICIT.match(t):
+        add("ale dijo: " + m.group(1))
+        return "Listo, me lo acuerdo.", None
+    return None, None
