@@ -5,6 +5,7 @@ import sys
 import threading
 import time
 
+import media
 import speak
 import transcribe
 import vad
@@ -54,13 +55,25 @@ def main():
             log.info(f"Oyó: {text!r}")
             print(f"\r🧑 {text}")
             t = time.perf_counter()
-            facts = world.context(text)   # hora siempre; clima si preguntás
-            facts_ms = (time.perf_counter() - t) * 1000
-            t = time.perf_counter()
-            answer, who = brain.ask(f"{text}\n{facts}")
+            try:   # volumen y música: Her lo hace sola, sin pasar por el cerebro
+                answer, after = media.handle(text)
+            except Exception as e:
+                log.warning(f"Volumen/música falló ({e})")
+                answer, after = None, None
+            facts_ms = 0
+            if answer:
+                who = "local"
+                log.info(f"Orden: {answer!r}")
+            else:
+                facts = world.context(text)   # hora siempre; clima si preguntás
+                facts_ms = (time.perf_counter() - t) * 1000
+                t = time.perf_counter()
+                answer, who = brain.ask(f"{text}\n{facts}")
             brain_ms = (time.perf_counter() - t) * 1000
             print(f"💬 Her ({who}): {answer}")
             voice_ms = speak.say(voice, answer)
+            if after:
+                after()   # ej. silenciar: después de avisar, si no Her no se escucha
             # Total = desde que te callaste hasta que Her empieza a sonar
             total = vad.END_MS + stt_ms + facts_ms + brain_ms + voice_ms
             log.info(f"Turno: silencio {vad.END_MS} + whisper {stt_ms:.0f} + datos {facts_ms:.0f} "
