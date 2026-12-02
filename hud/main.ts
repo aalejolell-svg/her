@@ -1,42 +1,57 @@
 /**
- * Pantalla de presencia de Her: el HUD del Jarvis viejo tal cual (@jarvis/hud-scene: núcleo de
- * partículas, paneles, subtítulos, fuentes, apertura), alimentado con los eventos de Her.
- * Copia de apps/desktop/src/renderer/main.ts sin el puente de Electron: los mensajes llegan de
- * ui.py por EventSource (/events) y se traducen a los eventos del contrato del viejo.
+ * Una ventana del HUD de Her = una ventana del Jarvis viejo, con su mismo código (@jarvis/hud-scene):
+ * monitor izquierdo → presencia (núcleo, paneles, subtítulos, paleta); monitor principal → escritorio (WorkDesk).
+ * Copia de apps/desktop/src/renderer/main.ts. Lo único distinto es el puente: en vez de Electron, los mensajes
+ * llegan de ui.py por EventSource (/events) y se traducen a los eventos del contrato del viejo.
+ * Y el reloj arranca en 0 como en su simulador (dev/main.ts): con Date.now() la GPU pierde precisión.
  */
-import { DEFAULT_DIRECTOR_OPTIONS, HudDirector, hudEvent, type AnyHudEvent, type HudEventPayloads, type HudEventType } from '@jarvis/hud-scene';
-import { HudRenderer, PresenceScreen, setDisplayEpoch } from '@jarvis/hud-scene/render';
+import { DEFAULT_DIRECTOR_OPTIONS, HudDirector, hudEvent, parseHudEvent, HudEventError, type AnyHudEvent, type HudEventPayloads, type HudEventType } from '@jarvis/hud-scene';
+import { HudRenderer, Palette, PresenceScreen, WorkDesk, setDisplayEpoch } from '@jarvis/hud-scene/render';
 
-const DISPLAY_ID = 'm2';
-const DISPLAYS = [
+const params = new URLSearchParams(location.search);
+const DISPLAY_ID = params.get('display') ?? 'm2';
+const ROLE: 'presence' | 'work' = params.get('role') === 'work' ? 'work' : 'presence';
+const DISPLAYS = JSON.parse(params.get('displays') ?? 'null') ?? [
   { id: 'm1', bounds: { x: 0, y: 0, width: 1920, height: 1080 }, scale_factor: 1, refresh_hz: 165, primary: true },
   { id: 'm2', bounds: { x: -1920, y: 0, width: 1920, height: 1080 }, scale_factor: 1, refresh_hz: 60, primary: false },
 ];
+document.title = ROLE === 'work' ? 'Her — escritorio' : 'Her — núcleo';
 
-const params = new URLSearchParams(location.search);
-// Reloj que arranca en 0, como el simulador del viejo (dev/main.ts): el núcleo pasa el tiempo en
-// segundos a la GPU y con Date.now() (1.7e9) la precisión de float se pierde y el corazón se apaga.
 const t0 = performance.now();
 const clock = () => performance.now() - t0;
 setDisplayEpoch(Date.now() - clock());
-const stage = document.getElementById('stage')!;
-const veil = document.getElementById('veil')!;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const bootMode = (params.get('boot') ?? 'full') as 'full' | 'brief' | 'skip';
 
-const director = new HudDirector({ ...DEFAULT_DIRECTOR_OPTIONS, bootMode, reducedMotion }, clock());
-director.start(clock());
-const screen = new PresenceScreen(stage, director, DISPLAY_ID);
+// --- Puente: lo mismo que el preload de Electron del viejo (window.jarvis), hecho con /events y fetch ---
+type Listener = (raw: unknown) => void;
+const listeners: Listener[] = [];
+const paletteListeners: (() => void)[] = [];
+const bridge = {
+  displayId: DISPLAY_ID,
+  role: ROLE,
+  onEvent(fn: Listener) { listeners.push(fn); return () => {}; },
+  async command(text: string) {
+    const r = await fetch('/command', { method: 'POST', body: JSON.stringify({ text }) }).catch(() => null);
+    if (r && r.ok) return { ok: true as const, conversationId: 'her', messageId: '' };
+    return { ok: false as const, code: r?.status === 501 ? 'not_implemented' : 'not_connected', message: r ? 'Her todavía no recibe pedidos escritos' : 'Her no está corriendo' };
+  },
+  rendererReady(_backend: string) {},
+  setInteractive(_on: boolean) {},   // ventana común: el mouse siempre es suyo
+  onPalette(fn: () => void) { paletteListeners.push(fn); return () => {}; },
+  setFocus(_on: boolean) {},
+  async request(_type: string, _payload: unknown) {
+    return { ok: false as const, code: 'not_implemented', message: 'Her todavía no atiende este pedido' };
+  },
+  dismiss(id: string) { void fetch('/dismiss', { method: 'POST', body: JSON.stringify({ id }) }).catch(() => {}); },
+};
 
-function emit<T extends HudEventType>(type: T, payload: HudEventPayloads[T], source: 'kernel' | 'voice' | 'hud' | 'bridge' = 'kernel') {
-  const ev = hudEvent(type, payload, source as never, clock()) as AnyHudEvent;
-  director.handle(ev);
-  screen.handle(ev);
+function emit<T extends HudEventType>(type: T, payload: HudEventPayloads[T], source: 'kernel' | 'voice' | 'hud' | 'bridge' | 'core' = 'kernel') {
+  const ev = hudEvent(type, payload, source as never, clock());
+  for (const fn of listeners) fn(ev);
 }
 
 // --- Traducción de los mensajes de Her (ui_bus.py) al contrato del viejo ---
 let state = 'idle';
-let reply = 0;          // número de respuesta de Her en curso
+let reply = 0;
 let replyText = '';
 let speaking = false;
 let userN = 0;
@@ -76,10 +91,43 @@ function handle(m: any) {
         emit('tts.end', { utterance_id: `a${reply}` } as never, 'voice');
       }
       break;
-    case 'subtitles': screen.setCaptions(!!m.on); break;
+    case 'reminders':   // lo pendiente de Her → agenda del viejo
+      emit('agenda.snapshot', { events: (m.events ?? []).map((e: any) => ({ id: String(e.id), title: e.title, start: e.start })), todos: [] } as never, 'core');
+      break;
+    case 'notice':      // avisos de Her → avisos del viejo
+      emit('notify.post', { id: `n${m.id ?? Date.now()}`, title: m.text, source: 'Her', priority: m.high ? 'high' : 'normal', at: Date.now() } as never, 'core');
+      break;
+    case 'metrics': { const { k: _k, ...rest } = m; emit('system.metrics', rest as never, 'bridge'); break; }
+    case 'palette': for (const fn of paletteListeners) fn(); break;
     case 'quit': window.close(); break;
   }
 }
+
+// --- Desde acá, apps/desktop/src/renderer/main.ts del viejo ---
+const COMMAND_ERRORS: Record<string, string> = {
+  not_connected: 'Her no está corriendo. Abrila y probá de nuevo.',
+  not_implemented: 'Her todavía no atiende este pedido.',
+  timeout: 'Her no respondió a tiempo.',
+  empty: 'Escribí algo primero.',
+};
+const stage = document.getElementById('stage')!;
+const veil = document.getElementById('veil')!;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bootMode = (params.get('boot') ?? 'full') as 'full' | 'brief' | 'skip';
+
+const director = new HudDirector({ ...DEFAULT_DIRECTOR_OPTIONS, bootMode, reducedMotion }, clock());
+director.start(clock());
+const screen = new PresenceScreen(stage, director, bridge.displayId);
+bridge.onEvent((raw) => {
+  try {
+    const ev = parseHudEvent(raw) as AnyHudEvent;
+    director.handle(ev);
+    screen.handle(ev);
+  } catch (e) {
+    if (e instanceof HudEventError) console.warn('[hud] evento descartado:', e.message);
+    else throw e;
+  }
+});
 
 emit('hud.connection', { connected: true }, 'hud');
 emit('bridge.displays', { displays: DISPLAYS } as never, 'bridge');
@@ -89,34 +137,79 @@ if (!params.has('offline')) {
     try { handle(JSON.parse(e.data)); } catch (err) { console.warn('[her] mensaje descartado', err); }
   };
 }
-(window as any).__her = { handle, emit, director, screen };   // para pruebas
+(window as any).__her = { handle, emit, director, screen };
 
 async function main(): Promise<void> {
   const canvas = document.createElement('canvas');
   stage.appendChild(canvas);
-  const renderer = await HudRenderer.create({ canvas, displayId: DISPLAY_ID, cssSize: { width: innerWidth, height: innerHeight }, pixelRatio: devicePixelRatio });
-  emit('hud.ready', { displays: [DISPLAY_ID], renderer: renderer.backend } as never, 'hud');
+  const renderer = await HudRenderer.create({ canvas, displayId: bridge.displayId, cssSize: { width: innerWidth, height: innerHeight }, pixelRatio: devicePixelRatio });
+  emit('hud.ready', { displays: [bridge.displayId], renderer: renderer.backend } as never, 'hud');
+  const askCore = async (text: string) => {
+    const r = await bridge.command(text);
+    if (r.ok) return { ok: true, text: 'Enviado a Her.' };
+    return { ok: false, text: COMMAND_ERRORS[r.code] ?? `No se pudo: ${r.message}` };
+  };
+  const desk =
+    bridge.role === 'work'
+      ? new WorkDesk(stage, askCore, () => openPalette(), {
+          done: async (id) => {
+            const r = await bridge.request('agenda.done', { id });
+            return r.ok ? { ok: true } : { ok: false, text: COMMAND_ERRORS[r.code] ?? `No se pudo: ${r.message}` };
+          },
+          dismiss: (id) => {
+            screen.dismissNotice(id);
+            bridge.dismiss(id);
+          },
+        })
+      : null;
   let laidOut: unknown = null;
+  bridge.rendererReady(renderer.backend);
+
   let frames = 0;
-  // Cada 2 s le cuenta a ui.py cuántos cuadros dibujó y cuánto tarda el núcleo (para medir).
-  setInterval(() => {
-    fetch('/stats', { method: 'POST', body: JSON.stringify({ fps: frames / 2, ms: renderer.stats.avgMs, backend: renderer.backend }) }).catch(() => {});
+  setInterval(() => {   // para medir: cuadros y ms por cuadro, a ui.py
+    fetch('/stats', { method: 'POST', body: JSON.stringify({ role: ROLE, fps: frames / 2, ms: renderer.stats.avgMs, backend: renderer.backend }) }).catch(() => {});
     frames = 0;
   }, 2000);
+
   const loop = () => {
     const now = clock();
     const f = director.frame(now);
     if (f.layout && f.layout !== laidOut) {
-      try { renderer.setLayout(f.layout); laidOut = f.layout; } catch (e) { console.error('[hud] layout:', e); }
+      try {
+        renderer.setLayout(f.layout);
+        laidOut = f.layout;
+      } catch (e) {
+        console.error('[hud] layout:', e);
+      }
     }
     screen.update(f);
     if (laidOut) renderer.render(f);
     veil.style.opacity = String(f.veil * 0.94);
+    if (desk) {
+      const g = screen.deskData();
+      desk.update(g.data, g.size, g.beamY);
+    }
     frames += 1;
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') director.skipBoot(clock()); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !palette.isOpen) director.skipBoot(clock());
+  });
+
+  const ask = async (text: string) => {
+    screen.openConversation();
+    return askCore(text);
+  };
+  screen.setAsk(ask);
+  screen.setRequester((type, payload) => bridge.request(type as never, payload));
+  screen.setFocusHandler((on) => bridge.setFocus(on));
+  const palette = new Palette(stage, () => screen.paletteItems(ask), ask, () => bridge.setFocus(false), () => screen.paletteStatus());
+  function openPalette(): void {
+    bridge.setFocus(true);
+    palette.open();
+  }
+  bridge.onPalette(openPalette);
 }
 
 main().catch((e) => console.error('[hud] no se pudo iniciar:', e));

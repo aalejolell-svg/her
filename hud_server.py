@@ -12,6 +12,7 @@ import os
 import queue
 import subprocess
 import threading
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -20,15 +21,15 @@ log = logging.getLogger("hud")
 PORT = 47812
 ROOT = Path(__file__).with_name("hud") / "dist"
 PROFILE = Path(__file__).with_name(".hud-profile")   # perfil propio de Edge: no toca el tuyo
-TITLE = "Her — núcleo"
+TITLES = {"presence": "Her — núcleo", "work": "Her — escritorio"}
 EDGE = [Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft/Edge/Application/msedge.exe",
         Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Microsoft/Edge/Application/msedge.exe"]
-SKIP = {"her_level", "mic_level"}   # se mandan igual, pero no se guardan para quien se conecta tarde
+SKIP = {"her_level", "mic_level", "metrics"}   # se mandan igual, pero no se guardan para quien se conecta tarde
 
 _clients = []
 _lock = threading.Lock()
 _recent = []   # los últimos mensajes con estado (para que la página, si recarga, sepa dónde está)
-stats = {}     # lo que informa la página: fps y ms por cuadro del núcleo
+stats = {}     # lo que informa cada ventana: fps y ms por cuadro
 
 
 def publish(msg):
@@ -46,11 +47,16 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def do_POST(self):
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        except ValueError:
+            body = {}
         if self.path == "/stats":
-            try:
-                stats.update(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)))))
-            except ValueError:
-                pass
+            stats[body.get("role", "presence")] = body
+        elif self.path == "/command":   # lo escrito en la paleta: Her todavía no lo recibe (se dice, no se finge)
+            self.send_response(501)
+            self.end_headers()
+            return
         self.send_response(204)
         self.end_headers()
 
@@ -101,24 +107,26 @@ def serve():
     return server
 
 
-def open_window(x, y, w, h):
-    """Edge en modo aplicación, a pantalla completa en el monitor dado. Devuelve el proceso (o None)."""
+def open_window(role, display_id, displays, geom):
+    """Una ventana común de Edge en modo aplicación, a pantalla completa en su monitor. Devuelve el proceso."""
     exe = next((p for p in EDGE if p.is_file()), None)
     if not exe:
-        log.warning("No encontré Edge: el núcleo no se va a ver")
+        log.warning("No encontré Edge: el HUD no se va a ver")
         return None
-    PROFILE.mkdir(exist_ok=True)
-    args = [str(exe), f"--app=http://127.0.0.1:{PORT}/", f"--user-data-dir={PROFILE}",
+    profile = PROFILE / role   # un perfil por ventana: así Edge respeta monitor y pantalla completa
+    profile.mkdir(parents=True, exist_ok=True)
+    x, y, w, h = geom
+    query = urllib.parse.urlencode({"role": role, "display": display_id, "displays": json.dumps(displays)})
+    args = [str(exe), f"--app=http://127.0.0.1:{PORT}/?{query}", f"--user-data-dir={profile}",
             f"--window-position={x},{y}", f"--window-size={w},{h}", "--start-fullscreen",
-            "--no-first-run", "--no-default-browser-check", "--disable-features=Translate",
-            "--autoplay-policy=no-user-gesture-required"]
+            "--no-first-run", "--no-default-browser-check", "--disable-features=Translate"]
     return subprocess.Popen(args, creationflags=subprocess.CREATE_NO_WINDOW)
 
 
 user32 = ctypes.windll.user32
 
 
-def find_window():
+def find_window(title):
     found = []
 
     @ctypes.WINFUNCTYPE(ctypes.c_bool, wt.HWND, wt.LPARAM)
@@ -127,28 +135,27 @@ def find_window():
         if n and user32.IsWindowVisible(hwnd):
             buf = ctypes.create_unicode_buffer(n + 1)
             user32.GetWindowTextW(hwnd, buf, n + 1)
-            if buf.value.startswith(TITLE):
+            if buf.value.startswith(title):
                 found.append(hwnd)
         return True
     user32.EnumWindows(each, 0)
     return found[0] if found else None
 
 
-def is_shown():
-    hwnd = find_window()
-    return bool(hwnd) and not user32.IsIconic(hwnd)
-
-
-def show(on):
-    hwnd = find_window()
+def focus(title):
+    """Trae nuestra ventana al frente (para la paleta). Sin "siempre encima"."""
+    hwnd = find_window(title)
     if hwnd:
-        user32.ShowWindow(hwnd, 9 if on else 6)   # SW_RESTORE / SW_MINIMIZE (nunca "siempre encima")
+        if user32.IsIconic(hwnd):
+            user32.ShowWindow(hwnd, 9)   # SW_RESTORE
+        user32.SetForegroundWindow(hwnd)
 
 
 def close(proc):
-    hwnd = find_window()
-    if hwnd:
-        user32.PostMessageW(hwnd, 0x10, 0, 0)   # WM_CLOSE a nuestra propia ventana
+    for title in TITLES.values():
+        hwnd = find_window(title)
+        if hwnd:
+            user32.PostMessageW(hwnd, 0x10, 0, 0)   # WM_CLOSE a nuestra propia ventana
     if proc and proc.poll() is None:
         try:
             proc.wait(3)

@@ -21,6 +21,7 @@ import initiative
 import moods
 import presence
 import screen
+import sysinfo
 import ui_bus
 import prosody
 import silence
@@ -36,7 +37,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (presence.handle, privacy.handle, honest.handle, screen.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
+LOCAL = (presence.handle, privacy.handle, honest.handle, screen.handle, sysinfo.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
          phrases.handle, media.handle, apps.handle)
 
 
@@ -55,8 +56,9 @@ def presence_state():
 
 def show_reminders():
     """Función 34: lo pendiente, para el panel de avisos."""
-    now = datetime.now()
-    ui_bus.send("reminders", items=[reminders._describe(w, k, m, now) for _, w, k, m in reminders.pending()[:6]])
+    titles = {"timer": "Timer", "alarm": "Alarma"}
+    ui_bus.send("reminders", events=[{"id": i, "title": titles.get(k, m), "start": int(w.timestamp() * 1000)}
+                                     for i, w, k, m in reminders.pending()[:6]])
 
 
 def _echo(pieces):
