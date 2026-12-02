@@ -8,6 +8,7 @@ import time
 import speak
 import transcribe
 import vad
+import world
 from brain import Brain
 
 log = logging.getLogger("her")
@@ -53,15 +54,18 @@ def main():
             log.info(f"Oyó: {text!r}")
             print(f"\r🧑 {text}")
             t = time.perf_counter()
-            answer, who = brain.ask(text)
+            facts = world.context(text)   # hora siempre; clima si preguntás
+            facts_ms = (time.perf_counter() - t) * 1000
+            t = time.perf_counter()
+            answer, who = brain.ask(f"{text}\n{facts}")
             brain_ms = (time.perf_counter() - t) * 1000
             print(f"💬 Her ({who}): {answer}")
             voice_ms = speak.say(voice, answer)
             # Total = desde que te callaste hasta que Her empieza a sonar
-            total = vad.END_MS + stt_ms + brain_ms + voice_ms
-            log.info(f"Turno: silencio {vad.END_MS} + whisper {stt_ms:.0f} + {who} {brain_ms:.0f} "
-                     f"+ voz {voice_ms:.0f} = {total:.0f} ms")
-            print(f"   ⏱  {total / 1000:.1f} s (silencio {vad.END_MS} · whisper {stt_ms:.0f} · "
+            total = vad.END_MS + stt_ms + facts_ms + brain_ms + voice_ms
+            log.info(f"Turno: silencio {vad.END_MS} + whisper {stt_ms:.0f} + datos {facts_ms:.0f} "
+                     f"+ {who} {brain_ms:.0f} + voz {voice_ms:.0f} = {total:.0f} ms")
+            print(f"   ⏱  {total / 1000:.1f} s (silencio {vad.END_MS} · whisper {stt_ms:.0f} · datos {facts_ms:.0f} · "
                   f"{who} {brain_ms:.0f} · voz {voice_ms:.0f} ms)")
     except KeyboardInterrupt:
         print("\nChau.")

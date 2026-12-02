@@ -19,12 +19,14 @@ Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memo
 - [x] 5. Charlar con un cerebro: Claude Code CLI persistente (~1-2 s), Qwen3 8B local si tarda más de 4 s → `python her.py`
 - [x] 6. Log claro de cada paso: cada turno anota silencio + whisper + cerebro + voz en ms → `her.log`
 - [x] 7. Arrancar con doble clic y sola al iniciar Windows (una sola copia a la vez) → `python accesos.py` crea los accesos (falta que ale la pruebe)
+- [x] 8. Hora, fecha y clima reales (reloj de la PC + Open-Meteo, gratis y sin clave). Ciudad por defecto: `CITY` en `world.py` → `python world.py "¿Qué clima hace en Córdoba?"` (falta que ale la pruebe)
 
 ## Cómo correr
 Necesita [Ollama](https://ollama.com) con `ollama pull qwen3:8b` (respaldo local) y Claude Code instalado.
 ```
 pip install -r requirements.txt
 python her.py   # Her completa: escucha, piensa y responde con voz
+python world.py "¿Qué hora es?"  # 8. muestra los datos reales que recibe el cerebro
 python accesos.py      # 7. acceso en el Escritorio + arranque con Windows (--quitar los borra)
 python mic.py          # 1. nivel del mic
 python vad.py          # 2. avisa cuándo hablás
