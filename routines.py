@@ -1,0 +1,176 @@
+"""TRAER 31 (del Jarvis viejo, h2/rutinas): rutinas, macros y comandos propios.
+- Crear: "cuando diga modo estudio, abrí Spotify, poné lofi en YouTube y bajá el volumen"
+- Usar: "modo estudio" (la frase sola) → hace cada paso con las órdenes de Her y te cuenta.
+- Con horario: "todos los días a las 8, decime las noticias" / "los lunes a las 9 hacé modo estudio"
+  / "de lunes a viernes a las 7:30, ¿qué hago primero?"
+- Al arrancar: "cuando arranques, decime qué tengo hoy".
+- Ver y borrar: "¿qué rutinas tengo?", "borrá la rutina modo estudio" (pregunta antes),
+  "¿qué rutinas corrieron hoy?" (historial). Todo en her.db.
+Cada paso pasa por las mismas órdenes locales de Her: no hace nada que no harías vos por voz."""
+import json
+import logging
+import re
+import sqlite3
+import threading
+import time
+from datetime import datetime
+
+import chats
+import confirm
+
+log = logging.getLogger("routines")
+
+DAYS = {"lunes": 0, "martes": 1, "miércoles": 2, "miercoles": 2, "jueves": 3, "viernes": 4, "sábado": 5, "sabado": 5, "domingo": 6}
+MAKE = re.compile(r"^(?:\w+,\s*)?cuando (?:te )?diga\s+[«\"']?(?P<name>[\w ]{2,40}?)[»\"']?\s*,\s*(?P<steps>.+)$", re.I)
+ON_START = re.compile(r"^(?:\w+,\s*)?(?:cuando arranques|al arrancar|cada vez que arranques)\s*,\s*(?P<steps>.+)$", re.I)
+TIMED = re.compile(r"^(?:\w+,\s*)?(?P<days>todos los d[ií]as|de lunes a viernes|los fines de semana|(?:los |el )?(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?)"
+                   r"(?:(?:,| y) (?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?))*)\s+a las\s+(?P<h>\d{1,2})(?:[:.](?P<m>\d{2}))?"
+                   r"(?:\s*(?:de la|a la)\s*(?P<ampm>mañana|tarde|noche))?\s*,\s*(?P<steps>.+)$", re.I)
+LIST = re.compile(r"\bqu[eé] rutinas tengo\b|\bmis rutinas\b|\bqu[eé] comandos (propios|m[ií]os) tengo\b", re.I)
+DELETE = re.compile(r"^(?:\w+,\s*)?(?:borr[aá]|elimin[aá]|sac[aá])\s+la rutina\s+(?:de\s+)?(?P<name>.+?)[.!]*$", re.I)
+HISTORY = re.compile(r"\bqu[eé] rutinas (corrieron|se hicieron|hiciste) hoy\b", re.I)
+SPLIT = re.compile(r"\s*,\s*(?:y\s+)?|\s+y\s+(?=(?:abr|cerr|pon|baj|sub|dec|mostr|mand|pas|busc|le[eé]|sac|hac|ma[xn]|apag|silenci))", re.I)
+
+run_local = None   # her.py: función que hace una orden local y devuelve la respuesta (o None)
+say = print        # her.py: la voz de Her (para las rutinas con horario)
+
+
+def _db():
+    con = sqlite3.connect(chats.DB)
+    con.execute("CREATE TABLE IF NOT EXISTS routines (name TEXT PRIMARY KEY, steps TEXT, trigger TEXT, last REAL DEFAULT 0)")
+    con.execute("CREATE TABLE IF NOT EXISTS routine_runs (at REAL, name TEXT, done INTEGER, total INTEGER)")
+    return con
+
+
+def steps_of(text):
+    steps = [s.strip(" .") for s in SPLIT.split(text) if s and s.strip(" .")]
+    return [re.sub(r"^(?:hac[eé]|ejecut[aá]|corr[eé])\s+", "", s, flags=re.I) if s.lower().startswith(("hacé ", "hace ", "ejecutá", "corré")) else s
+            for s in steps]
+
+
+def save(name, steps, trigger):
+    with _db() as con:
+        con.execute("INSERT OR REPLACE INTO routines (name, steps, trigger) VALUES (?, ?, ?)",
+                    (name.lower().strip(), json.dumps(steps, ensure_ascii=False), json.dumps(trigger)))
+
+
+def all_routines():
+    with _db() as con:
+        return [(n, json.loads(s), json.loads(t), last) for n, s, t, last in con.execute("SELECT name, steps, trigger, last FROM routines")]
+
+
+def run(name, steps, depth=0):
+    """Hace cada paso con las órdenes locales; una rutina puede llamar a otra (hasta 3 niveles)."""
+    said, done = [], 0
+    for step in steps:
+        sub = next((r for r in all_routines() if r[0] == step.lower().strip()), None)
+        if sub and depth < 3:
+            out = run(sub[0], sub[1], depth + 1)
+        else:
+            out = run_local(step) if run_local else None
+        if out:
+            said.append(out)
+            done += 1
+        else:
+            said.append(f"(«{step}» no lo pude hacer sola)")
+    with _db() as con:
+        con.execute("INSERT INTO routine_runs VALUES (?, ?, ?, ?)", (time.time(), name, done, len(steps)))
+        con.execute("UPDATE routines SET last = ? WHERE name = ?", (time.time(), name))
+    log.info(f"Rutina {name!r}: {done}/{len(steps)}")
+    return " ".join(said)
+
+
+def _days(text):
+    t = text.lower()
+    if "todos" in t:
+        return list(range(7))
+    if "lunes a viernes" in t:
+        return [0, 1, 2, 3, 4]
+    if "fines de semana" in t:
+        return [5, 6]
+    return sorted({d for k, d in DAYS.items() if re.search(rf"\b{k}s?\b", t)})
+
+
+def describe(trigger):
+    if trigger["type"] == "voice":
+        return "por voz"
+    if trigger["type"] == "start":
+        return "al arrancar"
+    names = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"]
+    d = trigger["days"]
+    when = "todos los días" if len(d) == 7 else "de lunes a viernes" if d == [0, 1, 2, 3, 4] else ", ".join(names[i] for i in d)
+    return f"{when} a las {trigger['h']}:{trigger['m']:02d}"
+
+
+def handle(text):
+    t = text.strip(" ¡¿")
+    if m := MAKE.match(t):
+        name, steps = m.group("name").strip(), steps_of(m.group("steps"))
+        save(name, steps, {"type": "voice"})
+        return f"Listo. Cuando digas «{name}», hago: {'; '.join(steps)}.", None
+    if m := ON_START.match(t):
+        steps = steps_of(m.group("steps"))
+        save(f"al arrancar {int(time.time())}", steps, {"type": "start"})
+        return f"Listo, cada vez que arranque: {'; '.join(steps)}.", None
+    if m := TIMED.match(t):
+        h, mi = int(m.group("h")), int(m.group("m") or 0)
+        if (m.group("ampm") or "").lower() in ("tarde", "noche") and h < 12:
+            h += 12
+        days = _days(m.group("days"))
+        if not days or h > 23 or mi > 59:
+            return None, None
+        steps = steps_of(m.group("steps"))
+        trig = {"type": "time", "days": days, "h": h, "m": mi}
+        save(f"{describe(trig)}: {steps[0]}"[:60], steps, trig)
+        return f"Listo: {describe(trig)}, {'; '.join(steps)}".rstrip("?.") + ".", None
+    if LIST.search(t):
+        rs = all_routines()
+        if not rs:
+            return "No tenés rutinas. Probá: «cuando diga modo estudio, abrí Spotify y bajá el volumen».", None
+        return "Tus rutinas: " + "; ".join(f"«{n}» ({describe(tr)})" if tr["type"] == "voice" else f"{describe(tr)}: {', '.join(s)}"
+                                          for n, s, tr, _ in rs[:8]) + ".", None
+    if HISTORY.search(t):
+        start = datetime.now().replace(hour=0, minute=0, second=0).timestamp()
+        with _db() as con:
+            rows = con.execute("SELECT at, name, done, total FROM routine_runs WHERE at >= ? ORDER BY at", (start,)).fetchall()
+        if not rows:
+            return "Hoy no corrió ninguna rutina.", None
+        return "Hoy: " + "; ".join(f"a las {datetime.fromtimestamp(a):%H:%M}, {n} ({d} de {tot})" for a, n, d, tot in rows) + ".", None
+    if m := DELETE.match(t):
+        want = m.group("name").lower().strip()
+        hit = next((r for r in all_routines() if r[0] == want or want in r[0]), None)
+        if not hit:
+            return f"No tengo una rutina «{want}».", None
+
+        def do():
+            with _db() as con:
+                con.execute("DELETE FROM routines WHERE name = ?", (hit[0],))
+            return f"Listo, borré la rutina {hit[0]}."
+        return confirm.ask(f"¿Borro la rutina {hit[0]}?", do), None
+    key = t.lower().strip(" .!?")
+    for name, steps, trig, _ in all_routines():
+        if trig["type"] == "voice" and key == name:
+            return run(name, steps), None
+    return None, None
+
+
+def start():
+    """Corre lo de "al arrancar" y vigila las rutinas con horario."""
+    def loop():
+        for name, steps, trig, _ in all_routines():
+            if trig["type"] == "start":
+                out = run(name, steps)
+                if out:
+                    say(out)
+        while True:
+            now = datetime.now()
+            for name, steps, trig, last in all_routines():
+                if trig["type"] != "time" or now.weekday() not in trig["days"]:
+                    continue
+                due = now.replace(hour=trig["h"], minute=trig["m"], second=0, microsecond=0)
+                if 0 <= (now - due).total_seconds() < 120 and time.time() - last > 300:
+                    out = run(name, steps)
+                    if out:
+                        say(out)
+            time.sleep(20)
+    threading.Thread(target=loop, daemon=True).start()

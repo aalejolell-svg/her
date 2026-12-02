@@ -14,6 +14,7 @@ import sarcasm
 import memctl
 import todos
 import study
+import routines
 import selfdesc
 import stop
 import tone
@@ -65,7 +66,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, presence.handle, study.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, presence.handle, study.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -118,6 +119,17 @@ def local_command(text):
 
 
 last_local = None
+
+
+def _routine_step(step):
+    """TRAER 31: un paso de una rutina = una orden local de Her (con lo que tenga para después)."""
+    answer, after = local_command(step)
+    if after:
+        after()
+    return answer
+
+
+routines.run_local = _routine_step
 PRIVATE_LOCAL = {"notify", "explain", "clip", "fileops"}   # lo que leen de tus notificaciones queda privado: nunca va a Claude
 
 
@@ -166,6 +178,8 @@ def main():
     anticipate.start(remind, quiet=lambda: presence.state != "awake")   # función 44: 10 min antes
     health.say = remind   # TRAER 16: la respuesta de Windows Update llega después
     perf.start(remind, quiet=lambda: presence.state != "awake")   # TRAER 18: historial y alertas de recursos
+    routines.say = remind      # TRAER 31: rutinas con horario y al arrancar
+    routines.start()
     show_reminders()
 
     def said_alone(text):   # función 27: lo que dijo por iniciativa queda en la charla y el cerebro lo sabe
