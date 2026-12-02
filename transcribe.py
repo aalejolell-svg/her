@@ -1,0 +1,76 @@
+﻿"""Función 3: transcribir lo que digo en español (faster-whisper en la RTX 3070)."""
+import logging
+import os
+import sys
+import time
+from pathlib import Path
+
+# DLLs de CUDA (cuBLAS, cuDNN) instaladas con pip dentro del venv
+for lib in ("cublas", "cudnn"):
+    dll_dir = Path(sys.prefix) / "Lib" / "site-packages" / "nvidia" / lib / "bin"
+    if dll_dir.is_dir():
+        os.environ["PATH"] = str(dll_dir) + os.pathsep + os.environ["PATH"]
+
+import numpy as np  # noqa: E402
+from faster_whisper import WhisperModel  # noqa: E402
+
+import vad
+
+log = logging.getLogger("stt")
+for noisy in ("httpx2", "faster_whisper"):  # no llenar el log con detalles internos
+    logging.getLogger(noisy).setLevel(logging.WARNING)
+
+MODEL = "large-v3-turbo"   # buena calidad en español y rápido en GPU
+
+
+def load_model():
+    t = time.perf_counter()
+    try:
+        model = WhisperModel(MODEL, device="cuda", compute_type="int8_float16")
+        warm_up(model)  # si CUDA falla, falla acá
+        where = "GPU"
+    except Exception as e:  # sin CUDA usable: CPU, más lento pero anda
+        log.warning(f"GPU no disponible ({e}), uso CPU")
+        model = WhisperModel(MODEL, device="cpu", compute_type="int8")
+        warm_up(model)
+        where = "CPU"
+    log.info(f"Modelo {MODEL} cargado en {where} ({time.perf_counter() - t:.1f} s)")
+    return model
+
+
+def warm_up(model):
+    """La primera pasada es lenta: la hacemos al cargar (Whisper y el filtro Silero)."""
+    silence = np.zeros(16000, dtype=np.float32)
+    list(model.transcribe(silence, language="es")[0])
+    transcribe(model, silence)
+
+
+def transcribe(model, audio):
+    # vad_filter (Silero) descarta ruidos que, sin filtro, Whisper inventa como "¡Suscríbete al canal!"
+    segments, _ = model.transcribe(audio, language="es", beam_size=1, vad_filter=True)
+    return " ".join(s.text.strip() for s in segments).strip()
+
+
+def main():
+    print(f"Cargando {MODEL} (la primera vez lo descarga, ~1.6 GB)...")
+    model = load_model()
+    try:
+        for event, audio in vad.listen():
+            if event == "start":
+                print("🎙  ...", end="", flush=True)
+                continue
+            t = time.perf_counter()
+            text = transcribe(model, audio)
+            ms = (time.perf_counter() - t) * 1000
+            if not text:
+                log.info(f"Ruido descartado ({ms:.0f} ms)")
+                print("\r(ruido, lo ignoro)")
+                continue
+            log.info(f"Transcripto en {ms:.0f} ms: {text!r}")
+            print(f"\r📝 {text}  ({ms:.0f} ms)")
+    except KeyboardInterrupt:
+        print("\nChau.")
+
+
+if __name__ == "__main__":
+    main()

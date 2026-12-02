@@ -1,2 +1,5 @@
 sounddevice
 numpy
+faster-whisper
+nvidia-cublas-cu12
+nvidia-cudnn-cu12>=9,<10
