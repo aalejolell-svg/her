@@ -9,6 +9,7 @@ import urllib.request
 from pathlib import Path
 
 import sounddevice as sd
+import tone
 from kokoro_onnx import Kokoro
 
 log = logging.getLogger("tts")
@@ -86,7 +87,8 @@ def _say(kokoro, text):
                     first_text_ms = (time.perf_counter() - t) * 1000
                 if stop.is_set():
                     break
-                ready.put(kokoro.create(s, voice=VOICE, speed=SPEED, lang=LANG))
+                samples, rate = kokoro.create(s, voice=VOICE, speed=SPEED * tone.speed(), lang=LANG)
+                ready.put((samples * tone.volume(), rate))   # función 24: de noche, más bajo y lento
         finally:
             ready.put(None)
 

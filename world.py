@@ -77,7 +77,8 @@ def context(text):
         except Exception as e:
             log.warning(f"Clima no disponible ({e})")
             facts.append("no pude consultar el clima (sin conexión o el servicio no respondió)")
-    return "[Datos reales, usalos solo si vienen al caso: " + "; ".join(facts) + ".]"
+    import tone   # función 24: tono según la hora
+    return "[Datos reales, usalos solo si vienen al caso: " + "; ".join(facts) + f".]\n[Tono: {tone.hint()}]"
 
 
 if __name__ == "__main__":
