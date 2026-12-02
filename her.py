@@ -1,5 +1,6 @@
 """Her: escucha, entiende, piensa y responde con voz."""
 import ctypes
+from datetime import datetime
 import logging
 import sys
 import threading
@@ -46,6 +47,16 @@ def already_running():
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     _mutex = kernel32.CreateMutexW(None, False, r"Local\HerCompanera")
     return ctypes.get_last_error() == 183   # ERROR_ALREADY_EXISTS
+
+
+def presence_state():
+    return {"dnd": "dnd", "sleep": "sleep"}.get(presence.state, "idle")
+
+
+def show_reminders():
+    """Función 34: lo pendiente, para el panel de avisos."""
+    now = datetime.now()
+    ui_bus.send("reminders", items=[reminders._describe(w, k, m, now) for _, w, k, m in reminders.pending()[:6]])
 
 
 def _echo(pieces):
@@ -101,10 +112,16 @@ def main():
     print(f"💬 Her: {hello}")
     speak.say(voice, hello)
     silence.her_said(hello)   # "¿cómo te fue en la entrevista?" también cuenta como pregunta
-    reminders.start(lambda text: speak.say(voice, text))   # después del saludo: lo vencido se avisa en orden
+    def remind(text):
+        ui_bus.send("notice", text=text)
+        speak.say(voice, text)
+        show_reminders()
+    reminders.start(remind)   # después del saludo: lo vencido se avisa en orden
+    show_reminders()
 
     def said_alone(text):   # función 27: lo que dijo por iniciativa queda en la charla y el cerebro lo sabe
         chats.log_turn("her", text)
+        ui_bus.send("notice", text=text)
         memory._notes.append(f"hace un momento, por tu cuenta, le dijiste a ale: «{text}»")
     initiative.start(lambda text: speak.say(voice, text), said_alone)
 
@@ -112,6 +129,7 @@ def main():
         for event, audio in vad.listen():
             initiative.touch()   # alguien habla: la iniciativa espera
             if event == "start":
+                ui_bus.send("state", state="listening")
                 print("🎙  ...", end="", flush=True)
                 threading.Thread(target=transcribe.wake, args=(stt,), daemon=True).start()
                 continue
@@ -120,6 +138,7 @@ def main():
             stt_ms = (time.perf_counter() - t) * 1000
             if not text:
                 log.info(f"Ruido descartado (whisper {stt_ms:.0f} ms)")
+                ui_bus.send("state", state=presence_state())
                 print("\r(ruido, lo ignoro)")
                 continue
             if presence.ignoring(text):   # despedida o no molestar: escucha, pero no contesta
@@ -127,6 +146,8 @@ def main():
                 print(f"\r💤 {text}")
                 continue
             log.info(f"Oyó: {text!r}")
+            ui_bus.send("chat", who="ale", text=text)
+            ui_bus.send("state", state="thinking")
             hush = silence.ale_speaks()   # función 25: si su pregunta quedó colgada, no insiste
             print(f"\r🧑 {text}")
             t = time.perf_counter()
@@ -182,6 +203,9 @@ def main():
             total = vad.END_MS + stt_ms + facts_ms + brain_ms + voice_ms
             log.info(f"Turno: silencio {vad.END_MS} + whisper {stt_ms:.0f} + datos {facts_ms:.0f} "
                      f"+ {who} {brain_ms:.0f} + voz {voice_ms:.0f} = {total:.0f} ms")
+            ui_bus.send("chat", who="her", text=answer.replace(" [ale me interrumpió]", ""))
+            ui_bus.send("state", state=presence_state(), detail=f"Último turno: {total / 1000:.1f} s ({who})")
+            show_reminders()
             print(f"   ⏱  {total / 1000:.1f} s (silencio {vad.END_MS} · whisper {stt_ms:.0f} · datos {facts_ms:.0f} · "
                   f"{who} {brain_ms:.0f} · voz {voice_ms:.0f} ms)")
     except KeyboardInterrupt:

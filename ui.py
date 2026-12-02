@@ -11,7 +11,9 @@ import time
 import numpy as np
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QImage, QPainter
-from PySide6.QtWidgets import QApplication, QWidget
+from datetime import datetime
+
+from PySide6.QtWidgets import QApplication, QFrame, QLabel, QVBoxLayout, QWidget
 
 import ui_bus
 
@@ -67,6 +69,7 @@ class Core(QWidget):
         self.subtitle = ""          # función 33: lo que Her está diciendo
         self.subtitle_until = 0.0   # se desvanece un rato después de que termina
         self.subtitles_on = True
+        self.listeners = []         # otras ventanas que también reciben los mensajes de Her
         self.timer = QTimer(self, timeout=self.tick)
         self.timer.start(1000 // FPS)
 
@@ -90,6 +93,8 @@ class Core(QWidget):
     def tick(self):
         for msg in self.bus.poll():
             self.handle(msg)
+            for other in self.listeners:
+                other.handle(msg)
         self.mic_level *= 0.85   # si dejan de llegar niveles, se apaga solo
         self.her_level *= 0.9
         target = max(self.her_level, self.mic_level * 0.7)
@@ -167,6 +172,102 @@ def _blur(a):
     return (up + np.roll(up, 2, 0) + np.roll(up, 2, 1) + np.roll(np.roll(up, 2, 0), 2, 1)) / 4
 
 
+STATES = {"idle": ("En espera", "#5fb8d6"), "listening": ("Escuchando", "#4fe3ff"),
+          "thinking": ("Pensando", "#ffb547"), "speaking": ("Hablando", "#e8f6ff"),
+          "dnd": ("No molestar", "#8a7bd1"), "sleep": ("Descansando", "#55606a")}
+DESK_CSS = """
+QWidget#desk { background: #070b10; }
+QFrame.panel { background: #0c141c; border: 1px solid #16303d; border-radius: 10px; }
+QLabel { color: #b9d9e6; font-family: 'Segoe UI'; font-size: 13px; }
+QLabel.title { color: #4fc3e0; font-size: 11px; letter-spacing: 2px; font-weight: 600; }
+QLabel#clock { color: #e6f7ff; font-size: 46px; font-weight: 300; }
+QLabel#state { font-size: 18px; }
+"""
+
+
+class Panel(QFrame):
+    def __init__(self, title):
+        super().__init__()
+        self.setProperty("class", "panel")
+        self.box = QVBoxLayout(self)
+        self.box.setContentsMargins(14, 10, 14, 12)
+        head = QLabel(title.upper())
+        head.setProperty("class", "title")
+        self.box.addWidget(head)
+
+
+class Desk(QWidget):
+    """Función 34: escritorio principal liviano (monitor principal): hora, estado, avisos y charla.
+    Ventana común y angosta al costado: no tapa nada que no quieras, se mueve y se minimiza como cualquiera."""
+    CHAT_LINES = 14
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("desk")
+        self.setWindowTitle("Her")
+        self.setStyleSheet(DESK_CSS)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(12, 12, 12, 12)
+        lay.setSpacing(10)
+        self.p_time, self.p_state = Panel("Hora"), Panel("Estado")
+        self.p_notes, self.p_chat = Panel("Avisos"), Panel("Charla")
+        self.clock, self.date = QLabel(objectName="clock"), QLabel()
+        self.p_time.box.addWidget(self.clock)
+        self.p_time.box.addWidget(self.date)
+        self.state, self.detail = QLabel(objectName="state"), QLabel()
+        self.p_state.box.addWidget(self.state)
+        self.p_state.box.addWidget(self.detail)
+        self.notes = QLabel(wordWrap=True)
+        self.p_notes.box.addWidget(self.notes)
+        self.chat = QLabel(wordWrap=True, textFormat=Qt.RichText)
+        self.chat.setAlignment(Qt.AlignTop)
+        self.p_chat.box.addWidget(self.chat, 1)
+        for p in (self.p_time, self.p_state, self.p_notes):
+            lay.addWidget(p)
+        lay.addWidget(self.p_chat, 1)
+        self.lines, self.reminders, self.alerts = [], [], []
+        self.set_state("idle")
+        self.refresh_notes()
+        self.tick()
+        QTimer(self, timeout=self.tick, interval=1000).start()   # el reloj: una vez por segundo, nada más
+
+    def tick(self):
+        now = datetime.now()
+        self.clock.setText(now.strftime("%H:%M"))
+        days = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+        months = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
+                  "octubre", "noviembre", "diciembre"]
+        self.date.setText(f"{days[now.weekday()]} {now.day} de {months[now.month - 1]}")
+
+    def set_state(self, state, detail=""):
+        name, color = STATES.get(state, STATES["idle"])
+        self.state.setText(f"<span style='color:{color}'>●</span>&nbsp; {name}")
+        if detail:
+            self.detail.setText(detail)
+
+    def refresh_notes(self):
+        items = [f"⏰ {r}" for r in self.reminders] + [f"💡 {a}" for a in self.alerts[-3:]]
+        self.notes.setText("<br>".join(items) if items else "<span style='color:#4a6470'>Nada pendiente.</span>")
+
+    def handle(self, msg):
+        k = msg["k"]
+        if k == "state":
+            self.set_state(msg["state"], msg.get("detail", ""))
+        elif k == "chat":
+            who = "<b style='color:#4fe3ff'>Her</b>" if msg["who"] == "her" else "<b style='color:#ffb547'>Vos</b>"
+            text = msg["text"].replace("&", "&amp;").replace("<", "&lt;")
+            self.lines = (self.lines + [f"{who}&nbsp; {text}"])[-self.CHAT_LINES:]
+            self.chat.setText("<br><br>".join(self.lines))
+        elif k == "reminders":
+            self.reminders = msg["items"]
+            self.refresh_notes()
+        elif k == "notice":
+            self.alerts.append(msg["text"])
+            self.refresh_notes()
+        elif k == "desk_snapshot":
+            self.grab().save(msg["path"])
+
+
 def left_screen(app):
     """El monitor izquierdo (o el único que haya)."""
     return min(app.screens(), key=lambda s: s.geometry().x())
@@ -185,6 +286,11 @@ def main():
     core.show()
     core.windowHandle().setScreen(screen)
     core.setGeometry(screen.geometry())
+    desk = Desk()
+    core.listeners.append(desk)
+    main_area = app.primaryScreen().availableGeometry()
+    desk.setGeometry(main_area.right() - 400, main_area.top() + 40, 380, main_area.height() - 80)
+    desk.show()
     app.exec()
 
 

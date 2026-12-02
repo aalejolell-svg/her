@@ -76,11 +76,13 @@ def say(kokoro, text):
     with _speaking:
         stop.clear()
         talking.set()
+        ui_bus.send("state", state="speaking")
         try:
             return _say(kokoro, text)
         finally:
             talking.clear()
             interrupted = stop.is_set()
+            ui_bus.send("state", state="idle")
             if interrupted:
                 log.info("Interrumpida: se calla")
 
