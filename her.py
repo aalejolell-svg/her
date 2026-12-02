@@ -18,6 +18,7 @@ import growth
 import initiative
 import moods
 import presence
+import prosody
 import silence
 import privacy
 import reminders
@@ -124,6 +125,7 @@ def main():
             hush = silence.ale_speaks()   # función 25: si su pregunta quedó colgada, no insiste
             print(f"\r🧑 {text}")
             t = time.perf_counter()
+            voice_hint = prosody.read(audio, text)   # función 30: ánimo por la voz (y aprende tu voz habitual)
             answer, after = local_command(text)
             facts_ms = 0
             private = False
@@ -132,7 +134,7 @@ def main():
                 who = "local"
                 log.info(f"Orden: {answer!r}")
             else:
-                facts = world.context(text) + hush   # hora siempre; clima si preguntás
+                facts = world.context(text) + hush + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
                 facts_ms = (time.perf_counter() - t) * 1000
                 t = time.perf_counter()
                 private = privacy.is_private(text)
