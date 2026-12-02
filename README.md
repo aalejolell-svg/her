@@ -30,6 +30,7 @@ Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memo
 - [x] 16. Retomar la última charla: cada turno queda en `her.db` (tabla `turns`); al arrancar, si la última charla fue hace más de una hora, saluda retomándola ("¿Cómo te fue en la entrevista?") y el cerebro recibe de qué hablaron (falta que ale la pruebe)
 - [x] 17. Bitácora diaria automática: al arrancar resume en segundo plano los días anteriores (tabla `journal` en `her.db`). "¿Qué hicimos ayer?", "¿de qué hablamos el martes?" la leen; "¿qué hicimos hoy?" resume el día en el momento (falta que ale la pruebe)
 - [x] 18. Libro de frases propias, muletillas y chistes (tabla `phrases` en `her.db`, con un libro inicial). El cerebro recibe sus frases; "contame un chiste" sale del libro (el menos contado); "guardá esa frase" guarda lo último que dijo y "guardá este chiste: ..." agrega uno (falta que ale la pruebe)
+- [x] 19. Charla de presentación la primera vez: con `her.db` vacía, Her se presenta y pregunta de a una cosa (a qué te dedicás, qué te gusta...), guardando cada dato. Queda hecha tras 6 respuestas; si cortás antes, sigue en el próximo arranque (falta que ale la pruebe: la primera vez que la uses va a pasar)
 
 ## Cómo correr
 Necesita [Ollama](https://ollama.com) con `ollama pull qwen3:8b` (respaldo local) y Claude Code instalado.

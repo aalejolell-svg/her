@@ -12,6 +12,7 @@ import greeting
 import journal
 import media
 import memory
+import onboarding
 import phrases
 import presence
 import reminders
@@ -66,11 +67,17 @@ def main():
     last = chats.last_chat()
     stt = transcribe.load_model()
     voice = speak.load_voice()
-    brain = Brain(memory.prompt_block() + " " + phrases.prompt_block() + (" " + chats.context_block(last) if last else ""))
+    first_time = onboarding.pending()   # función 19: la primera vez, charla de presentación
+    extra = [memory.prompt_block(), phrases.prompt_block()]
+    extra += [chats.context_block(last)] if last else []
+    extra += [onboarding.INSTRUCTION] if first_time else []
+    brain = Brain(" ".join(extra))
     apps.preload()
     log.info(f"Her lista en {time.perf_counter() - t:.1f} s")
     line = retake()   # "¿Cómo te fue en la entrevista?"
     hello = greeting.greeting(short=True) + " " + line if line else greeting.greeting()
+    if first_time:
+        hello = onboarding.INTRO
     log.info(f"Saludo: {hello!r}")
     print(f"💬 Her: {hello}")
     speak.say(voice, hello)
@@ -112,6 +119,8 @@ def main():
             voice_ms = speak.say(voice, answer)
             chats.log_turn("ale", text)
             chats.log_turn("her", answer)
+            if first_time and onboarding.check_done():
+                first_time = False
             if after:
                 after()   # ej. silenciar: después de avisar, si no Her no se escucha
             # Total = desde que te callaste hasta que Her empieza a sonar
