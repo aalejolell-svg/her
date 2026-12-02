@@ -11,8 +11,8 @@ import presence
 
 log = logging.getLogger("stop")
 
-STOP = re.compile(r"^(?:\w+,\s*)?(par[aá]|deten[eé]|cort[aá]|fren[aá]) (todo|ya todo|todo ya)\b|"
-                  r"^(?:\w+,\s*)?(emergencia|parada de emergencia|stop total)\b", re.I)
+STOP = re.compile(r"^(?:\w+,\s*)?(par[aá]|deten[eé]|cort[aá]|fren[aá]) (todo|ya todo|todo ya)[.!]*$|"
+                  r"^(?:\w+,\s*)?(emergencia|parada de emergencia|stop total)[.!]*$", re.I)
 
 
 async def _pause_all():
