@@ -40,6 +40,7 @@ import initiative
 import moods
 import presence
 import screen
+import fileops
 import files
 import rgb
 import tidy
@@ -61,7 +62,7 @@ log = logging.getLogger("her")
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
 LOCAL = (stop.handle, presence.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, reminders.handle, memctl.handle, memory.handle, journal.handle,
-         phrases.handle, notify.handle, youtube.handle, media.handle, tidy.handle, files.handle, winmove.handle, keys.handle, apps.handle)
+         phrases.handle, notify.handle, youtube.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, apps.handle)
 
 
 def already_running():
