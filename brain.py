@@ -23,7 +23,7 @@ PERSONA = ("Sos Her, una compañera de voz cálida, curiosa y con humor suave. H
 CLAUDE_MODEL = "haiku"  # ~1.4 s por turno vs ~1.7 s del modelo por defecto, y gasta menos cuota
 CLAUDE_TIMEOUT_S = 4     # pasado esto, responde Qwen
 QWEN_HEADSTART_S = 1.5   # si Claude no respondió en este tiempo, Qwen ya empieza a pensar
-OLLAMA = "http://localhost:11434/api/chat"
+OLLAMA = "http://127.0.0.1:11434/api/chat"
 QWEN = "qwen3:8b"
 QWEN_HISTORY = 10   # últimos intercambios que ve Qwen (Claude recuerda la charla solo)
 
