@@ -21,7 +21,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 7. ~~Nivel de iniciativa por voz: "hablame menos" o "hablame más" (INITIATIVE_SET).~~
 8. ~~Memoria: "olvidá lo último", "no guardes nada" y "ya podés guardar", "guardá esta charla".~~
 9. ~~Modo susurro: "hablá bajito" y "hablá normal" (WHISPER_ON/OFF).~~
-10. Contexto: "más" o "menos" después del volumen, y corregir con "no, Discord".
+10. ~~Contexto: "más" o "menos" después del volumen, y corregir con "no, Discord".~~
 11. Portapapeles por voz: "¿qué copié?" y "copiá esto: …".
 
 ## Sistema por voz (rama h2/sistema)

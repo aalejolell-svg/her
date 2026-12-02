@@ -18,6 +18,7 @@ import tone
 import youtube
 import chats
 import confirm
+import context
 import greeting
 import journal
 import media
@@ -84,16 +85,21 @@ def _echo(pieces):
 
 def local_command(text):
     """Órdenes que Her hace sola, sin pasar por el cerebro (más rápido): (respuesta, algo_para_después) o (None, None)."""
+    meant = context.rewrite(text)   # TRAER 10: "más" tras el volumen, "no, Discord" tras "abrí Spotify"
+    if meant != text:
+        log.info(f"Contexto: {text!r} = {meant!r}")
     for handler in LOCAL:
         try:
-            answer, after = handler(text)
+            answer, after = handler(meant)
         except Exception as e:
             log.warning(f"{handler.__module__} falló ({e})")
             continue
         if answer:
             global last_local
             last_local = handler.__module__
+            context.note(handler.__module__, meant)
             return answer, after
+    context.note(None, text)
     return None, None
 
 
