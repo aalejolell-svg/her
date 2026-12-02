@@ -27,6 +27,7 @@ import health
 import displays
 import perf
 import keys
+import shot
 import context
 import greeting
 import journal
@@ -62,7 +63,7 @@ log = logging.getLogger("her")
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
 LOCAL = (stop.handle, presence.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, reminders.handle, memctl.handle, memory.handle, journal.handle,
-         phrases.handle, notify.handle, youtube.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, apps.handle)
+         phrases.handle, notify.handle, youtube.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
 def already_running():
@@ -114,7 +115,7 @@ def local_command(text):
 
 
 last_local = None
-PRIVATE_LOCAL = {"notify", "explain", "clip"}   # lo que leen de tus notificaciones queda privado: nunca va a Claude
+PRIVATE_LOCAL = {"notify", "explain", "clip", "fileops"}   # lo que leen de tus notificaciones queda privado: nunca va a Claude
 
 
 def main():
