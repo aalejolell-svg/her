@@ -71,10 +71,25 @@ class Barge:
 
     def __init__(self, threshold_db):
         self.threshold = max(BARGE_DB, threshold_db + 8)
+        self.base = threshold_db + 6     # TRAER 37: piso cuando Her está en una pausa
+        self.coupling = -20.0            # cuánto de su voz vuelve por el mic (dB mic − dB parlante); se aprende
         self.recent = collections.deque(maxlen=10)
 
-    def push(self, db):
-        self.recent.append(db >= self.threshold)
+    def need(self, play_db):
+        """Umbral para este cuadro: lo que se espera de eco de Her + 10 dB (y nunca menos que el piso)."""
+        if play_db is None:
+            return self.threshold
+        return max(self.base, play_db + self.coupling + 10)
+
+    def push(self, db, play_db=None):
+        """TRAER 37 (supresión de eco): con play_db (lo que Her hace sonar) el umbral sigue a su voz: cuando ella
+        habla fuerte hace falta más, en sus pausas alcanza con menos. El acople se aprende de los cuadros que
+        claramente son solo eco (no sube con tu voz)."""
+        if play_db is not None and play_db > -60:
+            diff = db - play_db
+            if diff < self.coupling + 6:
+                self.coupling += 0.03 * (diff - self.coupling)
+        self.recent.append(db >= self.need(play_db))
         return sum(self.recent) >= BARGE_FRAMES
 
     def reset(self):
@@ -109,7 +124,7 @@ def listen():
             return
         # Her habla: lo que entra es casi todo su propia voz y no se escucha, salvo que ale la interrumpa
         held.append(frame)
-        if barge.push(frame_db(frame)):
+        if barge.push(frame_db(frame), speak.playing_db()):
             log.info("Barge-in: ale habla encima, Her se calla")
             speak.stop.set()
             barge.reset()

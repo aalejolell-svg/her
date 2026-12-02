@@ -65,6 +65,14 @@ def chunks(text, min_len=15):
 _speaking = threading.Lock()   # una sola voz a la vez (ej. un aviso mientras Her contesta)
 talking = threading.Event()    # Her está sonando (el mic lo usa para el barge-in)
 stop = threading.Event()       # función 22: ale la interrumpió, se calla
+played = []                    # TRAER 37: (momento, dB) de lo que suena, para restar su eco en el mic
+
+
+def playing_db(window_s=0.25):
+    """dB más alto de lo que Her hizo sonar en el último cuarto de segundo (lo que puede estar volviendo por el mic)."""
+    now = time.perf_counter()
+    recent = [db for t, db in played[-20:] if now - t <= window_s]
+    return max(recent) if recent else -120.0
 interrupted = False            # si la última respuesta se cortó
 first_text_ms = 0              # con texto en streaming: cuánto tardó en llegar el primer pedazo
 
@@ -128,7 +136,10 @@ def _say(kokoro, text):
         end = began + len(samples) / rate
         while time.perf_counter() < end and not stop.is_set():   # como sd.wait(), pero se puede cortar
             i = int((time.perf_counter() - began) * rate)          # nivel de lo que suena ahora, para el núcleo
-            ui_bus.send("her_level", v=min(1.0, float(np.sqrt(np.mean(samples[i:i + rate // 25] ** 2))) * 6))
+            rms = float(np.sqrt(np.mean(samples[i:i + rate // 25] ** 2))) if i < len(samples) else 0.0
+            ui_bus.send("her_level", v=min(1.0, rms * 6))
+            played.append((time.perf_counter(), 20 * np.log10(max(rms, 1e-6))))
+            del played[:-40]
             time.sleep(0.02)
         ui_bus.send("her_level", v=0.0)
         if stop.is_set():

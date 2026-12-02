@@ -29,3 +29,5 @@ Lo que no se pudo terminar o probar del todo, y por qué.
   ventana está atada a su monitor). Lo dejo para cuando el HUD se reacomode solo.
 - **TRAER 31 · Rutinas:** por voz, con horario y al arrancar andan; las "condiciones" del viejo (si llueve, si es
   finde…) todavía no.
+- **TRAER 37 · Barge-in con eco:** probado en simulación (sin falsos cortes con volumen alto; te detecta encima de
+  su voz o en sus pausas). Falta probarlo con el mic real: hablale encima mientras contesta, con volumen alto y bajo.
