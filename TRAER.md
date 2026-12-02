@@ -12,7 +12,7 @@ Lo roto del viejo (la ventana transparente siempre encima) no se trae.
 Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y subido.
 
 ## Fácil (órdenes cortas)
-1. Silencio por un rato: "callate 10 minutos" (SILENCE_FOR).
+1. ~~Silencio por un rato: "callate 10 minutos" (SILENCE_FOR).~~
 2. Parada de emergencia: "pará todo" corta la voz, la música que puso y lo pendiente (EMERGENCY_STOP).
 3. Traer una app al frente: "mostrame Discord" (APP_FOCUS).
 4. YouTube: "poné en YouTube lofi" (YOUTUBE_PLAY).
