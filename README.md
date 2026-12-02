@@ -23,6 +23,7 @@ Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memo
 - [x] 9. Volumen y música: "subí/bajá el volumen", "volumen al 40", "silenciá", "pausá/poné música", "pasá el tema", "¿qué está sonando?". Her lo hace sola (~1.2 s, sin el cerebro) y verifica con el audio real. Probado con YouTube en Chrome. Spotify sin probar sonando: estaba en pausa, Windows igual lo informaba "sonando" y no aceptaba play → `python media.py "Subí el volumen"` (falta que ale la pruebe)
 - [x] 10. Abrir y cerrar programas: "abrí Chrome", "cerrá Discord". Busca en los programas del menú Inicio; cierra como la X (pregunta si guardar) y nunca cierra terminales ni el Explorador → `python apps.py "Abrí la calculadora"` (falta que ale la pruebe)
 - [x] 11. Alarmas, timers y recordatorios: "poné un timer de 5 minutos", "avisame en 10 minutos que saque la pizza", "despertame a las 7", "recordame mañana a las 9 que llame a mamá", "¿qué alarmas tengo?", "cancelá el timer". Se guardan en `her.db` (SQLite local); si algo venció con Her apagada, lo avisa al arrancar → `python reminders.py "Recordame a las 5 que saque la ropa"` muestra cómo lo entiende (falta que ale la pruebe)
+- [x] 12. Saludar según la hora al arrancar (mañana, tarde, noche, madrugada), sin pasar por el cerebro → `python greeting.py` (falta que ale la pruebe)
 
 ## Cómo correr
 Necesita [Ollama](https://ollama.com) con `ollama pull qwen3:8b` (respaldo local) y Claude Code instalado.

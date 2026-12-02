@@ -6,6 +6,7 @@ import threading
 import time
 
 import apps
+import greeting
 import media
 import reminders
 import speak
@@ -56,8 +57,12 @@ def main():
     voice = speak.load_voice()
     brain = Brain()
     apps.preload()
-    reminders.start(lambda text: speak.say(voice, text))
     log.info(f"Her lista en {time.perf_counter() - t:.1f} s")
+    hello = greeting.greeting()
+    log.info(f"Saludo: {hello!r}")
+    print(f"💬 Her: {hello}")
+    speak.say(voice, hello)
+    reminders.start(lambda text: speak.say(voice, text))   # después del saludo: lo vencido se avisa en orden
 
     try:
         for event, audio in vad.listen():
