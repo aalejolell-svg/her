@@ -26,6 +26,9 @@ ON_START = re.compile(r"^(?:\w+,\s*)?(?:cuando arranques|al arrancar|cada vez qu
 TIMED = re.compile(r"^(?:\w+,\s*)?(?P<days>todos los d[ií]as|de lunes a viernes|los fines de semana|(?:los |el )?(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?)"
                    r"(?:(?:,| y) (?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?))*)\s+a las\s+(?P<h>\d{1,2})(?:[:.](?P<m>\d{2}))?"
                    r"(?:\s*(?:de la|a la)\s*(?P<ampm>mañana|tarde|noche))?\s*,\s*(?P<steps>.+)$", re.I)
+AWAY = re.compile(r"^(?:\w+,\s*)?cuando (?:no est[eé]|me vaya|me levante|no toque nada)(?: (?:por|durante|m[aá]s de) (?P<n>\d+|cinco|diez|quince|veinte|treinta) minutos)?\s*,\s*(?P<steps>.+)$", re.I)
+BACK = re.compile(r"^(?:\w+,\s*)?cuando (?:vuelva|regrese|est[eé] de vuelta)\s*,\s*(?P<steps>.+)$", re.I)
+WORDS = {"cinco": 5, "diez": 10, "quince": 15, "veinte": 20, "treinta": 30}
 LIST = re.compile(r"\bqu[eé] rutinas tengo\b|\bmis rutinas\b|\bqu[eé] comandos (propios|m[ií]os) tengo\b", re.I)
 DELETE = re.compile(r"^(?:\w+,\s*)?(?:borr[aá]|elimin[aá]|sac[aá])\s+la rutina\s+(?:de\s+)?(?P<name>.+?)[.!]*$", re.I)
 HISTORY = re.compile(r"\bqu[eé] rutinas (corrieron|se hicieron|hiciste) hoy\b", re.I)
@@ -96,6 +99,10 @@ def describe(trigger):
         return "por voz"
     if trigger["type"] == "start":
         return "al arrancar"
+    if trigger["type"] == "away":
+        return f"sin vos {trigger['min']} minutos"
+    if trigger["type"] == "back":
+        return "cuando volvés"
     names = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"]
     d = trigger["days"]
     when = "todos los días" if len(d) == 7 else "de lunes a viernes" if d == [0, 1, 2, 3, 4] else ", ".join(names[i] for i in d)
@@ -112,6 +119,16 @@ def handle(text):
         steps = steps_of(m.group("steps"))
         save(f"al arrancar {int(time.time())}", steps, {"type": "start"})
         return f"Listo, cada vez que arranque: {'; '.join(steps)}.", None
+    if m := AWAY.match(t):   # TRAER 32: sin teclado ni mouse un rato
+        n = m.group("n")
+        mins = int(n) if (n or "").isdigit() else WORDS.get((n or "diez").lower(), 10)
+        steps = steps_of(m.group("steps"))
+        save(f"sin vos {mins} min: {steps[0]}"[:60], steps, {"type": "away", "min": mins})
+        return f"Listo: cuando no toques nada por {mins} minutos, {'; '.join(steps)}.", None
+    if m := BACK.match(t):
+        steps = steps_of(m.group("steps"))
+        save(f"al volver: {steps[0]}"[:60], steps, {"type": "back"})
+        return f"Listo: cuando vuelvas, {'; '.join(steps)}.", None
     if m := TIMED.match(t):
         h, mi = int(m.group("h")), int(m.group("m") or 0)
         if (m.group("ampm") or "").lower() in ("tarde", "noche") and h < 12:
@@ -154,6 +171,19 @@ def handle(text):
     return None, None
 
 
+def idle_seconds():
+    """Segundos sin teclado ni mouse (GetLastInputInfo de Windows)."""
+    import ctypes
+
+    class LII(ctypes.Structure):
+        _fields_ = [("cbSize", ctypes.c_uint), ("dwTime", ctypes.c_uint)]
+    lii = LII(ctypes.sizeof(LII), 0)
+    ctypes.windll.user32.GetLastInputInfo(ctypes.byref(lii))
+    keyboard = (ctypes.windll.kernel32.GetTickCount() - lii.dwTime) / 1000
+    import initiative   # hablarle a Her también es estar
+    return min(keyboard, time.time() - (initiative._last_activity or 0))
+
+
 def start():
     """Corre lo de "al arrancar" y vigila las rutinas con horario."""
     def loop():
@@ -162,8 +192,25 @@ def start():
                 out = run(name, steps)
                 if out:
                     say(out)
+        away_done = set()   # rutinas "sin vos" que ya corrieron en esta ausencia
+        was_away = False
         while True:
             now = datetime.now()
+            idle_min = idle_seconds() / 60
+            for name, steps, trig, _ in all_routines():
+                if trig["type"] == "away" and idle_min >= trig["min"] and name not in away_done:
+                    away_done.add(name)
+                    was_away = True
+                    out = run(name, steps)
+                    log.info(f"Sin vos {idle_min:.0f} min: {out}")   # no se dice: no estás
+            if idle_min < 1 and was_away:
+                was_away = False
+                away_done.clear()
+                for name, steps, trig, _ in all_routines():
+                    if trig["type"] == "back":
+                        out = run(name, steps)
+                        if out:
+                            say(out)
             for name, steps, trig, last in all_routines():
                 if trig["type"] != "time" or now.weekday() not in trig["days"]:
                     continue
