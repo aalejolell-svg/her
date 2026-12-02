@@ -9,6 +9,7 @@ import apps
 import confirm
 import greeting
 import media
+import presence
 import reminders
 import speak
 import transcribe
@@ -18,9 +19,9 @@ from brain import Brain
 
 log = logging.getLogger("her")
 
-# En orden: confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta), después
+# En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (confirm.handle, reminders.handle, media.handle, apps.handle)
+LOCAL = (presence.handle, confirm.handle, reminders.handle, media.handle, apps.handle)
 
 
 def already_running():
@@ -78,6 +79,10 @@ def main():
             if not text:
                 log.info(f"Ruido descartado (whisper {stt_ms:.0f} ms)")
                 print("\r(ruido, lo ignoro)")
+                continue
+            if presence.ignoring(text):   # despedida o no molestar: escucha, pero no contesta
+                log.info(f"Oyó ({presence.state}, no contesta): {text!r}")
+                print(f"\r💤 {text}")
                 continue
             log.info(f"Oyó: {text!r}")
             print(f"\r🧑 {text}")
