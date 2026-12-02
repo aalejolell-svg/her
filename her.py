@@ -19,6 +19,7 @@ import honest
 import initiative
 import moods
 import presence
+import screen
 import ui_bus
 import prosody
 import silence
@@ -34,7 +35,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (presence.handle, privacy.handle, honest.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
+LOCAL = (presence.handle, privacy.handle, honest.handle, screen.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
          phrases.handle, media.handle, apps.handle)
 
 
@@ -95,6 +96,7 @@ def main():
     hello = greeting.greeting(short=True) + " " + line if line else greeting.greeting()
     if first_time:
         hello = onboarding.INTRO
+    screen.sync()   # la pantalla recupera subtítulos, forma, etc.
     log.info(f"Saludo: {hello!r}")
     print(f"💬 Her: {hello}")
     speak.say(voice, hello)

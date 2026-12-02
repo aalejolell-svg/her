@@ -10,7 +10,7 @@ import time
 
 import numpy as np
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QImage, QPainter
+from PySide6.QtGui import QColor, QFont, QImage, QPainter
 from PySide6.QtWidgets import QApplication, QWidget
 
 import ui_bus
@@ -18,6 +18,7 @@ import ui_bus
 N = 1600                 # partículas
 W, H = 640, 360          # se dibuja chico y se escala (liviano): 1/9 de los píxeles de 1080p
 FPS = 30
+SUBTITLE_LINGER_S = 3.0  # el subtítulo queda un poco después de que Her se calla
 IDLE_FPS = 15           # sin voz alcanza con menos: la respiración es lenta
 
 
@@ -63,6 +64,9 @@ class Core(QWidget):
         self.level = 0.0         # suavizado
         self.buf = np.zeros((H, W), np.float32)
         self.frame_ms = 0.0
+        self.subtitle = ""          # función 33: lo que Her está diciendo
+        self.subtitle_until = 0.0   # se desvanece un rato después de que termina
+        self.subtitles_on = True
         self.timer = QTimer(self, timeout=self.tick)
         self.timer.start(1000 // FPS)
 
@@ -72,6 +76,12 @@ class Core(QWidget):
             self.her_level = msg["v"]
         elif k == "mic_level":
             self.mic_level = msg["v"]
+        elif k == "say":
+            self.subtitle, self.subtitle_until = msg["text"], float("inf")
+        elif k == "say_end":
+            self.subtitle_until = time.perf_counter() + SUBTITLE_LINGER_S
+        elif k == "subtitles":
+            self.subtitles_on = msg["on"]
         elif k == "quit":
             QApplication.quit()
         elif k == "snapshot":   # para probar sin tocar tus ventanas: guarda lo que dibuja
@@ -123,11 +133,26 @@ class Core(QWidget):
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         side = self.rect()
         p.drawImage(side, q)
+        self.draw_subtitle(p)
         p.end()
+
+    def draw_subtitle(self, p):
+        """Función 33: subtítulo debajo del núcleo, que se apaga despacio al terminar."""
+        left = self.subtitle_until - time.perf_counter()
+        if not self.subtitles_on or not self.subtitle or left <= 0:
+            return
+        alpha = int(255 * min(1.0, left / 0.8)) if left != float("inf") else 255
+        r = self.rect()
+        box = r.adjusted(r.width() // 8, int(r.height() * 0.74), -r.width() // 8, -int(r.height() * 0.06))
+        p.setFont(QFont("Segoe UI", max(14, r.height() // 36)))
+        p.setPen(QColor(200, 235, 255, alpha))
+        p.drawText(box, Qt.AlignHCenter | Qt.AlignTop | Qt.TextWordWrap, self.subtitle)
 
     def keyPressEvent(self, e):
         if e.key() == Qt.Key_Escape:
             self.showMinimized()
+        elif e.key() == Qt.Key_S:   # S: subtítulos sí/no
+            self.subtitles_on = not self.subtitles_on
 
 
 def _blur(a):

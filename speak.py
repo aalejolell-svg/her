@@ -106,19 +106,21 @@ def _say(kokoro, text):
                         ready.put((np.zeros(int(PAUSE_S * 24000), np.float32), 24000))
                     if part := speakable(part):
                         samples, rate = kokoro.create(part, voice=VOICE, speed=SPEED * tone.speed(), lang=LANG)
-                        ready.put((samples * tone.volume(), rate))   # función 24: de noche, más bajo y lento
+                        ready.put((samples * tone.volume(), rate, part))   # función 24: de noche, más bajo y lento
         finally:
             ready.put(None)
 
     threading.Thread(target=generate, daemon=True).start()
     first_ms = None
     while (item := ready.get()) is not None:
-        samples, rate = item
+        samples, rate, *said = item
         if first_ms is None:
             first_ms = (time.perf_counter() - t) * 1000
             log.info(f"Dice ({first_ms:.0f} ms hasta la 1ª frase): {text if isinstance(text, str) else '(streaming)'!r}")
         if stop.is_set():
             break
+        if said:
+            ui_bus.send("say", text=said[0])   # función 33: subtítulo, justo cuando empieza a sonar
         sd.play(samples, rate)
         began = time.perf_counter()
         end = began + len(samples) / rate
@@ -130,6 +132,7 @@ def _say(kokoro, text):
         if stop.is_set():
             sd.stop()
             break
+    ui_bus.send("say_end")
     return first_ms or 0
 
 
