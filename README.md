@@ -26,6 +26,7 @@ Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memo
 - [x] 12. Saludar según la hora al arrancar (mañana, tarde, noche, madrugada), sin pasar por el cerebro → `python greeting.py` (falta que ale la pruebe)
 - [x] 13. Confirmar antes de algo importante: cerrar un programa ("¿Cierro Discord?") o borrar todos los recordatorios. "Sí/dale/cerralo" lo hace, "no/dejá" no; otra frase o 20 s de silencio olvidan la pregunta (falta que ale la pruebe)
 - [x] 14. Despedida y modo no molestar: "chau"/"me voy a dormir" la duerme hasta "hola"; "no me molestes"/"estoy en una llamada" la calla hasta "volvé". Mientras tanto escucha pero no contesta; los avisos programados suenan igual (falta que ale la pruebe)
+- [x] 15. Recordar datos que le contás: el cerebro marca lo que vale recordar ("RECORDAR: ...", no se dice en voz alta) y "acordate que..." lo guarda Her sola. Tabla `facts` en `her.db`; al arrancar, el cerebro recibe lo que ya sabe (falta que ale la pruebe)
 
 ## Cómo correr
 Necesita [Ollama](https://ollama.com) con `ollama pull qwen3:8b` (respaldo local) y Claude Code instalado.

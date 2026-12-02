@@ -21,7 +21,8 @@ QWEN_HISTORY = 10   # últimos intercambios que ve Qwen (Claude recuerda la char
 
 
 class Brain:
-    def __init__(self):
+    def __init__(self, extra=""):
+        self.system = PERSONA + (" " + extra if extra else "")   # extra: memoria de ale, etc.
         self.history = []
         self.lock = threading.Lock()   # un solo lector de Claude a la vez
         self.pool = ThreadPoolExecutor(max_workers=4)
@@ -40,7 +41,7 @@ class Brain:
         # Sin herramientas, MCP ni settings del usuario: solo charla, lo más liviano posible.
         self.claude = subprocess.Popen(
             ["claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-             "--model", CLAUDE_MODEL, "--system-prompt", PERSONA, "--tools", "", "--strict-mcp-config", "--setting-sources", ""],
+             "--model", CLAUDE_MODEL, "--system-prompt", self.system, "--tools", "", "--strict-mcp-config", "--setting-sources", ""],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             text=True, encoding="utf-8", bufsize=1)
         log.info(f"Claude ({CLAUDE_MODEL}) iniciado")
@@ -63,7 +64,7 @@ class Brain:
         """Pide a Qwen en streaming: si `cancel` se activa, corta la conexión y Ollama deja de generar
         (si no, una respuesta descartada seguiría ocupando la GPU y haría esperar a la siguiente)."""
         body = {"model": QWEN, "stream": True, "think": False, "keep_alive": -1,
-                "messages": [{"role": "system", "content": PERSONA}] + messages}
+                "messages": [{"role": "system", "content": self.system}] + messages}
         req = urllib.request.Request(OLLAMA, json.dumps(body).encode(), {"Content-Type": "application/json"})
         parts = []
         with urllib.request.urlopen(req, timeout=60) as r:

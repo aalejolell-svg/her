@@ -9,6 +9,7 @@ import apps
 import confirm
 import greeting
 import media
+import memory
 import presence
 import reminders
 import speak
@@ -21,7 +22,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (presence.handle, confirm.handle, reminders.handle, media.handle, apps.handle)
+LOCAL = (presence.handle, confirm.handle, reminders.handle, memory.handle, media.handle, apps.handle)
 
 
 def already_running():
@@ -58,7 +59,7 @@ def main():
     t = time.perf_counter()
     stt = transcribe.load_model()
     voice = speak.load_voice()
-    brain = Brain()
+    brain = Brain(memory.prompt_block())
     apps.preload()
     log.info(f"Her lista en {time.perf_counter() - t:.1f} s")
     hello = greeting.greeting()
@@ -97,6 +98,7 @@ def main():
                 facts_ms = (time.perf_counter() - t) * 1000
                 t = time.perf_counter()
                 answer, who = brain.ask(f"{text}\n{facts}")
+                answer = memory.extract(answer)   # las líneas RECORDAR se guardan y no se dicen
             brain_ms = (time.perf_counter() - t) * 1000
             print(f"💬 Her ({who}): {answer}")
             voice_ms = speak.say(voice, answer)
