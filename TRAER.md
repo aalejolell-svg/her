@@ -28,7 +28,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 12. ~~Apagar, reiniciar, suspender y bloquear, siempre con confirmación.~~
 13. ~~Procesos: qué está consumiendo, y cerrar uno (con confirmación).~~
 14. ~~Programas de inicio de Windows: listarlos y activar o desactivar cada uno.~~
-15. Info del equipo: versión de Windows, cuánto hace que está prendida y espacio en disco.
+15. ~~Info del equipo: versión de Windows, cuánto hace que está prendida y espacio en disco.~~
 16. Salud, solo lectura: servicios caídos, actualizaciones pendientes, antivirus y diagnóstico.
 17. Monitores por voz: cuáles hay y cambiar el principal o la resolución.
 18. Historial de rendimiento y alertas de recursos (RAM, disco o temperatura altos).
