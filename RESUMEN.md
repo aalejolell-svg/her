@@ -29,3 +29,12 @@
 - **13 · Procesos:** "¿qué está consumiendo?", "forzá el cierre de X" (pregunta antes).
 - **14 · Inicio:** "¿qué arranca con Windows?", "sacá Steam del inicio".
 - **15 · Equipo:** "¿cuánto espacio me queda?", "¿hace cuánto está prendida?", "¿qué compu tengo?".
+
+## Tanda 4 · TRAER 16 a 27
+- **16 · Salud:** "hacé un diagnóstico", "¿cómo está el antivirus?", "¿hay actualizaciones?" (avisa cuando termina).
+- **17 · Monitores:** "¿qué monitores tengo?", "poné el izquierdo a 1280 por 720" (pregunta antes).
+- **18 · Rendimiento:** "¿cómo anduvo la compu hoy?"; avisa sola si la RAM, la CPU, la placa o el disco se pasan.
+- **19 · Teclado y mouse:** "escribí: hola", "apretá control c", "hacé clic". En las ventanas de Her no escribe.
+- **20 · Archivos:** "anotá: comprar yerba", "leeme mis notas", "leeme el archivo X", "mové el archivo X a documentos".
+- **21 · Captura:** "sacá una captura" o "captura de esta ventana" (quedan en Imágenes, Capturas de Her).
+- **22 a 27 · HUD:** reiniciá Her y mirá el escritorio: canción que suena, espectro, red, clima, preguntas de Her ("¿Cierro Discord?") y tareas de fondo. No los pude ver en pantalla (ver PROBLEMAS.md).
