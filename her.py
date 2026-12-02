@@ -10,6 +10,7 @@ import anticipate
 import apps
 import notify
 import explain
+import sarcasm
 import selfdesc
 import stop
 import youtube
@@ -47,7 +48,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, presence.handle, selfdesc.handle, privacy.handle, honest.handle, screen.handle, sysinfo.handle, explain.handle, rgb.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, presence.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, screen.handle, sysinfo.handle, explain.handle, rgb.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, media.handle, tidy.handle, files.handle, winmove.handle, apps.handle)
 
 
@@ -172,7 +173,7 @@ def main():
             private = last_local in PRIVATE_LOCAL
             log.info(f"Orden: {'(privado)' if private else repr(answer)}")
         else:
-            facts = world.context(text) + hush + honest.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
+            facts = world.context(text) + hush + honest.hint() + sarcasm.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
             facts_ms = (time.perf_counter() - t) * 1000
             t = time.perf_counter()
             private = privacy.is_private(text)
