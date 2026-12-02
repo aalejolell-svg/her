@@ -7,6 +7,7 @@ import time
 
 import apps
 import media
+import reminders
 import speak
 import transcribe
 import vad
@@ -15,7 +16,8 @@ from brain import Brain
 
 log = logging.getLogger("her")
 
-LOCAL = (media.handle, apps.handle)   # volumen/música, abrir/cerrar programas
+# Recordatorios primero: "avisame en 5 minutos que pause la música" no es pausar ahora
+LOCAL = (reminders.handle, media.handle, apps.handle)
 
 
 def already_running():
@@ -54,6 +56,7 @@ def main():
     voice = speak.load_voice()
     brain = Brain()
     apps.preload()
+    reminders.start(lambda text: speak.say(voice, text))
     log.info(f"Her lista en {time.perf_counter() - t:.1f} s")
 
     try:

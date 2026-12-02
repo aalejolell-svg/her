@@ -47,9 +47,17 @@ def chunks(text, min_len=15):
     return out
 
 
+_speaking = threading.Lock()   # una sola voz a la vez (ej. un aviso mientras Her contesta)
+
+
 def say(kokoro, text):
     """Habla frase por frase: mientras dice una, ya genera la siguiente.
     Devuelve los ms hasta que empezó a sonar la 1ª frase."""
+    with _speaking:
+        return _say(kokoro, text)
+
+
+def _say(kokoro, text):
     t = time.perf_counter()
     sentences = chunks(text)
     ready = queue.Queue()
