@@ -16,6 +16,7 @@ import onboarding
 import phrases
 import growth
 import initiative
+import moods
 import presence
 import silence
 import privacy
@@ -80,7 +81,7 @@ def main():
     stt = transcribe.load_model()
     voice = speak.load_voice()
     first_time = onboarding.pending()   # función 19: la primera vez, charla de presentación
-    extra = [memory.prompt_block(), phrases.prompt_block(), growth.prompt_block()]
+    extra = [memory.prompt_block(), phrases.prompt_block(), growth.prompt_block(), moods.prompt_block()]
     extra += [chats.context_block(last)] if last else []
     extra += [onboarding.INSTRUCTION] if first_time else []
     brain = Brain(" ".join(extra))
@@ -136,7 +137,8 @@ def main():
                 t = time.perf_counter()
                 private = privacy.is_private(text)
                 if private:   # salud, plata, claves, íntimo o marcado: solo Qwen, nunca Claude
-                    answer, who = brain.ask_local(f"{text}\n{facts}", memory.private_block())
+                    answer, who = brain.ask_local(f"{text}\n{facts}",
+                                                  memory.private_block() + " " + moods.prompt_block(private=True))
                 else:   # función 23: Her empieza a decir la 1ª frase mientras Claude escribe el resto
                     facts += "".join(f"\n[Memoria: {n}.]" for n in memory.take_notes())   # lo que se olvidó
                     pieces = brain.stream(f"{text}\n{facts}")
@@ -149,6 +151,7 @@ def main():
                     streamed = True
                 saved = memory.TAG.search(answer)
                 answer = memory.extract(answer, private)   # las líneas RECORDAR se guardan y no se dicen
+                answer = moods.extract(answer, private)    # función 29: y las de ÁNIMO
                 if private and not saved and not text.rstrip().endswith("?"):
                     memory.add("ale dijo: " + text, private=True)   # Qwen no siempre marca qué recordar
             if streamed:

@@ -78,10 +78,14 @@ def start_retake():
 
     def work():
         t = time.perf_counter()
+        import moods   # acá: moods usa chats
+        felt = "; ".join(f"{w}: {t}" for w, t in moods.recent())
         prompt = (f"Sos una compañera de voz cálida que habla en español rioplatense. Esta fue tu última charla "
                   f"con ale ({_when(chat[0])}):\n" + "\n".join(chat[1]) +
+                  (f"\nCómo estaba ale: {felt}." if felt else "") +
                   "\n\nEscribí UNA frase corta y cálida para retomarla ahora, con tacto: preguntá por algo "
-                  "pendiente o que le importaba (ej. «¿cómo te fue en la entrevista?»). Solo la frase, sin "
+                  "pendiente o que le importaba (ej. «¿cómo te fue en la entrevista?»), o por cómo está si "
+                  "estaba cansado, triste o nervioso (ej. «¿descansaste?»). Solo la frase, sin "
                   "saludo, sin comillas. Si no hay nada que valga la pena retomar, respondé exactamente NADA.")
         try:
             line = _ask_claude(prompt, 25)
