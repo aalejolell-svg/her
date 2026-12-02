@@ -26,7 +26,12 @@ def _db():
     return con
 
 
+paused = False   # TRAER 8: "no guardes nada"
+
+
 def log_turn(who, text, private=False):
+    if paused:
+        return
     with _db() as con:
         con.execute("INSERT INTO turns (session, who, text, private) VALUES (?, ?, ?, ?)",
                     (SESSION, who, text, int(private)))

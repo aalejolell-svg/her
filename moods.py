@@ -24,6 +24,9 @@ def _db():
 
 
 def add(text, private=False):
+    import chats
+    if chats.paused:   # TRAER 8: "no guardes nada"
+        return
     text = text.strip().rstrip(".")
     if text:
         with _db() as con:

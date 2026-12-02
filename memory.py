@@ -30,6 +30,9 @@ def _db():
 
 
 def add(text, private=False):
+    import chats
+    if chats.paused:   # TRAER 8: "no guardes nada"
+        return False
     text = text.strip().rstrip(".")
     if not text:
         return False
