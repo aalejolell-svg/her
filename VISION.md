@@ -31,7 +31,7 @@ Monitor izquierdo (1080p 60 Hz): núcleo visual. Monitor derecho (1080p 165 Hz):
 1. Detectar el micrófono HyperX y mostrar el nivel de audio en consola.
 2. Detectar cuándo hablo (VAD).
 3. Transcribir lo que digo en español (faster-whisper).
-4. Responder con voz local (Kokoro, mezcla Alex + George).
+4. Responder con voz local (Kokoro, voz femenina `ef_dora` en español latino).
 5. Charlar con un cerebro (Claude Code CLI, con Qwen3 8B local de respaldo si tarda más de 4 s).
 6. Escribir un log claro de cada paso.
 7. Arrancar con un doble clic y abrir solo al iniciar Windows.
