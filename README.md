@@ -33,6 +33,7 @@ python apps.py "Abrí la calculadora"` (falta que ale la pruebe)
 - [x] 18. Libro de frases propias, muletillas y chistes (tabla `phrases` en `her.db`, con un libro inicial). El cerebro recibe sus frases; "contame un chiste" sale del libro (el menos contado); "guardá esa frase" guarda lo último que dijo y "guardá este chiste: ..." agrega uno (falta que ale la pruebe)
 - [x] 19. Charla de presentación la primera vez: con `her.db` vacía, Her se presenta y pregunta de a una cosa (a qué te dedicás, qué te gusta...), guardando cada dato. Queda hecha tras 6 respuestas; si cortás antes, sigue en el próximo arranque (falta que ale la pruebe: la primera vez que la uses va a pasar)
 - [x] 20. Ver, editar y borrar lo que recuerda: por voz "¿qué sabés de mí?", "olvidate de lo de mi hermana" y "olvidate de todo lo que sabés de mí" (piden confirmación; el cerebro deja de saberlo en el momento). Ver todo y editar: `python memoria.py` (falta que ale la pruebe)
+- [x] 21. Charla natural sin palabra clave: contesta todo lo que le decís, menos frases que Whisper inventa con ruido ("¡Suscríbete!", "Subtítulos por Amara") y muletillas sueltas ("mmm", "eh", "bueno") (falta que ale la pruebe)
 
 ## Privacidad
 Lo privado nunca va a Claude: salud, plata, contraseñas, datos íntimos, lo que digas con "esto es privado: ..." o lo que marques después con "eso es privado". Se guarda marcado en `her.db` y esa charla la responde Qwen en la PC (~2.5-3 s). Claude no recibe recuerdos ni charlas privadas (`privacy.py`).

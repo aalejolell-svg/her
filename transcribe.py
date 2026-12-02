@@ -1,6 +1,7 @@
 ﻿"""Función 3: transcribir lo que digo en español (faster-whisper en la RTX 3070)."""
 import logging
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -54,7 +55,22 @@ def wake(model):
 def transcribe(model, audio):
     # vad_filter (Silero) descarta ruidos que, sin filtro, Whisper inventa como "¡Suscríbete al canal!"
     segments, _ = model.transcribe(audio, language="es", beam_size=1, vad_filter=True)
-    return " ".join(s.text.strip() for s in segments).strip()
+    text = " ".join(s.text.strip() for s in segments).strip()
+    if is_noise(text):
+        log.info(f"No es para Her, lo ignoro: {text!r}")
+        return ""
+    return text
+
+
+# Función 21: charla sin palabra clave. Her contesta todo lo que le decís, menos lo que no es para ella:
+# frases que Whisper inventa con ruido (vienen de subtítulos de YouTube) y muletillas sueltas.
+HALLUCINATIONS = re.compile(r"suscr[ií]bete|subt[ií]tulos (realizados|por)|amara\.org|gracias por ver|"
+                            r"no olvides suscribirte|dale like", re.I)
+FILLERS = re.compile(r"^(m+|mm+h*|e+h*|a+h*|uh+m*|e+m+|este+|o sea|bueno)[.,!?…]*$", re.I)
+
+
+def is_noise(text):
+    return bool(HALLUCINATIONS.search(text) or FILLERS.match(text.strip("¡¿ ")))
 
 
 def main():
