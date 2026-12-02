@@ -6,7 +6,7 @@ import numpy as np
 import sounddevice as sd
 
 logging.basicConfig(filename="her.log", level=logging.INFO, encoding="utf-8",
-                    format="%(asctime)s | %(name)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+                    format="%(asctime)s.%(msecs)03d | %(name)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
 log = logging.getLogger("mic")
 
 

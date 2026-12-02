@@ -48,7 +48,8 @@ def chunks(text, min_len=15):
 
 
 def say(kokoro, text):
-    """Habla frase por frase: mientras dice una, ya genera la siguiente."""
+    """Habla frase por frase: mientras dice una, ya genera la siguiente.
+    Devuelve los ms hasta que empezó a sonar la 1ª frase."""
     t = time.perf_counter()
     sentences = chunks(text)
     ready = queue.Queue()
@@ -59,20 +60,20 @@ def say(kokoro, text):
         ready.put(None)
 
     threading.Thread(target=generate, daemon=True).start()
-    first = True
+    first_ms = None
     while (item := ready.get()) is not None:
         samples, rate = item
-        if first:
-            log.info(f"Dice ({(time.perf_counter() - t) * 1000:.0f} ms hasta la 1ª frase, "
-                     f"{len(sentences)} frases): {text!r}")
-            first = False
+        if first_ms is None:
+            first_ms = (time.perf_counter() - t) * 1000
+            log.info(f"Dice ({first_ms:.0f} ms hasta la 1ª frase, {len(sentences)} frases): {text!r}")
         sd.play(samples, rate)
         sd.wait()
+    return first_ms or 0
 
 
 def main():
     logging.basicConfig(filename="her.log", level=logging.INFO, encoding="utf-8",
-                        format="%(asctime)s | %(name)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+                        format="%(asctime)s.%(msecs)03d | %(name)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
     text = " ".join(sys.argv[1:]) or "Hola, soy Her. Ya te escucho, y ahora también te puedo hablar."
     kokoro = load_voice()
     print(f"🔊 {text}")
