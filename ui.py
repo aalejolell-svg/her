@@ -19,6 +19,7 @@ from datetime import datetime
 
 from PySide6.QtWidgets import QApplication, QFrame, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
+import frames
 import ui_bus
 
 N = 1600                 # partículas
@@ -94,6 +95,8 @@ class Core(QWidget):
             self.subtitle, self.subtitle_until = msg["text"], float("inf")
         elif k == "say_end":
             self.subtitle_until = time.perf_counter() + SUBTITLE_LINGER_S
+        elif k == "frames":
+            frames.set_on(msg["on"])
         elif k == "subtitles":
             self.subtitles_on = msg["on"]
         elif k == "quit":
@@ -373,6 +376,8 @@ def main():
     main_area = app.primaryScreen().availableGeometry()
     desk.setGeometry(main_area.right() - 400, main_area.top() + 40, 380, main_area.height() - 80)
     desk.show()
+    frames.start()
+    app.aboutToQuit.connect(frames.restore_all)   # al cerrar, cada ventana vuelve a su color
     hotkey = AltJ()
     if not hotkey.ok.is_set():
         print("Alt+J ya lo usa otro programa")

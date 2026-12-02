@@ -10,6 +10,8 @@ import ui_bus
 log = logging.getLogger("screen")
 
 SUBS_OFF = re.compile(r"(ocult[aá]|escond[eé]|sac[aá]|apag[aá]|quit[aá]) (los |el )?subt[ií]tulos?", re.I)
+FRAMES_OFF = re.compile(r"(sac[aá]|apag[aá]|quit[aá]) (el )?marco", re.I)
+FRAMES_ON = re.compile(r"(pon[eé]|prend[eé]|volv[eé] a poner) (el )?marco", re.I)
 SUBS_ON = re.compile(r"(mostr[aá]|pon[eé]|volv[eé] a poner|prend[eé]) (los |el )?subt[ií]tulos?", re.I)
 
 
@@ -33,6 +35,7 @@ def put(key, value):
 def sync():
     """Al arrancar: la pantalla recupera lo que elegiste."""
     ui_bus.send("subtitles", on=get("subtitles", True))
+    ui_bus.send("frames", on=get("frames", True))
 
 
 def handle(text):
@@ -41,6 +44,11 @@ def handle(text):
         put("subtitles", False)
         ui_bus.send("subtitles", on=False)
         return "Listo, sin subtítulos.", None
+    for rx, on in ((FRAMES_OFF, False), (FRAMES_ON, True)):
+        if rx.search(t):
+            put("frames", on)
+            ui_bus.send("frames", on=on)
+            return ("Listo, marco Jarvis en las ventanas." if on else "Listo, las ventanas vuelven a su marco de siempre."), None
     if SUBS_ON.search(t):
         put("subtitles", True)
         ui_bus.send("subtitles", on=True)
