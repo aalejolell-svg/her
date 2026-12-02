@@ -1,4 +1,4 @@
-# Her
+﻿# Her
 
 Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memoria, iniciativa) y en Jarvis de Iron Man (control de la PC, núcleo visual). Habla en español rioplatense con una voz femenina cálida (voz femenina de Kokoro, sin clonar a ninguna actriz). La voz es la entrada principal; mouse y teclado quedan de respaldo.
 
@@ -13,7 +13,8 @@ Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memo
 
 ## Estado
 - [x] 1. Detectar el HyperX SoloCast y mostrar el nivel de audio → `python mic.py`
-- [ ] 2. Detectar cuándo hablo (VAD)
+- [x] 2. Detectar cuándo hablo (VAD) → `python vad.py` (falta que ale la pruebe)
+- [ ] 3. Transcribir lo que digo (faster-whisper)
 
 ## Cómo correr
 ```
