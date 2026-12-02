@@ -28,6 +28,7 @@ import power
 import nightly
 import wake
 import recall
+import missions
 import procs
 import startup
 import pcinfo
@@ -70,7 +71,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, presence.handle, study.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, presence.handle, study.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -205,6 +206,7 @@ def main():
     perf.start(remind, quiet=lambda: presence.state != "awake")   # TRAER 18: historial y alertas de recursos
     routines.say = remind      # TRAER 31: rutinas con horario y al arrancar
     routines.start()
+    missions.say = remind      # TRAER 39: avisa cuando termina una misión de fondo
     nightly.start(remind, routines.idle_seconds)   # TRAER 33: "¿estás despierto?" de madrugada
     show_reminders()
 
