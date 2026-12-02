@@ -20,7 +20,7 @@ Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memo
 - [x] 6. Log claro de cada paso: cada turno anota silencio + whisper + cerebro + voz en ms → `her.log`
 - [x] 7. Arrancar con doble clic y sola al iniciar Windows (una sola copia a la vez) → `python accesos.py` crea los accesos (falta que ale la pruebe)
 - [x] 8. Hora, fecha y clima reales (reloj de la PC + Open-Meteo, gratis y sin clave). Ciudad por defecto: `CITY` en `world.py` → `python world.py "¿Qué clima hace en Córdoba?"` (falta que ale la pruebe)
-- [x] 9. Volumen y música: "subí/bajá el volumen", "volumen al 40", "silenciá", "pausá/poné música", "pasá el tema", "¿qué está sonando?". Her lo hace sola (~1.2 s, sin el cerebro) y verifica con el audio real. Con Spotify no anda: Windows dice que suena estando en pausa e ignora sus órdenes; con Chrome/YouTube sí → `python media.py "Subí el volumen"` (falta que ale la pruebe)
+- [x] 9. Volumen y música: "subí/bajá el volumen", "volumen al 40", "silenciá", "pausá/poné música", "pasá el tema", "¿qué está sonando?". Her lo hace sola (~1.2 s, sin el cerebro) y verifica con el audio real. Probado con YouTube en Chrome. Spotify sin probar sonando: estaba en pausa, Windows igual lo informaba "sonando" y no aceptaba play → `python media.py "Subí el volumen"` (falta que ale la pruebe)
 
 ## Cómo correr
 Necesita [Ollama](https://ollama.com) con `ollama pull qwen3:8b` (respaldo local) y Claude Code instalado.
