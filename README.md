@@ -48,6 +48,7 @@ python apps.py "Abrí la calculadora"` (falta que ale la pruebe)
 - [x] 33. Subtítulos debajo del núcleo, en sincronía con cada frase y se apagan despacio al terminar. Modo oculto: "ocultá los subtítulos" / "mostrá los subtítulos" (queda guardado) o la tecla S en el núcleo (falta que ale la pruebe)
 - [x] 34. Escritorio liviano en el monitor principal: ventana común y angosta a la derecha (no queda encima de nada) con hora, estado (escuchando / pensando / hablando / no molestar, y cuánto tardó el último turno), avisos (recordatorios pendientes e iniciativas) y la charla (falta que ale la pruebe)
 - [x] 35. Paneles minimizables: clic en el título (Hora, Estado, Avisos, Charla) lo pliega y se acuerda (`ui_state.json`). Alt+J en cualquier lado minimiza o trae a Her (núcleo y escritorio); verificado que ninguna ventana queda "siempre encima" ni es transparente (falta que ale la pruebe)
+- [x] 36. El núcleo cambia de color según el estado, con transición suave: celeste en espera, turquesa escuchando, ámbar pensando (y gira más rápido), blanco azulado hablando, violeta apagado en no molestar, gris descansando (falta que ale la pruebe)
 
 ## Privacidad
 Lo privado nunca va a Claude: salud, plata, contraseñas, datos íntimos, lo que digas con "esto es privado: ..." o lo que marques después con "eso es privado". Se guarda marcado en `her.db` y esa charla la responde Qwen en la PC (~2.5-3 s). Claude no recibe recuerdos ni charlas privadas (`privacy.py`).

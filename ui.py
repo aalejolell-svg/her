@@ -74,6 +74,11 @@ class Core(QWidget):
         self.subtitle_until = 0.0   # se desvanece un rato después de que termina
         self.subtitles_on = True
         self.listeners = []         # otras ventanas que también reciben los mensajes de Her
+        self.state = "idle"         # función 36: el color sigue al estado
+        self.color = np.array(CORE_COLORS["idle"], np.float32)
+        self.spin = 0.25            # vueltas: más rápido cuando piensa
+        self.angle = 0.0
+        self.last_t = 0.0
         self.timer = QTimer(self, timeout=self.tick)
         self.timer.start(1000 // FPS)
 
@@ -83,6 +88,8 @@ class Core(QWidget):
             self.her_level = msg["v"]
         elif k == "mic_level":
             self.mic_level = msg["v"]
+        elif k == "state":
+            self.state = msg["state"] if msg["state"] in CORE_COLORS else "idle"
         elif k == "say":
             self.subtitle, self.subtitle_until = msg["text"], float("inf")
         elif k == "say_end":
@@ -101,9 +108,11 @@ class Core(QWidget):
                 other.handle(msg)
         self.mic_level *= 0.85   # si dejan de llegar niveles, se apaga solo
         self.her_level *= 0.9
+        self.color += (np.array(CORE_COLORS[self.state], np.float32) - self.color) * 0.12   # transición suave
+        self.spin += ((1.4 if self.state == "thinking" else 0.25) - self.spin) * 0.08
         target = max(self.her_level, self.mic_level * 0.7)
         self.level += (target - self.level) * (0.5 if target > self.level else 0.15)
-        calm = self.level < 0.03
+        calm = self.level < 0.03 and self.state in ("idle", "dnd", "sleep") and abs(self.spin - 0.25) < 0.05
         self.timer.setInterval(1000 // (IDLE_FPS if calm else FPS))   # en reposo, menos cuadros
         if not self.isMinimized():
             self.update()
@@ -113,7 +122,9 @@ class Core(QWidget):
         lv = self.level
         breath = 0.04 * math.sin(t * 1.3)
         pts = self.base * (1 + breath + lv * 0.35) + self.jitter * (0.01 + lv * 0.06) * math.sin(t * 7)
-        a, b = t * 0.25, 0.35 + 0.1 * math.sin(t * 0.2)
+        self.angle += self.spin * (t - self.last_t)
+        self.last_t = t
+        a, b = self.angle, 0.35 + 0.1 * math.sin(t * 0.2)
         ca, sa, cb, sb = math.cos(a), math.sin(a), math.cos(b), math.sin(b)
         x = pts[:, 0] * ca - pts[:, 2] * sa
         z = pts[:, 0] * sa + pts[:, 2] * ca
@@ -133,7 +144,7 @@ class Core(QWidget):
     def paintEvent(self, _):
         img = self.render(time.perf_counter() - self.t0)
         rgb = np.empty((H, W, 4), np.uint8)
-        col = (0.35, 0.85, 1.0)
+        col = self.color * (0.45 if self.state in ("dnd", "sleep") else 1.0)   # en pausa, más apagado
         for i, c in enumerate(col[::-1]):   # BGRA
             rgb[..., i] = (img * c * 255).astype(np.uint8)
         rgb[..., 3] = 255
@@ -176,6 +187,8 @@ def _blur(a):
     return (up + np.roll(up, 2, 0) + np.roll(up, 2, 1) + np.roll(np.roll(up, 2, 0), 2, 1)) / 4
 
 
+CORE_COLORS = {"idle": (0.30, 0.75, 1.0), "listening": (0.25, 1.0, 0.95), "thinking": (1.0, 0.68, 0.22),
+               "speaking": (0.75, 0.92, 1.0), "dnd": (0.55, 0.45, 0.95), "sleep": (0.45, 0.5, 0.55)}
 STATES = {"idle": ("En espera", "#5fb8d6"), "listening": ("Escuchando", "#4fe3ff"),
           "thinking": ("Pensando", "#ffb547"), "speaking": ("Hablando", "#e8f6ff"),
           "dnd": ("No molestar", "#8a7bd1"), "sleep": ("Descansando", "#55606a")}
