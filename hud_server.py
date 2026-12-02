@@ -53,10 +53,9 @@ class Handler(BaseHTTPRequestHandler):
             body = {}
         if self.path == "/stats":
             stats[body.get("role", "presence")] = body
-        elif self.path == "/command":   # lo escrito en la paleta: Her todavía no lo recibe (se dice, no se finge)
-            self.send_response(501)
-            self.end_headers()
-            return
+        elif self.path == "/command":   # lo escrito en la paleta o el buscador: a Her, como si lo dijera
+            import ui_bus
+            ui_bus.send_command(str(body.get("text", "")))
         self.send_response(204)
         self.end_headers()
 

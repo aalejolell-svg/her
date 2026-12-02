@@ -31,3 +31,34 @@ def launch():
     subprocess.Popen([str(pythonw if pythonw.exists() else sys.executable), str(Path(__file__).with_name("ui.py"))],
                      creationflags=subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS)
     return True
+
+
+COMMAND_PORT = 47816   # al revés: lo que ale escribe en el HUD (paleta o buscador) hacia Her
+
+
+def listen_commands(fn):
+    """Hilo que recibe los pedidos escritos y llama fn(texto). Si el puerto está ocupado, no hace nada."""
+    import threading
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.bind(("127.0.0.1", COMMAND_PORT))
+    except OSError:
+        return False
+
+    def loop():
+        while True:
+            try:
+                text = json.loads(sock.recv(65536)).get("text", "").strip()
+            except (ValueError, OSError):
+                continue
+            if text:
+                fn(text[:500])
+    threading.Thread(target=loop, daemon=True).start()
+    return True
+
+
+def send_command(text):
+    try:
+        _sock.sendto(json.dumps({"text": text}).encode(), ("127.0.0.1", COMMAND_PORT))
+    except OSError:
+        pass

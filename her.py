@@ -127,6 +127,85 @@ def main():
         memory._notes.append(f"hace un momento, por tu cuenta, le dijiste a ale: «{text}»")
     initiative.start(lambda text: speak.say(voice, text), said_alone)
 
+    lock = threading.Lock()   # un turno por vez: hablado o escrito
+
+    def turn(text, audio, stt_ms):
+        """Un turno de charla con lo que dijo (o escribió) ale."""
+        nonlocal first_time
+        if presence.ignoring(text):   # despedida o no molestar: escucha, pero no contesta
+            log.info(f"Oyó ({presence.state}, no contesta): {text!r}")
+            print(f"\r💤 {text}")
+            return
+        log.info(f"Oyó: {text!r}")
+        ui_bus.send("chat", who="ale", text=text)
+        ui_bus.send("state", state="thinking")
+        hush = silence.ale_speaks()   # función 25: si su pregunta quedó colgada, no insiste
+        print(f"\r🧑 {text}")
+        t = time.perf_counter()
+        voice_hint = prosody.read(audio, text) if audio is not None else ""   # función 30: ánimo por la voz (y aprende tu voz habitual)
+        answer, after = local_command(text)
+        facts_ms = 0
+        private = False
+        streamed = False
+        if answer:
+            who = "local"
+            log.info(f"Orden: {answer!r}")
+        else:
+            facts = world.context(text) + hush + honest.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
+            facts_ms = (time.perf_counter() - t) * 1000
+            t = time.perf_counter()
+            private = privacy.is_private(text)
+            if private:   # salud, plata, claves, íntimo o marcado: solo Qwen, nunca Claude
+                answer, who = brain.ask_local(f"{text}\n{facts}",
+                                              memory.private_block() + " " + moods.prompt_block(private=True))
+            else:   # función 23: Her empieza a decir la 1ª frase mientras Claude escribe el resto
+                facts += "".join(f"\n[Memoria: {n}.]" for n in memory.take_notes())   # lo que se olvidó
+                pieces = brain.stream(f"{text}\n{facts}")
+                print("💬 Her: ", end="", flush=True)
+                voice_ms = speak.say(voice, _echo(pieces))
+                for _ in pieces:   # si la interrumpiste, igual se termina de recibir la respuesta
+                    pass
+                answer, who = brain.last
+                brain_ms, voice_ms = speak.first_text_ms, voice_ms - speak.first_text_ms
+                streamed = True
+            saved = memory.TAG.search(answer)
+            answer = memory.extract(answer, private)   # las líneas RECORDAR se guardan y no se dicen
+            answer = moods.extract(answer, private)    # función 29: y las de ÁNIMO
+            if private and not saved and not text.rstrip().endswith("?"):
+                memory.add("ale dijo: " + text, private=True)   # Qwen no siempre marca qué recordar
+        if streamed:
+            print(f" ({who})")
+        else:
+            brain_ms = (time.perf_counter() - t) * 1000
+            print(f"💬 Her ({who}{', privado' if private else ''}): {answer}")
+            voice_ms = speak.say(voice, answer)
+        if speak.interrupted:   # función 22: la cortaste; lo que dijiste encima ya viene como próximo turno
+            print("   ✋ (la interrumpiste)")
+            answer += " [ale me interrumpió]"
+        chats.log_turn("ale", text, private)
+        chats.log_turn("her", answer, private)
+        silence.her_said(answer)
+        initiative.touch()
+        if first_time and onboarding.check_done():
+            first_time = False
+        if after:
+            after()   # ej. silenciar: después de avisar, si no Her no se escucha
+        # Total = desde que te callaste hasta que Her empieza a sonar
+        total = vad.END_MS + stt_ms + facts_ms + brain_ms + voice_ms
+        log.info(f"Turno: silencio {vad.END_MS} + whisper {stt_ms:.0f} + datos {facts_ms:.0f} "
+                 f"+ {who} {brain_ms:.0f} + voz {voice_ms:.0f} = {total:.0f} ms")
+        ui_bus.send("chat", who="her", text=answer.replace(" [ale me interrumpió]", ""))
+        ui_bus.send("state", state=presence_state(), detail=f"Último turno: {total / 1000:.1f} s ({who})")
+        show_reminders()
+        print(f"   ⏱  {total / 1000:.1f} s (silencio {vad.END_MS} · whisper {stt_ms:.0f} · datos {facts_ms:.0f} · "
+              f"{who} {brain_ms:.0f} · voz {voice_ms:.0f} ms)")
+
+    def typed(text):   # pedidos escritos en la paleta o el buscador del HUD: igual que si los dijera
+        with lock:
+            print("⌨  ", end="")
+            turn(text, None, 0)
+    ui_bus.listen_commands(typed)
+
     try:
         for event, audio in vad.listen():
             initiative.touch()   # alguien habla: la iniciativa espera
@@ -143,73 +222,8 @@ def main():
                 ui_bus.send("state", state=presence_state())
                 print("\r(ruido, lo ignoro)")
                 continue
-            if presence.ignoring(text):   # despedida o no molestar: escucha, pero no contesta
-                log.info(f"Oyó ({presence.state}, no contesta): {text!r}")
-                print(f"\r💤 {text}")
-                continue
-            log.info(f"Oyó: {text!r}")
-            ui_bus.send("chat", who="ale", text=text)
-            ui_bus.send("state", state="thinking")
-            hush = silence.ale_speaks()   # función 25: si su pregunta quedó colgada, no insiste
-            print(f"\r🧑 {text}")
-            t = time.perf_counter()
-            voice_hint = prosody.read(audio, text)   # función 30: ánimo por la voz (y aprende tu voz habitual)
-            answer, after = local_command(text)
-            facts_ms = 0
-            private = False
-            streamed = False
-            if answer:
-                who = "local"
-                log.info(f"Orden: {answer!r}")
-            else:
-                facts = world.context(text) + hush + honest.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
-                facts_ms = (time.perf_counter() - t) * 1000
-                t = time.perf_counter()
-                private = privacy.is_private(text)
-                if private:   # salud, plata, claves, íntimo o marcado: solo Qwen, nunca Claude
-                    answer, who = brain.ask_local(f"{text}\n{facts}",
-                                                  memory.private_block() + " " + moods.prompt_block(private=True))
-                else:   # función 23: Her empieza a decir la 1ª frase mientras Claude escribe el resto
-                    facts += "".join(f"\n[Memoria: {n}.]" for n in memory.take_notes())   # lo que se olvidó
-                    pieces = brain.stream(f"{text}\n{facts}")
-                    print("💬 Her: ", end="", flush=True)
-                    voice_ms = speak.say(voice, _echo(pieces))
-                    for _ in pieces:   # si la interrumpiste, igual se termina de recibir la respuesta
-                        pass
-                    answer, who = brain.last
-                    brain_ms, voice_ms = speak.first_text_ms, voice_ms - speak.first_text_ms
-                    streamed = True
-                saved = memory.TAG.search(answer)
-                answer = memory.extract(answer, private)   # las líneas RECORDAR se guardan y no se dicen
-                answer = moods.extract(answer, private)    # función 29: y las de ÁNIMO
-                if private and not saved and not text.rstrip().endswith("?"):
-                    memory.add("ale dijo: " + text, private=True)   # Qwen no siempre marca qué recordar
-            if streamed:
-                print(f" ({who})")
-            else:
-                brain_ms = (time.perf_counter() - t) * 1000
-                print(f"💬 Her ({who}{', privado' if private else ''}): {answer}")
-                voice_ms = speak.say(voice, answer)
-            if speak.interrupted:   # función 22: la cortaste; lo que dijiste encima ya viene como próximo turno
-                print("   ✋ (la interrumpiste)")
-                answer += " [ale me interrumpió]"
-            chats.log_turn("ale", text, private)
-            chats.log_turn("her", answer, private)
-            silence.her_said(answer)
-            initiative.touch()
-            if first_time and onboarding.check_done():
-                first_time = False
-            if after:
-                after()   # ej. silenciar: después de avisar, si no Her no se escucha
-            # Total = desde que te callaste hasta que Her empieza a sonar
-            total = vad.END_MS + stt_ms + facts_ms + brain_ms + voice_ms
-            log.info(f"Turno: silencio {vad.END_MS} + whisper {stt_ms:.0f} + datos {facts_ms:.0f} "
-                     f"+ {who} {brain_ms:.0f} + voz {voice_ms:.0f} = {total:.0f} ms")
-            ui_bus.send("chat", who="her", text=answer.replace(" [ale me interrumpió]", ""))
-            ui_bus.send("state", state=presence_state(), detail=f"Último turno: {total / 1000:.1f} s ({who})")
-            show_reminders()
-            print(f"   ⏱  {total / 1000:.1f} s (silencio {vad.END_MS} · whisper {stt_ms:.0f} · datos {facts_ms:.0f} · "
-                  f"{who} {brain_ms:.0f} · voz {voice_ms:.0f} ms)")
+            with lock:
+                turn(text, audio, stt_ms)
     except KeyboardInterrupt:
         print("\nChau.")
 

@@ -1,0 +1,11 @@
+export { HudRenderer, fpsCap, type HudRendererOptions } from './HudRenderer';
+export { CoreVisual } from './CoreVisual';
+export { AmbientLayer } from './AmbientLayer';
+export { GlanceOverlay } from '../overlay/GlanceOverlay';
+export { PresenceScreen } from '../panels/PresenceScreen';
+export { PanelHost } from '../panels/PanelHost';
+export { Palette, fuzzyScore, type PaletteItem, type PaletteStatus } from '../panels/Palette';
+export { setDisplayEpoch } from '../panels/content';
+export { PresenceClock } from '../overlay/PresenceClock';
+export { WorkDesk } from '../overlay/WorkDesk';
+export { Dashboard, DASH_WIDGETS, DASH_DEFAULT, cleanLayout, type DashWidget } from '../panels/Dashboard';
