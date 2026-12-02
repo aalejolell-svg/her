@@ -23,3 +23,9 @@ Lo que no se pudo terminar o probar del todo, y por qué.
 - Están conectados y el HUD los valida y los guarda, pero no pude verlos en pantalla: con tu HUD abierto, una
   segunda ventana de prueba pierde la GPU ("GPU state invalid") y queda en blanco. Para verlos: reiniciá Her y
   mirá el escritorio del monitor principal (panel de música, red y clima).
+
+## Hecho a medias (anotado para más adelante)
+- **TRAER 17 · Monitores:** cambia resolución y Hz, pero no el monitor principal: moverlo desarma el HUD (cada
+  ventana está atada a su monitor). Lo dejo para cuando el HUD se reacomode solo.
+- **TRAER 31 · Rutinas:** por voz, con horario y al arrancar andan; las "condiciones" del viejo (si llueve, si es
+  finde…) todavía no.
