@@ -46,7 +46,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 
 ## Funciones grandes del viejo
 28. ~~Noticias: resumen, seguir o dejar temas, "contame más", "no me interesa".~~
-29. Agenda: pendientes con prioridad y "¿qué hago primero?".
+29. ~~Agenda: pendientes con prioridad y "¿qué hago primero?".~~
 30. Estudio: tarjetas con repetición espaciada, repaso con corrección y progreso.
 31. Rutinas, macros y comandos propios (por voz, por horario o por evento, con condiciones e historial).
 32. Rutinas por inactividad (sin teclado ni mouse un rato).
