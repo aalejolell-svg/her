@@ -1,0 +1,54 @@
+"""Función 4: responder con voz local (Kokoro, voz femenina en español latino)."""
+import logging
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import sounddevice as sd
+from kokoro_onnx import Kokoro
+
+log = logging.getLogger("tts")
+
+MODELS = Path(__file__).parent / "models"
+URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+FILES = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
+VOICE = "ef_dora"   # única voz femenina en español de Kokoro
+LANG = "es-419"     # español latino: seseo ("hacé" = "asé"), más cerca del rioplatense
+SPEED = 1.0
+
+
+def load_voice():
+    MODELS.mkdir(exist_ok=True)
+    for name in FILES:
+        if not (MODELS / name).exists():
+            print(f"Bajando {name} (una sola vez)...")
+            log.info(f"Bajando {name}")
+            urllib.request.urlretrieve(URL + name, MODELS / name)
+    t = time.perf_counter()
+    kokoro = Kokoro(str(MODELS / FILES[0]), str(MODELS / FILES[1]))
+    kokoro.create("Hola.", voice=VOICE, speed=SPEED, lang=LANG)  # calentar: la primera es lenta
+    log.info(f"Voz {VOICE} ({LANG}) cargada ({time.perf_counter() - t:.1f} s)")
+    return kokoro
+
+
+def say(kokoro, text):
+    t = time.perf_counter()
+    samples, rate = kokoro.create(text, voice=VOICE, speed=SPEED, lang=LANG)
+    ms = (time.perf_counter() - t) * 1000
+    log.info(f"Dice ({ms:.0f} ms para {len(samples) / rate:.1f} s de audio): {text!r}")
+    sd.play(samples, rate)
+    sd.wait()
+
+
+def main():
+    logging.basicConfig(filename="her.log", level=logging.INFO, encoding="utf-8",
+                        format="%(asctime)s | %(name)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+    text = " ".join(sys.argv[1:]) or "Hola, soy Her. Ya te escucho, y ahora también te puedo hablar."
+    kokoro = load_voice()
+    print(f"🔊 {text}")
+    say(kokoro, text)
+
+
+if __name__ == "__main__":
+    main()
