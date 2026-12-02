@@ -4,6 +4,7 @@ normal de Edge (no encima de todo), con Stockfish local (WASM). Mientras está a
 ("caballo a f3", "peón e4", "enroque corto", "deshacé", "me rindo", "tablas", "revancha") se juega ahí, y los
 comentarios del rival los dice Her con su voz. "cerrá el ajedrez" la cierra."""
 import ctypes
+import ctypes.wintypes
 import re
 import subprocess
 import time
@@ -37,8 +38,15 @@ def open_board(level=4):
     profile = hud_server.PROFILE / "ajedrez"
     profile.mkdir(parents=True, exist_ok=True)
     q = urllib.parse.urlencode({"her": 1, "address": "ale", "level": level})
+    # que entre entera en el monitor principal: 90 % del área de trabajo (sin la barra de tareas), centrada
+    wa = ctypes.wintypes.RECT()
+    user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(wa), 0)   # SPI_GETWORKAREA, en píxeles reales
+    scale = user32.GetDpiForSystem() / 96
+    w, h = int((wa.right - wa.left) * 0.9), int((wa.bottom - wa.top) * 0.9)
+    x, y = wa.left + ((wa.right - wa.left) - w) // 2, wa.top + ((wa.bottom - wa.top) - h) // 2
     _proc[0] = subprocess.Popen([str(exe), f"--app=http://127.0.0.1:{hud_server.PORT}/ajedrez/index.html?{q}",
-                                 f"--user-data-dir={profile}", "--window-size=1400,860", "--no-first-run",
+                                 f"--user-data-dir={profile}", f"--window-position={int(x / scale)},{int(y / scale)}",
+                                 f"--window-size={int(w / scale)},{int(h / scale)}", "--no-first-run",
                                  "--no-default-browser-check", "--disable-features=Translate"],
                                 creationflags=subprocess.CREATE_NO_WINDOW)
     return True

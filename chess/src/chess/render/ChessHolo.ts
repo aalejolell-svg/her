@@ -132,6 +132,14 @@ export class ChessHolo {
     const rp = new RenderPass(this.scene, this.camera);
     rp.clearAlpha = 0;
     comp.addPass(rp);
+    // Her: algunos sombreadores aditivos se pasan del rango de HalfFloat (Inf/NaN) en esta placa, y el bloom
+    // desparrama ese píxel roto por toda la imagen: queda negra. Se recorta antes del bloom.
+    comp.addPass(new ShaderPass({
+      uniforms: { tDiffuse: { value: null } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); '
+        + 'if (any(isnan(c)) || any(isinf(c))) c = vec4(0.0); gl_FragColor = clamp(c, 0.0, 16.0); }',
+    }));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.62, 0.5, 0.32);
     comp.addPass(this.bloom);
     comp.addPass(new ShaderPass(LUMA_ALPHA_SHADER));

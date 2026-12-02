@@ -16,7 +16,7 @@ board.mount($('board'));
 board.attach(match);
 let holo: ChessHolo | null = null;
 type View = 'mesa' | 'inclinada' | 'plana';
-let mode: View = (['mesa', 'inclinada', 'plana'] as const).find((v) => v === params.get('view')) ?? 'mesa';
+let mode: View = (['mesa', 'inclinada', 'plana'] as const).find((v) => v === params.get('view')) ?? 'plana';   // Her: el plano es el de entrada (más fácil para jugar)
 function setView(v: View) {
   mode = v;
   press('view', v);

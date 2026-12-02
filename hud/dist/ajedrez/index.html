@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Her — Ajedrez</title>
 <style>
-  :root { --space:#05080D; --deep:#0B1726; --blue:#087BFF; --cyan:#00CFFF; --ice:#BDEFFF; --red:#FF4D5E; --line:rgba(0,207,255,.18); }
+  :root { --panel:min(380px, 36vw); --space:#05080D; --deep:#0B1726; --blue:#087BFF; --cyan:#00CFFF; --ice:#BDEFFF; --red:#FF4D5E; --line:rgba(0,207,255,.18); }
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; background: radial-gradient(1200px 700px at 42% 46%, #0b1a2e 0%, #070d16 45%, var(--space) 80%); color:var(--ice); font:14px/1.4 "Segoe UI", Inter, system-ui, sans-serif; overflow:hidden; }
-  #stage, #flat { position:absolute; inset:0 380px 0 0; transition: right .35s cubic-bezier(.2,.8,.2,1); }
+  #stage, #flat { position:absolute; inset:0 var(--panel) 0 0; transition: right .35s cubic-bezier(.2,.8,.2,1); }
   #flat { display:grid; place-items:center; padding-bottom:84px; }
   #flat[hidden], #stage[hidden] { display:none; }
   #flat .wrap { width:min(calc(100vh - 150px), calc(100% - 160px)); }
@@ -20,7 +20,7 @@
   .close:hover { border-color:var(--cyan); }
   #open { position:absolute; top:18px; right:18px; z-index:5; padding:9px 14px; border-radius:999px; border:1px solid var(--line); background:rgba(11,23,38,.8); color:var(--ice); font:inherit; font-size:13px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s; backdrop-filter: blur(10px); }
   body.closed #open { opacity:1; pointer-events:auto; }
-  aside { position:absolute; top:0; right:0; bottom:0; width:380px; padding:28px 26px; display:flex; flex-direction:column; gap:22px;
+  aside { position:absolute; top:0; right:0; bottom:0; width:var(--panel); overflow-y:auto; padding:clamp(14px,3vh,28px) clamp(14px,2vw,26px); display:flex; flex-direction:column; gap:clamp(10px,2.2vh,22px);
     background: linear-gradient(180deg, rgba(11,23,38,.72), rgba(5,8,13,.6)); border-left:1px solid var(--line); backdrop-filter: blur(14px); }
   .eyebrow { font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:var(--cyan); opacity:.8; }
   h1 { margin:4px 0 0; font-weight:300; font-size:26px; letter-spacing:.02em; }
@@ -47,13 +47,13 @@
   #evalbar { position:absolute; left:28px; top:50%; transform:translateY(-50%); width:6px; height:46vh; border-radius:3px; background:rgba(8,123,255,.15); overflow:hidden; border:1px solid var(--line); }
   #evalfill { position:absolute; left:0; right:0; bottom:0; height:50%; background: linear-gradient(0deg, var(--ice), var(--cyan)); box-shadow:0 0 14px var(--cyan); transition: height .6s cubic-bezier(.2,.8,.2,1); }
   #evaltxt { position:absolute; left:18px; top:calc(50% + 24vh + 14px); font-size:11px; letter-spacing:.12em; color:rgba(189,239,255,.7); }
-  #subs { position:absolute; left:0; right:380px; bottom:22px; display:flex; justify-content:center; pointer-events:none; }
+  #subs { position:absolute; left:0; right:var(--panel); bottom:22px; display:flex; justify-content:center; pointer-events:none; }
   #subs p { margin:0; max-width:760px; padding:10px 18px; text-align:center; font-size:18px; font-weight:400; letter-spacing:.01em; color:var(--ice);
     text-shadow:0 0 18px rgba(0,207,255,.55); opacity:0; transform:translateY(6px); transition: opacity .35s, transform .35s; }
   #subs p.show { opacity:1; transform:none; }
   #subs p small { display:block; font-size:10px; letter-spacing:.34em; color:var(--cyan); margin-bottom:4px; opacity:.85; }
 </style>
-  <script type="module" crossorigin src="./assets/index-DV2v8RPY.js"></script>
+  <script type="module" crossorigin src="./assets/index-DRhGujg_.js"></script>
 </head>
 <body>
   <div id="stage" hidden></div>
@@ -95,6 +95,6 @@
       <button class="btn" id="new">Nueva</button><button class="btn" id="undo">Deshacer</button><button class="btn" id="hint">Pista</button><button class="btn" id="resign">Rendirse</button>
     </div>
     <div id="moves"></div>
-  </aside>
+  </aside>
 </body>
 </html>

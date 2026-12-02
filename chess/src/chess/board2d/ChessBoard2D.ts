@@ -20,12 +20,13 @@ export interface Board2DTheme {
 }
 
 export const DEFAULT_THEME: Board2DTheme = {
-  light: '#D3E9F5',
-  dark: '#3F7DBF',
-  userFill: '#F7FCFF',
+  // Her: colores Jarvis (azul profundo y cian) en vez del tablero celeste claro
+  light: '#1B3B5C',
+  dark: '#0C1E33',
+  userFill: PALETTE.iceWhite,
   userStroke: PALETTE.deepBlue,
-  jarvisFill: '#14263D',
-  jarvisStroke: '#0A1320',
+  jarvisFill: PALETTE.cyan,
+  jarvisStroke: '#03304A',
   accent: PALETTE.cyan,
   check: PALETTE.alertRed,
 };
@@ -82,8 +83,8 @@ export class ChessBoard2D {
       .jv-mk.jv-last{background:${hexA(t.accent, 0.32)}}
       .jv-mk.jv-sel{background:${hexA(t.accent, 0.5)}}
       .jv-mk.jv-hint{background:${hexA('#FFFFFF', 0.28)};box-shadow:inset 0 0 0 4px ${hexA(t.accent, 0.9)}}
-      .jv-mk.jv-dot::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:${hexA(PALETTE.deepBlue, 0.38)}}
-      .jv-mk.jv-cap::after{content:"";position:absolute;inset:4%;border-radius:50%;box-shadow:inset 0 0 0 0.55vmin ${hexA(PALETTE.deepBlue, 0.45)}}
+      .jv-mk.jv-dot::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:${hexA(PALETTE.cyan, 0.45)}}
+      .jv-mk.jv-cap::after{content:"";position:absolute;inset:4%;border-radius:50%;box-shadow:inset 0 0 0 0.55vmin ${hexA(PALETTE.cyan, 0.6)}}
       .jv-mk.jv-chk{background:radial-gradient(circle, ${hexA(t.check, 0.95)} 0%, ${hexA(t.check, 0.55)} 40%, transparent 75%)}
       .jv-promo{position:absolute;z-index:10;width:12.5%;display:flex;flex-direction:column;background:${hexA('#F7FCFF', 0.96)};border-radius:8px;
         box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 2px ${t.accent}}
@@ -211,7 +212,7 @@ export class ChessBoard2D {
         const [x, y] = this.xy(sq);
         const light = (f + r) % 2 === 1;
         const bg = light ? t.light : t.dark;
-        const fg = light ? t.dark : t.light;
+        const fg = hexA(t.accent, light ? 0.8 : 0.6);   // Her: coordenadas en cian, legibles en los dos colores
         let co = '';
         if (y === 7) co += `<span class="jv-co f" style="color:${fg}">${FILES[f]}</span>`;
         if (x === 0) co += `<span class="jv-co r" style="color:${fg}">${r + 1}</span>`;
