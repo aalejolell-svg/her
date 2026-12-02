@@ -7,6 +7,7 @@ import sounddevice as sd
 
 logging.basicConfig(filename="her.log", level=logging.INFO, encoding="utf-8",
                     format="%(asctime)s.%(msecs)03d | %(name)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+import redact; redact.install()   # TRAER 34: el log sin datos sensibles
 log = logging.getLogger("mic")
 
 

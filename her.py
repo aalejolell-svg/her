@@ -137,6 +137,7 @@ PRIVATE_LOCAL = {"notify", "explain", "clip", "fileops"}   # lo que leen de tus 
 def main():
     logging.basicConfig(filename="her.log", level=logging.INFO, encoding="utf-8",
                         format="%(asctime)s.%(msecs)03d | %(name)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+    import redact; redact.install()   # TRAER 34: el log sin datos sensibles
     if already_running():
         log.info("Ya hay una Her corriendo, no abro otra")
         print("Her ya está corriendo.")

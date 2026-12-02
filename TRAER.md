@@ -51,7 +51,7 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 31. ~~Rutinas, macros y comandos propios (por voz, por horario o por evento, con condiciones e historial).~~
 32. ~~Rutinas por inactividad (sin teclado ni mouse un rato).~~
 33. ~~"¿Estás despierto?" de madrugada y protocolo casa limpia.~~
-34. Logs sin datos sensibles (redacción de claves, mails y rutas).
+34. ~~Logs sin datos sensibles (redacción de claves, mails y rutas).~~
 35. Órdenes compuestas: "abrí Spotify y poné música" (h2/comprension).
 36. Palabra clave "Jarvis" (openWakeWord).
 37. Cortarle mientras habla (eco cancelado y barge-in).

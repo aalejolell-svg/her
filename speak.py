@@ -141,6 +141,7 @@ def _say(kokoro, text):
 def main():
     logging.basicConfig(filename="her.log", level=logging.INFO, encoding="utf-8",
                         format="%(asctime)s.%(msecs)03d | %(name)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+    import redact; redact.install()   # TRAER 34: el log sin datos sensibles
     text = " ".join(sys.argv[1:]) or "Hola, soy Her. Ya te escucho, y ahora también te puedo hablar."
     kokoro = load_voice()
     print(f"🔊 {text}")
