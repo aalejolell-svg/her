@@ -16,6 +16,7 @@ FRAME_MS = 30          # tamaño de cada cuadro de audio
 CALIBRATE_S = 1.5      # segundos de silencio para medir el ruido de fondo
 MARGIN_DB = 12         # cuánto más fuerte que el ruido tiene que ser la voz
 MIN_THRESHOLD_DB = -55 # umbral mínimo, por si el cuarto está en silencio total
+MAX_THRESHOLD_DB = -45 # umbral máximo: la voz normal al SoloCast llega a ~-35 dB
 START_FRAMES = 3       # cuadros fuertes seguidos para decir "empezó" (~90 ms)
 END_MS = 700           # silencio necesario para decir "terminó"
 PREROLL_FRAMES = 10    # audio previo que se guarda para no cortar el arranque (~300 ms)
@@ -78,8 +79,9 @@ def listen():
                         dtype="float32", callback=on_audio):
         print(f"Calibrando ruido de fondo, quedate callado {CALIBRATE_S} s...")
         n_cal = int(CALIBRATE_S * 1000 / FRAME_MS)
-        noise = np.median([frame_db(frames.get()) for _ in range(n_cal)])
-        threshold = max(noise + MARGIN_DB, MIN_THRESHOLD_DB)
+        # percentil 20 y no mediana: un ruido suelto durante la calibración no sube el umbral
+        noise = np.percentile([frame_db(frames.get()) for _ in range(n_cal)], 20)
+        threshold = min(max(noise + MARGIN_DB, MIN_THRESHOLD_DB), MAX_THRESHOLD_DB)
         log.info(f"Calibrado: ruido {noise:.1f} dB, umbral {threshold:.1f} dB")
         print(f"Ruido {noise:.1f} dB, umbral {threshold:.1f} dB. Hablá. Ctrl+C para salir.\n")
 
