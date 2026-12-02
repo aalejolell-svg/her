@@ -8,6 +8,7 @@ import time
 
 import anticipate
 import apps
+import notify
 import chats
 import confirm
 import greeting
@@ -43,7 +44,7 @@ log = logging.getLogger("her")
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
 LOCAL = (presence.handle, privacy.handle, honest.handle, screen.handle, sysinfo.handle, rgb.handle, confirm.handle, reminders.handle, memory.handle, journal.handle,
-         phrases.handle, media.handle, tidy.handle, files.handle, winmove.handle, apps.handle)
+         phrases.handle, notify.handle, media.handle, tidy.handle, files.handle, winmove.handle, apps.handle)
 
 
 def already_running():
@@ -83,8 +84,14 @@ def local_command(text):
             log.warning(f"{handler.__module__} falló ({e})")
             continue
         if answer:
+            global last_local
+            last_local = handler.__module__
             return answer, after
     return None, None
+
+
+last_local = None
+PRIVATE_LOCAL = {"notify"}   # lo que leen de tus notificaciones queda privado: nunca va a Claude
 
 
 def main():
@@ -157,7 +164,8 @@ def main():
         streamed = False
         if answer:
             who = "local"
-            log.info(f"Orden: {answer!r}")
+            private = last_local in PRIVATE_LOCAL
+            log.info(f"Orden: {'(privado)' if private else repr(answer)}")
         else:
             facts = world.context(text) + hush + honest.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
             facts_ms = (time.perf_counter() - t) * 1000
