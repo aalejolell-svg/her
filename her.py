@@ -9,6 +9,7 @@ import apps
 import chats
 import confirm
 import greeting
+import journal
 import media
 import memory
 import presence
@@ -23,7 +24,8 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (presence.handle, confirm.handle, reminders.handle, memory.handle, media.handle, apps.handle)
+LOCAL = (presence.handle, confirm.handle, reminders.handle, memory.handle, journal.handle, media.handle,
+         apps.handle)
 
 
 def already_running():
@@ -59,6 +61,7 @@ def main():
     print("Despertando a Her...")
     t = time.perf_counter()
     retake = chats.start_retake()   # en paralelo con la carga de modelos: no demora el arranque
+    journal.catch_up()   # bitácora de los días anteriores, en segundo plano
     last = chats.last_chat()
     stt = transcribe.load_model()
     voice = speak.load_voice()
