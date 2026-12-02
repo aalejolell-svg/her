@@ -11,7 +11,8 @@ from functools import lru_cache
 
 log = logging.getLogger("world")
 
-CITY = ""   # ciudad para "¿qué clima hace?" sin decir dónde, ej. "Buenos Aires". Vacía: Her te pregunta.
+CITY = "Buenos Aires"   # para "¿qué clima hace?" sin decir dónde
+HOME = {"name": "Buenos Aires", "latitude": -34.62, "longitude": -58.44}   # Caballito: sin buscar la ciudad (~1 s menos)
 COUNTRY = "AR"   # para que "Córdoba" sea la de Argentina
 
 DAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
@@ -38,6 +39,8 @@ def _get(url, params):
 
 @lru_cache(maxsize=32)   # la ubicación de una ciudad no cambia: una consulta menos desde la 2ª vez
 def place_of(city):
+    if city == CITY:
+        return HOME
     found = _get("https://geocoding-api.open-meteo.com/v1/search",
                  {"name": city, "count": 1, "language": "es", "countryCode": COUNTRY}).get("results")
     if not found:   # quizás es de otro país
@@ -69,14 +72,11 @@ def context(text):
     if WEATHER_WORDS.search(text):
         m = CITY_AFTER_EN.search(text)
         city = m.group(1) if m else CITY
-        if not city:
-            facts.append("no sé en qué ciudad está ale: preguntale cuál, y que la puede dejar fija en world.py")
-        else:
-            try:
-                facts.append(f"clima real: {weather(city)}")
-            except Exception as e:
-                log.warning(f"Clima no disponible ({e})")
-                facts.append("no pude consultar el clima (sin conexión o el servicio no respondió)")
+        try:
+            facts.append(f"clima real: {weather(city)}")
+        except Exception as e:
+            log.warning(f"Clima no disponible ({e})")
+            facts.append("no pude consultar el clima (sin conexión o el servicio no respondió)")
     return "[Datos reales, usalos solo si vienen al caso: " + "; ".join(facts) + ".]"
 
 
