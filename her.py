@@ -12,6 +12,7 @@ import greeting
 import journal
 import media
 import memory
+import phrases
 import presence
 import reminders
 import speak
@@ -24,8 +25,8 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (presence.handle, confirm.handle, reminders.handle, memory.handle, journal.handle, media.handle,
-         apps.handle)
+LOCAL = (presence.handle, confirm.handle, reminders.handle, memory.handle, journal.handle, phrases.handle,
+         media.handle, apps.handle)
 
 
 def already_running():
@@ -65,7 +66,7 @@ def main():
     last = chats.last_chat()
     stt = transcribe.load_model()
     voice = speak.load_voice()
-    brain = Brain(memory.prompt_block() + (" " + chats.context_block(last) if last else ""))
+    brain = Brain(memory.prompt_block() + " " + phrases.prompt_block() + (" " + chats.context_block(last) if last else ""))
     apps.preload()
     log.info(f"Her lista en {time.perf_counter() - t:.1f} s")
     line = retake()   # "¿Cómo te fue en la entrevista?"
