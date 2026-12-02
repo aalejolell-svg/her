@@ -27,6 +27,7 @@ import confirm
 import power
 import nightly
 import wake
+import recall
 import procs
 import startup
 import pcinfo
@@ -182,6 +183,7 @@ def main():
     study.brain = brain
     apps.preload()
     news.start()    # TRAER 28: titulares de fondo
+    recall.start(chats.SESSION)   # TRAER 38: memoria semántica de charlas viejas
     files.start()   # función 42: índice de tus archivos, en segundo plano
     log.info(f"Her lista en {time.perf_counter() - t:.1f} s")
     line = retake()   # "¿Cómo te fue en la entrevista?"
@@ -247,6 +249,7 @@ def main():
             facts_ms = (time.perf_counter() - t) * 1000
             t = time.perf_counter()
             private = privacy.is_private(text)
+            facts += recall.hint(text, private_ok=private)   # TRAER 38: lo privado solo para Qwen
             if private:   # salud, plata, claves, íntimo o marcado: solo Qwen, nunca Claude
                 answer, who = brain.ask_local(f"{text}\n{facts}",
                                               memory.private_block() + " " + moods.prompt_block(private=True))
