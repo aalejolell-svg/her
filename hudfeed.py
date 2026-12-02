@@ -61,6 +61,42 @@ def net_loop(publish, every=2.0):
         prev, t0 = cur, t1
 
 
+def condition(code):
+    """Código WMO de open-meteo → las seis condiciones del HUD viejo."""
+    if code in (95, 96, 99):
+        return "storm"
+    if code in (71, 73, 75, 77, 85, 86):
+        return "snow"
+    if code in (45, 48):
+        return "fog"
+    if code >= 51:
+        return "rain"
+    return "clouds" if code >= 2 else "clear"
+
+
+def weather_now():
+    import world
+    place = world.HOME
+    data = world._get("https://api.open-meteo.com/v1/forecast", {
+        "latitude": place["latitude"], "longitude": place["longitude"], "timezone": "auto", "forecast_days": 1,
+        "current": "temperature_2m,weather_code", "daily": "temperature_2m_max,temperature_2m_min"})
+    cur, day = data["current"], data["daily"]
+    return {"place": place["name"], "temp_c": round(cur["temperature_2m"], 1), "condition": condition(cur["weather_code"]),
+            "high_c": day["temperature_2m_max"][0], "low_c": day["temperature_2m_min"][0],
+            "updated_at": int(time.time() * 1000), "source": "open-meteo"}
+
+
+def weather_loop(publish, every=1800):
+    while True:
+        try:
+            publish({"k": "weather", **weather_now()})
+        except Exception as e:
+            log.info(f"Clima no disponible ({e})")
+            time.sleep(300)
+            continue
+        time.sleep(every)
+
+
 def start(publish):
-    for fn in (media_loop, net_loop):
+    for fn in (media_loop, net_loop, weather_loop):
         threading.Thread(target=fn, args=(publish,), daemon=True).start()
