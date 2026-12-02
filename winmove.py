@@ -16,6 +16,8 @@ VERB = r"(?:mand[aá]|pas[aá]|mov[eé]|llev[aá]|pon[eé]|tir[aá])(?:me)?"
 MOVE = re.compile(rf"^(?:\w+,\s*)?{VERB}\s+(.+?)\s+(?:al|a la|en el|en la|para el|para la)\s+"
                   r"(otro monitor|otra pantalla|izquierda|monitor (?:de la )?izquierd[oa]|pantalla (?:de la )?izquierda|"
                   r"derecha|principal|monitor principal|pantalla principal|monitor (?:de la )?derech[oa])[.!?]*$", re.I)
+FOCUS = re.compile(r"^(?:\w+,\s*)?(?:mostr[aá]me|mostr[aá]|tra[eé](?:me)?|pas[aá](?:me)?|cambi[aá]|and[aá]|ir)\s+"
+                   r"(?:a\s+)?(.+?)(?:\s+al frente|\s+adelante)?[.!?]*$", re.I)
 SIZE = re.compile(r"^(?:\w+,\s*)?(maximiz[aá]|agrand[aá]|minimiz[aá]|achic[aá])(?:me)?\s+(.+?)[.!?]*$", re.I)
 
 
@@ -83,6 +85,17 @@ def move(hwnd, dest, mons):
         user32.ShowWindow(hwnd, 3)   # SW_MAXIMIZE
 
 
+def focus(hwnd):
+    """Trae la ventana al frente. Windows no deja robar el foco a cualquiera: un Alt suelto lo habilita."""
+    if user32.IsIconic(hwnd):
+        user32.ShowWindow(hwnd, 9)   # SW_RESTORE
+    user32.keybd_event(0x12, 0, 0, 0)       # Alt abajo
+    user32.keybd_event(0x12, 0, 2, 0)       # Alt arriba
+    user32.SetForegroundWindow(hwnd)
+    user32.BringWindowToTop(hwnd)
+    return user32.GetForegroundWindow() == hwnd
+
+
 def _mine(hits):
     return [h for h in hits if not h[1].startswith("Her —")]
 
@@ -105,6 +118,14 @@ def handle(text):
         side = "izquierdo" if dest == 0 else "principal" if mons[dest][1] else "derecho"
         log.info(f"Movida «{title}» al monitor {dest}")
         return f"Listo, {name} al monitor {side}.", None
+    if (m := FOCUS.match(t)) and not MOVE.match(t):   # TRAER 3: "mostrame Discord" (APP_FOCUS del viejo)
+        name = re.sub(r"^(el|la|los|las)\s+", "", m.group(1), flags=re.I)
+        hits = _mine(apps.windows_of(name))
+        if hits:
+            ok = focus(hits[0][0])
+            log.info(f"Al frente «{hits[0][1]}»: {ok}")
+            return (f"Ahí tenés {name}." if ok else f"Windows no me dejó traer {name} al frente."), None
+        return None, None   # no hay ventana: puede ser otra cosa ("mostrame cómo...")
     if m := SIZE.match(t):
         verb, name = m.group(1).lower(), m.group(2)
         hits = _mine(apps.windows_of(name))
