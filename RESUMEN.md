@@ -8,3 +8,12 @@
 - **42 · Archivos:** "buscá el archivo del TP de metodología" → "abrí el segundo"; "abrí la carpeta descargas".
 - **43 · Ordenar (WALL-E):** "ordená descargas" → te dice el plan → "sí". Si no te gusta: "deshacé el orden". No borra nada.
 - **44 · Avisos antes:** "recordame a las 20 la reunión" → te avisa 19:50 y 20:00. Para tu Google Calendar, ver PROBLEMAS.md.
+
+## Tanda 2 · funciones 45-46 y TRAER 1 a 5 (del Jarvis viejo)
+- **45 · Notificaciones:** "¿tengo notificaciones?", "¿me llegó algún mail?", "¿qué tengo mañana?". Lo que lee no va a Claude.
+- **46 · Explicar errores:** con un error en pantalla, "¿qué dice este error?". También "explicame lo que copié". Usa solo Qwen local.
+- **TRAER 1 · Silencio:** "callate 10 minutos" o "silencio media hora"; vuelve sola o con «volvé».
+- **TRAER 2 · Emergencia:** "pará todo" pausa lo que suena, olvida lo pendiente y la deja callada.
+- **TRAER 3 · Al frente:** "mostrame Discord" o "traeme Chrome al frente".
+- **TRAER 4 · YouTube:** "poné lofi en YouTube" abre el primer video, ya sonando.
+- **TRAER 5 · Quién es:** "¿quién sos?", "¿qué podés hacer?", "¿cómo funcionás?".
