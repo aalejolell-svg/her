@@ -15,6 +15,7 @@ import memory
 import onboarding
 import phrases
 import presence
+import silence
 import privacy
 import reminders
 import speak
@@ -89,6 +90,7 @@ def main():
     log.info(f"Saludo: {hello!r}")
     print(f"💬 Her: {hello}")
     speak.say(voice, hello)
+    silence.her_said(hello)   # "¿cómo te fue en la entrevista?" también cuenta como pregunta
     reminders.start(lambda text: speak.say(voice, text))   # después del saludo: lo vencido se avisa en orden
 
     try:
@@ -109,6 +111,7 @@ def main():
                 print(f"\r💤 {text}")
                 continue
             log.info(f"Oyó: {text!r}")
+            hush = silence.ale_speaks()   # función 25: si su pregunta quedó colgada, no insiste
             print(f"\r🧑 {text}")
             t = time.perf_counter()
             answer, after = local_command(text)
@@ -119,7 +122,7 @@ def main():
                 who = "local"
                 log.info(f"Orden: {answer!r}")
             else:
-                facts = world.context(text)   # hora siempre; clima si preguntás
+                facts = world.context(text) + hush   # hora siempre; clima si preguntás
                 facts_ms = (time.perf_counter() - t) * 1000
                 t = time.perf_counter()
                 private = privacy.is_private(text)
@@ -150,6 +153,7 @@ def main():
                 answer += " [ale me interrumpió]"
             chats.log_turn("ale", text, private)
             chats.log_turn("her", answer, private)
+            silence.her_said(answer)
             if first_time and onboarding.check_done():
                 first_time = False
             if after:
