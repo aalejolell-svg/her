@@ -1,4 +1,4 @@
-﻿# Her
+# Her
 
 Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memoria, iniciativa) y en Jarvis de Iron Man (control de la PC, núcleo visual). Habla en español rioplatense con una voz femenina cálida (voz femenina de Kokoro, sin clonar a ninguna actriz). La voz es la entrada principal; mouse y teclado quedan de respaldo.
 
@@ -18,12 +18,14 @@ Compañera de voz para Windows 11, inspirada en Samantha de *Her* (calidez, memo
 - [x] 4. Responder con voz local (Kokoro, voz `ef_dora`, español latino) → `python speak.py "texto"`
 - [x] 5. Charlar con un cerebro: Claude Code CLI persistente (~1-2 s), Qwen3 8B local si tarda más de 4 s → `python her.py`
 - [x] 6. Log claro de cada paso: cada turno anota silencio + whisper + cerebro + voz en ms → `her.log`
+- [x] 7. Arrancar con doble clic y sola al iniciar Windows (una sola copia a la vez) → `python accesos.py` crea los accesos (falta que ale la pruebe)
 
 ## Cómo correr
 Necesita [Ollama](https://ollama.com) con `ollama pull qwen3:8b` (respaldo local) y Claude Code instalado.
 ```
 pip install -r requirements.txt
 python her.py   # Her completa: escucha, piensa y responde con voz
+python accesos.py      # 7. acceso en el Escritorio + arranque con Windows (--quitar los borra)
 python mic.py          # 1. nivel del mic
 python vad.py          # 2. avisa cuándo hablás
 python transcribe.py   # 3. escribe lo que decís

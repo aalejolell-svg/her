@@ -1,5 +1,7 @@
 """Her: escucha, entiende, piensa y responde con voz."""
+import ctypes
 import logging
+import sys
 import threading
 import time
 
@@ -11,9 +13,23 @@ from brain import Brain
 log = logging.getLogger("her")
 
 
+def already_running():
+    """Una sola Her a la vez: si arrancó con Windows y hacés doble clic, no se abre otra
+    (dos copias se pelearían por el mic y no entran en la GPU)."""
+    global _mutex   # se mantiene abierto mientras Her vive
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    _mutex = kernel32.CreateMutexW(None, False, r"Local\HerCompanera")
+    return ctypes.get_last_error() == 183   # ERROR_ALREADY_EXISTS
+
+
 def main():
     logging.basicConfig(filename="her.log", level=logging.INFO, encoding="utf-8",
                         format="%(asctime)s.%(msecs)03d | %(name)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+    if already_running():
+        log.info("Ya hay una Her corriendo, no abro otra")
+        print("Her ya está corriendo.")
+        time.sleep(3)
+        sys.exit(0)
     print("Despertando a Her...")
     t = time.perf_counter()
     stt = transcribe.load_model()
