@@ -38,3 +38,13 @@
 - **20 · Archivos:** "anotá: comprar yerba", "leeme mis notas", "leeme el archivo X", "mové el archivo X a documentos".
 - **21 · Captura:** "sacá una captura" o "captura de esta ventana" (quedan en Imágenes, Capturas de Her).
 - **22 a 27 · HUD:** reiniciá Her y mirá el escritorio: canción que suena, espectro, red, clima, preguntas de Her ("¿Cierro Discord?") y tareas de fondo. No los pude ver en pantalla (ver PROBLEMAS.md).
+
+## Tanda 5 — TRAER 28 a 35 (qué probar)
+- **Noticias:** "¿qué noticias hay?", "noticias de Fórmula 1", "abrí la segunda", "no me interesa", "seguí las noticias de ajedrez".
+- **Pendientes:** "anotá un pendiente: llamar al banco, es urgente", "¿qué hago primero?", "ya hice lo de llamar al banco".
+- **Estudio:** "agregá una tarjeta de historia: ¿…? respuesta: …", "armame 5 tarjetas de biología sobre la célula", "repasemos historia".
+- **Rutinas:** "cuando diga modo estudio, abrí Spotify y bajá el volumen" y después "modo estudio"; "todos los días a las 8, decime las noticias"; "cuando no esté por 10 minutos, pausá la música"; "cuando vuelva, decime qué pendientes tengo".
+- **Madrugada:** entre la 1 y las 5, si seguís en la PC, te pregunta si estás despierto (una vez por noche).
+- **Casa limpia:** "protocolo casa limpia" → dice qué cierra y pregunta; nunca fuerza; después pregunta si apaga.
+- **Logs:** her.log ya no guarda mails, claves, tarjetas, teléfonos ni tu carpeta de usuario.
+- **Compuestas:** "¿cuánto espacio me queda y qué pendientes tengo?", "abrí Spotify y bajá el volumen".
