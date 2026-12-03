@@ -19,7 +19,7 @@ import chats
 
 log = logging.getLogger("audit")
 OUT = Path.home() / "Documents" / "Her auditoría"
-WATCH = re.compile(r"^(?:policy_|supervised_until$|brake_until$|safe_mode$)")
+WATCH = re.compile(r"^(?:policy_|supervised_until$|brake_until$|safe_mode$|profile_guest$|guest_options$|guest_pin$)")
 
 REPORT = re.compile(r"\b(?:arm[aá]|hac[eé]|export[aá]|gener[aá]|prepar[aá])(?:me)? (?:el |un )?(?:informe|registro|reporte) de auditor[ií]a"
                     r"(?:\s+(?:de|del)\s+(?:la\s+)?(?P<span>semana|mes|d[ií]a|hoy))?\b", re.I)
@@ -66,11 +66,14 @@ def _label(key):
     if key.startswith("policy_"):
         m = key[7:]
         return control.RULES.get(m, (m,))[0]
-    return {"supervised_until": "modo supervisado", "brake_until": "freno automático", "safe_mode": "modo seguro"}.get(key, key)
+    return {"supervised_until": "modo supervisado", "brake_until": "freno automático", "safe_mode": "modo seguro", "profile_guest": "modo invitado",
+            "guest_options": "permisos del invitado", "guest_pin": "clave del modo invitado"}.get(key, key)
 
 
 def _value(key, v):
     v = v.strip("'\"")
+    if key == "guest_pin":
+        return "sin clave" if v in ("None", "") else "puesta"
     if v in ("True", "False"):
         return "activado" if v == "True" else "desactivado"
     if v in ("None", "0", ""):

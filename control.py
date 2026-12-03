@@ -13,6 +13,7 @@ import logging
 import sqlite3
 import sys
 import threading
+import time
 from pathlib import Path
 
 log = logging.getLogger("control")
@@ -50,6 +51,7 @@ TOOLS = {
     "companion": ("Agenda", "Acompañamiento (estudio, trabajo, entreno)", "¿cuánto llevo?", "R0"),
     "week": ("Agenda", "Plan y balance de la semana", "¿cómo vengo esta semana?", "R0"),
     "audionotes": ("Archivos", "Transcribir audios", "transcribí el último audio", "R0"),
+    "profiles": ("Sistema", "Perfiles: modo invitado", "modo invitado", "R1"),
     "sandbox": ("Sistema", "Caja para correr scripts", "¿cómo corrés los scripts?", "R0"),
     "checks": ("Sistema", "Comprobar y deshacer lo último", "deshacé lo último", "R1"),
     "safemode": ("Sistema", "Modo seguro", "modo seguro", "R0"),
@@ -158,6 +160,19 @@ def _db():
     return con
 
 
+_fast = {}   # clave → (valor, cuándo): para lo que se consulta por cada handler en cada frase (modo seguro, invitado)
+
+
+def fast_get(key, default=None, ttl=1.0):
+    """Como _get, pero con un caché de `ttl` segundos (y _put lo actualiza al instante)."""
+    hit = _fast.get(key)
+    if hit and time.monotonic() - hit[1] < ttl:
+        return hit[0]
+    value = _get(key, default)
+    _fast[key] = (value, time.monotonic())
+    return value
+
+
 def _get(key, default=None):
     with _db() as con:
         row = con.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
@@ -165,6 +180,7 @@ def _get(key, default=None):
 
 
 def _put(key, value):
+    _fast.pop(key, None)
     with _db() as con:
         con.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", (key, json.dumps(value)))
 

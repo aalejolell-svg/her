@@ -62,6 +62,7 @@ import audit
 import safemode
 import checks
 import sandbox
+import profiles
 import audionotes
 import brain as brain_mod
 import exams
@@ -141,7 +142,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, safemode.handle, exams.handle, ajedrez.handle, autonomy.handle, guard.handle, audit.handle, checks.handle, sandbox.handle, permissions.handle, planrun.handle, verify.handle, troubleshoot.handle, classes.handle, office.handle, versions.handle, scripts.handle, emailer.handle, calevents.handle, storage.handle, boot.handle, research.handle, trips.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, languages.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, meetings.handle, creative.handle, breakdown.handle, audionotes.handle, activities.handle, security.handle, reminders.handle, week.handle, promises.handle, people.handle, messages.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, profiles.handle, safemode.handle, exams.handle, ajedrez.handle, autonomy.handle, guard.handle, audit.handle, checks.handle, sandbox.handle, permissions.handle, planrun.handle, verify.handle, troubleshoot.handle, classes.handle, office.handle, versions.handle, scripts.handle, emailer.handle, calevents.handle, storage.handle, boot.handle, research.handle, trips.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, languages.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, meetings.handle, creative.handle, breakdown.handle, audionotes.handle, activities.handle, security.handle, reminders.handle, week.handle, promises.handle, people.handle, messages.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, mediasort.handle, media.handle, tidy.handle, editfiles.handle, makefiles.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -199,7 +200,7 @@ def local_command(text):
             return said, ((lambda: [f() for f in afters]) if afters else None)
     blocked = False
     for handler in LOCAL:
-        if safemode.blocks(handler.__module__):   # catálogo 413: en modo seguro ni lo intento
+        if safemode.blocks(handler.__module__) or profiles.blocks(handler.__module__):   # 413 modo seguro, 407 invitado
             blocked = True
             continue
         try:
@@ -218,7 +219,9 @@ def local_command(text):
             return answer, after
     if blocked and safemode.active() and toolpick.IMPERATIVE.match(meant):
         return safemode.refusal(), None   # parece una orden para algo bloqueado: lo digo en vez de mandarlo al cerebro
-    if not safemode.active():
+    if blocked and profiles.guest() and toolpick.IMPERATIVE.match(meant):
+        return profiles.refusal(), None
+    if not safemode.active() and not profiles.guest():
         answer, after = toolpick.run(meant, local_command)   # catálogo 12: la misma orden con otras palabras
         if answer:
             return answer, after
@@ -311,6 +314,8 @@ def main():
     speak.say(voice, hello)
     silence.her_said(hello)   # "¿cómo te fue en la entrevista?" también cuenta como pregunta
     def remind(text):
+        if profiles.hold(text):   # catálogo 407: con un invitado, tus avisos esperan a que vuelvas
+            return
         ui_bus.send("notice", text=text)
         speak.say(voice, text)
         show_reminders()
@@ -376,9 +381,12 @@ def main():
         facts_ms = 0
         private = False
         streamed = False
+        guest = profiles.guest()   # catálogo 407: con un invitado, nada de lo de Ale
         if answer:
             who = "local"
             private = last_local in PRIVATE_LOCAL
+        elif guest:
+            answer, who = profiles.answer(text), "claude (invitado)"
             log.info(f"Orden: {'(privado)' if private else repr(answer)}")
         else:
             facts = world.context(text) + hush + honest.hint() + sarcasm.hint() + control.address_hint() + opinions.hint(text) + tutor.hint(text) + decide.hint(text) + troubleshoot.hint(text) + safemode.hint() + recovery.hint(text) + companion.hint() + style.hint() + exams.hint() + languages.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
@@ -417,8 +425,9 @@ def main():
         if speak.interrupted:   # función 22: la cortaste; lo que dijiste encima ya viene como próximo turno
             print("   ✋ (la interrumpiste)")
             answer += " [ale me interrumpió]"
-        chats.log_turn("ale", text, private)
-        chats.log_turn("her", answer, private)
+        if not guest:   # la charla del invitado no queda en tu historial
+            chats.log_turn("ale", text, private)
+            chats.log_turn("her", answer, private)
         clip.last_said[0] = answer   # TRAER 11: "copiá lo que dijiste"
         silence.her_said(answer)
         initiative.touch()

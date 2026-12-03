@@ -64,8 +64,8 @@ def braked():
 
 def filter_rule(module, rule):
     """control.decision pasa por acá: modo seguro → todo prohibido; modo supervisado o freno → 'allow' se vuelve 'ask'."""
-    import safemode
-    if safemode.active():
+    import safemode, profiles
+    if safemode.active() or profiles.guest():   # modo seguro o invitado: nada que pida permiso
         return "deny"
     if rule != "allow":
         return rule

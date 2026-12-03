@@ -24,7 +24,7 @@ ASK = re.compile(r"\best[aá]s en modo seguro\b|\bmodo seguro (?:est[aá] )?(?:a
 
 def active():
     import control
-    return bool(control._get("safe_mode", False))
+    return bool(control.fast_get("safe_mode", False))
 
 
 def blocks(module):
