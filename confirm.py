@@ -20,6 +20,20 @@ _pending = None   # (pregunta, acción, vence)
 def ask(question, action):
     """Deja pendiente `action` (devuelve la respuesta a decir) y devuelve la pregunta para Her."""
     global _pending
+    import control   # TRAER 43: permisos del panel Ajustes
+    module = control.caller_module()
+    rule = control.decision(module)
+    if rule == "deny":
+        log.info(f"Prohibido en Permisos ({module}): {question!r}")
+        return "Eso lo tenés prohibido en Permisos. Si querés, cambialo en Ajustes del HUD."
+    if rule == "allow":
+        log.info(f"Permitido sin preguntar ({module}): {question!r}")
+        result = action()
+        if isinstance(result, tuple):
+            result, after = result
+            if after:
+                control.run_later(after)
+        return result
     _end("expired")   # si había otra pendiente, se cae
     _pending = (question, action, time.time() + TIMEOUT_S)
     _shown.append(f"c{int(time.time() * 1000)}-{next(_seq)}")

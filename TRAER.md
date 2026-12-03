@@ -60,4 +60,4 @@ Orden: de más fácil a más difícil. ~~Tachado~~ = ya está en Her, probado y 
 40. ~~Ventiladores y refrigeración: lectura y aviso, sin tocar el hardware.~~
 41. ~~Ajedrez holográfico contra Jarvis (Stockfish local, h3/ajedrez).~~
 42. ~~Métricas internas de Her (observability-pl07).~~
-43. Paneles de preferencias, permisos y herramientas del HUD (prefs, policy y tool.*).
+43. ~~Paneles de preferencias, permisos y herramientas del HUD (prefs, policy y tool.*).~~

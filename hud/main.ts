@@ -38,8 +38,10 @@ const bridge = {
   setInteractive(_on: boolean) {},   // ventana común: el mouse siempre es suyo
   onPalette(fn: () => void) { paletteListeners.push(fn); return () => {}; },
   setFocus(_on: boolean) {},
-  async request(_type: string, _payload: unknown) {
-    return { ok: false as const, code: 'not_implemented', message: 'Her todavía no atiende este pedido' };
+  async request(type: string, payload: unknown) {   // TRAER 43: Comandos y Ajustes (tool.*, policy.*, prefs.*)
+    const r = await fetch('/request', { method: 'POST', body: JSON.stringify({ type, payload: payload ?? {} }) }).catch(() => null);
+    if (!r || !r.ok) return { ok: false as const, code: 'not_connected', message: 'Her no está corriendo' };
+    return (await r.json()) as { ok: true; result: unknown } | { ok: false; code: string; message: string };
   },
   dismiss(id: string) { void fetch('/dismiss', { method: 'POST', body: JSON.stringify({ id }) }).catch(() => {}); },
 };

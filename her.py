@@ -30,6 +30,7 @@ import wake
 import recall
 import missions
 import metrics
+import control
 import cooling
 import ajedrez
 import audioout
@@ -186,6 +187,9 @@ def main():
     extra += [chats.context_block(last)] if last else []
     extra += [onboarding.INSTRUCTION] if first_time else []
     brain = Brain(" ".join(extra))
+    control.brain = brain              # TRAER 43: paneles Comandos y Ajustes del HUD
+    control.try_hook = lambda t: local_command(t)[0]
+    control.apply_saved()
     explain.brain = brain
     study.brain = brain
     apps.preload()
@@ -253,7 +257,7 @@ def main():
             private = last_local in PRIVATE_LOCAL
             log.info(f"Orden: {'(privado)' if private else repr(answer)}")
         else:
-            facts = world.context(text) + hush + honest.hint() + sarcasm.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
+            facts = world.context(text) + hush + honest.hint() + sarcasm.hint() + control.address_hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
             facts_ms = (time.perf_counter() - t) * 1000
             t = time.perf_counter()
             private = privacy.is_private(text)

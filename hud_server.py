@@ -57,6 +57,22 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/command":   # lo escrito en la paleta o el buscador: a Her, como si lo dijera
             import ui_bus
             ui_bus.send_command(str(body.get("text", "")))
+        elif self.path == "/request":   # TRAER 43: paneles Comandos y Ajustes (tool.*, policy.*, prefs.*)
+            import control
+            try:
+                out = {"ok": True, "result": control.request(str(body.get("type", "")), body.get("payload"))}
+            except control.Refused as e:
+                out = {"ok": False, "code": e.code, "message": str(e)}
+            except Exception as e:
+                out = {"ok": False, "code": "internal", "message": f"Falló: {e}"}
+            data = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         elif self.path == "/say":   # TRAER 41: el rival del ajedrez habla con la voz de Her
             import ui_bus
             ui_bus.send_say(str(body.get("text", "")))
