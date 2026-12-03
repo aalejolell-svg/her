@@ -27,7 +27,7 @@ WORDS = {
     "reminders": r"borr(?:ar|es) (?:todo lo programado|los recordatorios|recordatorios)",
     "fileops": r"(?:mov|muev)(?:er|as) archivos",
     "displays": r"cambi(?:ar|es) (?:la )?resoluci[oó]n|(?:los )?hz",
-    "startup": r"(?:cambi(?:ar|es) )?(?:lo )?que arranca con windows|el inicio de windows",
+    "startup": r"(?:cambi(?:ar|es) )?(?:lo )?que arranca con windows|el inicio de windows|programas del inicio|(?:sacar|poner) (?:\w+ )?(?:del|en el) inicio",
     "missions": r"mand(?:ar|es) misiones|misiones a claude",
     "memory": r"olvid(?:ar|es) (?:recuerdos|cosas)",
     "backup": r"volver a un respaldo|restaur(?:ar|es) respaldos?",
@@ -45,7 +45,7 @@ CAP = {"micr": ("microphone", "el micrófono"), "cama": ("webcam", "la cámara")
 
 
 def _which(what):
-    w = what.lower()
+    w = "".join(c for c in unicodedata.normalize("NFD", what.lower()) if unicodedata.category(c) != "Mn")   # "qué" = "que"
     hits = [m for m, rx in WORDS.items() if re.search(rx, w)]
     return hits[0] if len(hits) == 1 else None
 

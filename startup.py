@@ -65,6 +65,8 @@ def _find(spoken):
 
 def handle(text):
     t = text.strip(" ¡¿")
+    if re.search(r"sin preguntar|preguntame antes|prohibido", t, re.I):
+        return None, None   # es un permiso (catálogo 260), no un pedido de la lista
     if LIST.search(t):
         items = entries()
         on = [_say(n) for n, _, a in items if a]
