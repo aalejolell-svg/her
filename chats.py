@@ -68,7 +68,11 @@ def context_block(chat):
 
 
 def _ask_claude(prompt, timeout):
-    out = subprocess.run(["claude", "-p", "--model", "haiku", "--tools", "", "--strict-mcp-config",
+    return _ask_claude_model(prompt, "haiku", timeout)
+
+
+def _ask_claude_model(prompt, model, timeout):
+    out = subprocess.run(["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config",
                           "--setting-sources", ""], input=prompt, capture_output=True, text=True,
                          encoding="utf-8", timeout=timeout, creationflags=subprocess.CREATE_NO_WINDOW)
     return out.stdout.strip()
