@@ -45,6 +45,7 @@ import breakdown
 import planrun
 import verify
 import troubleshoot
+import toolpick
 import audionotes
 import brain as brain_mod
 import exams
@@ -194,6 +195,9 @@ def local_command(text):
             commands.record(meant, last_local)   # catálogo 99-101: historial, repetir y favoritos
             context.note(handler.__module__, meant)
             return answer, after
+    answer, after = toolpick.run(meant, local_command)   # catálogo 12: la misma orden con otras palabras
+    if answer:
+        return answer, after
     context.note(None, text)
     return None, None
 
