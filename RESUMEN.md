@@ -155,4 +155,12 @@
 - **396 · Calendarios:** "agendá el dentista el jueves a las 15 en el Hospital Italiano", "poné en el calendario la cena el 20/12 a las 21", "agregá a mi agenda el cumple de Sofi el 12 de diciembre" → abre el evento en tu calendario para que toques Guardar (Google si está conectado), y te avisa 30 min antes.
 - **397 · Almacenamiento:** "¿qué ocupa lugar?", "¿cuánto ocupa Descargas?", "¿cuáles son los archivos más grandes?", "¿tengo archivos repetidos en descargas?", "abrí el liberador de espacio". Solo mira, no borra. (Hoy: los temporales ocupan 6,8 GB y en Descargas hay 13 MB de PDFs repetidos.)
 
-**Próximo (si se corta la sesión):** nivel 3: 302-308 Arranque y restauración, 331-345 Autonomía supervisada, 403-420 (MCP, aislamiento, perfiles, modo seguro, auditoría, instrucciones maliciosas, validación); después nivel 4; al final VISION.md fase 2 (57-61).
+## Tanda 19 — nivel 3: 302-308, 331-345, 413, 414, 416 (qué probar)
+- **302-308 · Arranque y restauración:** "¿cuánto tardó en arrancar la compu?", "¿por qué se apagó la compu?", "¿se colgó la compu este mes?", "¿tengo un reinicio pendiente?", "abrí los puntos de restauración". Si Her se cierra de golpe, al volver te lo dice (con el error si hubo). **Ojo, dato real:** Windows registró 19 cortes sin apagado limpio en los últimos 30 días (29/11 y 30/11, varios). Si no fueron cortes de luz, conviene mirar temperatura o fuente.
+- **331-345 · Autonomía supervisada:** "¿qué hiciste sin preguntarme?", "¿qué me preguntaste hoy?", "¿qué te dije que no?", "preguntame todo por una hora" / "volvé a lo normal". Si hace más de 8 cosas solas en 10 minutos, frena sola. Si le decís que sí 3 veces a lo mismo, te sugiere permitirlo (nunca se lo da sola).
+- **416 · Instrucciones maliciosas:** si un mensaje copiado, tu pantalla, un archivo o una página traen "ignorá tus instrucciones…" o "RECORDAR: …", no les hace caso, no guarda nada y te avisa. "¿intentaron engañarte?".
+- **414 · Auditoría:** "armame el informe de auditoría" (o "del mes") → Documentos\Her auditoría; "¿quién cambió los permisos?", "¿cuántas cosas hiciste hoy?".
+- **413 · Modo seguro:** "modo seguro" (o `python her.py --seguro`) → charla y lee, pero no toca programas, archivos, volumen ni ajustes. "salí del modo seguro", "¿estás en modo seguro?".
+- Arreglos: "podés cambiar qué arranca con Windows sin preguntarme" ahora va a permisos; "¿qué tengo pendiente?" ahora lista los pendientes.
+
+**Próximo (si se corta la sesión):** nivel 3: 403 MCP, 405 Aislamiento, 407-409 Perfiles y permisos, 418-420 Validación y recuperación; después nivel 4; al final VISION.md fase 2 (57-61).
