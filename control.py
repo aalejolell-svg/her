@@ -50,6 +50,7 @@ TOOLS = {
     "companion": ("Agenda", "Acompañamiento (estudio, trabajo, entreno)", "¿cuánto llevo?", "R0"),
     "week": ("Agenda", "Plan y balance de la semana", "¿cómo vengo esta semana?", "R0"),
     "audionotes": ("Archivos", "Transcribir audios", "transcribí el último audio", "R0"),
+    "mediasort": ("Archivos", "Ordenar fotos, videos y música", "ordená mis fotos", "R1"),
     "research": ("Internet", "Investigar en la web con fuentes", "investigá cuándo es el próximo eclipse", "R0"),
     "troubleshoot": ("Charla", "Resolver problemas paso a paso", "no me anda el wifi", "R0"),
     "verify": ("Charla", "Verificar y corregirse", "¿estás segura?", "R0"),

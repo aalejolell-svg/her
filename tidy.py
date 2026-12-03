@@ -96,6 +96,8 @@ def undo():
             back += 1
             try:
                 d.parent.rmdir()   # solo si quedó vacía (rmdir no borra carpetas con cosas)
+                if d.parent.parent != s.parent:   # "2026\11 - noviembre": también el año, si quedó vacío
+                    d.parent.parent.rmdir()
             except OSError:
                 pass
     UNDO.unlink(missing_ok=True)
