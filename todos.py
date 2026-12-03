@@ -59,7 +59,7 @@ def due_of(text, now=None):
 
 def add(text, now=None):
     prio = 2 if re.search(r"urgente", text, re.I) else 1 if PRIO.search(text) else 0
-    clean = PRIO.sub("", text).strip(" ,.")
+    clean = PRIO.sub("", text).strip(" ,.:")
     due, clean = due_of(clean, now)
     with _db() as con:
         con.execute("INSERT INTO todos (text, prio, due, created) VALUES (?, ?, ?, ?)",
