@@ -133,4 +133,11 @@
 - **197 · Transcribir audios:** "transcribí el último audio" (Descargas, Escritorio, Documentos, Música), "transcribí el audio de la clase" → te avisa al terminar y lo guarda en Documentos\Her transcripciones; "copiá la transcripción". Probado con una nota de voz Opus como las de WhatsApp.
 - ⚠ Para todo lo de las tandas 13 a 15, **reiniciá Her** (la que está abierta tiene el código viejo).
 
-**Próximo (si se corta la sesión):** nivel 3: 4 Razonamiento, 6 Ejecutar planes, 8 Resolver problemas, 9 Autocorrección, 10 Verificar, 12 Elegir herramienta, 156-171 automatizaciones, 173-190 investigación web, 201 Ordenar multimedia, 208 Clases, 376-380 documentos/planillas/informes, 395-397 correo/calendario/almacenamiento…; después nivel 4; al final VISION.md fase 2 (57-61).
+## Tanda 16 — nivel 3: 6, 9 y 10, 8, 4 (qué probar)
+- **6 · Ejecutar planes:** después de "¿por dónde arranco con la tesis?" + "sí": "¿cuál es el próximo paso de la tesis?", "terminé el paso" (tacha y te dice el siguiente), "salteá este paso", "¿cómo voy con el plan de la tesis?".
+- **9 y 10 · Verificar y corregirse:** después de cualquier respuesta, "¿estás segura?" / "verificalo" → Sonnet la revisa (~3 s): "Lo chequeé: …", "Me equivoqué: …" (y el cerebro queda avisado para no repetirlo) o "es una opinión, no se puede asegurar".
+- **8 · Resolver problemas:** "no me anda el wifi de la notebook" → te hace una pregunta o te propone una prueba por turno, no una lista. "ya anda" lo cierra y queda anotado; "dejalo" lo corta.
+- **4 · Razonamiento:** acertijos y problemas con enunciado ("si tengo 3 cajas con 12 manzanas cada una y regalo 7, ¿cuántas me quedan?") van a Sonnet con "lo pienso bien".
+- En las pruebas, Spotify y el portapapeles ahora están simulados (una prueba con "¿cuál es el próximo paso?" le pasó el tema a tu Spotify antes de arreglarlo).
+
+**Próximo (si se corta la sesión):** nivel 3: 12 Elegir herramienta, 156-171 automatizaciones, 173-190 investigación web, 201 Ordenar multimedia, 208 Clases, 376-380 documentos/planillas/informes, 381-389 proyectos y programación, 395-397 correo/calendario/almacenamiento, 302-308, 331-345, 403-420…; después nivel 4; al final VISION.md fase 2 (57-61).
