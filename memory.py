@@ -24,8 +24,11 @@ def _db():
     con = sqlite3.connect(DB)
     con.execute("CREATE TABLE IF NOT EXISTS facts (id INTEGER PRIMARY KEY, text TEXT, "
                 "created TEXT DEFAULT CURRENT_TIMESTAMP, private INTEGER DEFAULT 0)")
-    if "private" not in [c[1] for c in con.execute("PRAGMA table_info(facts)")]:   # base de antes de privacidad
+    cols = [c[1] for c in con.execute("PRAGMA table_info(facts)")]
+    if "private" not in cols:   # base de antes de privacidad
         con.execute("ALTER TABLE facts ADD COLUMN private INTEGER DEFAULT 0")
+    if "replaced_by" not in cols:   # catálogo 123: el dato que lo contradijo
+        con.execute("ALTER TABLE facts ADD COLUMN replaced_by INTEGER")
     return con
 
 
@@ -41,7 +44,13 @@ def add(text, private=False):
             # catálogo 127: si era por un tiempo y lo vuelve a decir, vale de nuevo desde hoy
             con.execute("UPDATE facts SET created = CURRENT_TIMESTAMP WHERE lower(text) = lower(?)", (text,))
             return False
-        con.execute("INSERT INTO facts (text, private) VALUES (?, ?)", (text, int(private)))
+        cur = con.execute("INSERT INTO facts (text, private) VALUES (?, ?)", (text, int(private)))
+        import contradict
+        live = con.execute("SELECT id, text FROM facts WHERE replaced_by IS NULL AND id != ?", (cur.lastrowid,)).fetchall()
+        old = contradict.replaced_by(text, live)
+        con.executemany("UPDATE facts SET replaced_by = ? WHERE id = ?", [(cur.lastrowid, i) for i in old])
+    if old:
+        log.info(f"Dato actualizado: {[t for i, t in live if i in old]} → {text!r}")
     log.info(f"Recuerdo nuevo{' (privado)' if private else ''}: {text!r}")
     return True
 
@@ -52,8 +61,8 @@ def facts(private=None, include_expired=False):
     import expiry
     where = "" if private is None else f" WHERE private = {int(private)}"
     with _db() as con:
-        rows = con.execute(f"SELECT id, text, created FROM facts{where} ORDER BY id").fetchall()
-    return [(i, t) for i, t, c in rows if include_expired or not expiry.expired(t, c)]
+        rows = con.execute(f"SELECT id, text, created, replaced_by FROM facts{where} ORDER BY id").fetchall()
+    return [(i, t) for i, t, c, r in rows if include_expired or (r is None and not expiry.expired(t, c))]
 
 
 def prompt_block():
