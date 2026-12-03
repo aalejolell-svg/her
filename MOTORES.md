@@ -167,7 +167,7 @@ Más: animación de lo que hizo (Motor 2), resumen de videos (subtítulos de You
 
 ## Estado
 
-- [ ] Motor 1 — Formas del núcleo
+- [x] Motor 1 — Formas del núcleo (e48337e) · `core.py`, `hud/scene/state/coreGesture.ts`, `ParticleCore.ts` (shaped/addFace/ecualizador). Prueba visual: `python tools_hudshot.py build` y `shot salida.png eventos.json`
 - [ ] Motor 2 — Hologramas
 - [ ] Motor 3 — Visión
 - [ ] Motor 4 — Voz expresiva

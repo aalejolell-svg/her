@@ -163,4 +163,26 @@
 - **413 · Modo seguro:** "modo seguro" (o `python her.py --seguro`) → charla y lee, pero no toca programas, archivos, volumen ni ajustes. "salí del modo seguro", "¿estás en modo seguro?".
 - Arreglos: "podés cambiar qué arranca con Windows sin preguntarme" ahora va a permisos; "¿qué tengo pendiente?" ahora lista los pendientes.
 
-**Próximo (si se corta la sesión):** nivel 3: 403 MCP, 405 Aislamiento, 407-409 Perfiles y permisos, 418-420 Validación y recuperación; después nivel 4; al final VISION.md fase 2 (57-61).
+## Tanda 20 — 405, 407-409, 418-420 (hechas antes del cambio de prioridad)
+Aislamiento con Job Object, perfiles e invitado con clave, verificación y «deshacé lo último». Ver los commits.
+
+## MOTOR 1 · Formas del núcleo — terminado (qué probar, mirando el núcleo del HUD)
+Recargá el HUD (o reiniciá Her) para que tome el núcleo nuevo. Al arrancar, el núcleo **se arma desde pedazos**.
+- Solo, sin decir nada: al hablarle se vuelve **anillo**; mientras piensa, **rueda**; al responder, **pulso de ondas**;
+  si ejecuta algo, **doble hélice**; en reposo, **esfera**.
+- «mostrame tus formas» → recorre anillo, rueda, columna y pulso.
+- «hacé un anillo» / «transformate en columna» / «hacé una rueda» → se queda así 20 s.
+- «poné cara de sorpresa» (feliz, curiosa, tranquila, preocupada, triste, pícara, cansada, ternura, orgullosa) → cara
+  de partículas que parpadea. Sola: pone cara según lo que dice («qué bueno», «uy, cuidado», «lo siento»…).
+- «contame un chiste» → cuando se ríe o hace el chiste, **destello dorado** y cara pícara.
+- Cambiá de ventana o abrí un programa en el otro monitor → el núcleo **mira hacia ese lado**. «mirá a la derecha».
+- «alerta roja» → rojo, ondas y temblor 6 s («sacá la alerta» lo corta). Sola: con avisos urgentes (alarma,
+  batería crítica, temperatura, «empieza en 5 minutos»).
+- «andá a dormir», o 10 min sin tocar la compu, o «chau» → **se achica y respira lento**; hablale y se despierta.
+- «armate de nuevo» → se desarma y se vuelve a armar en pedazos.
+- Poné música en Spotify → **baila**: el manto se vuelve un ecualizador (graves violeta abajo, agudos cian arriba).
+  «dejá de bailar» / «bailá».
+- Medido: 166 fps a 1080p con todo prendido; los comandos responden en 8 ms.
+
+**Próximo (si se corta la sesión):** «Seguí desde MOTORES.md» → MOTOR 2 · Hologramas (9, 54, 58, 10). Después los
+motores 3 a 8 en orden. Al final, lo interno: 403 MCP y el nivel 4/5 técnico.
