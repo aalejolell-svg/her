@@ -53,7 +53,7 @@ def due_of(text, now=None):
     for pat, fn in rx:
         if m := re.search(pat, t):
             # se corta en el texto original por posición (mismo largo: NFKD sin tildes conserva letras)
-            return fn(m), (text[:m.start()] + text[m.end():]).strip(" ,.")
+            return fn(m), (text[:m.start()] + text[m.end():]).strip(" ,.:")
     return None, text
 
 
