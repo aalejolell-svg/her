@@ -35,6 +35,7 @@ TOOLS = {
     "memctl": ("Memoria", "Control de la memoria", "no guardes nada", "R1"),
     "journal": ("Memoria", "Bitácora", "¿qué hicimos ayer?", "R0"),
     "phrases": ("Memoria", "Frases y chistes", "contame un chiste", "R0"),
+    "decide": ("Agenda", "Ayuda para decidir", "¿qué había decidido sobre el viaje?", "R0"),
     "tutor": ("Estudio", "Clases, ejercicios y corrección", "terminamos la clase", "R0"),
     "study": ("Estudio", "Tarjetas de estudio", "¿cómo voy con las tarjetas?", "R0"),
     "todos": ("Agenda", "Pendientes", "¿qué hago primero?", "R0"),
