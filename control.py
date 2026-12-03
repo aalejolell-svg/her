@@ -52,6 +52,7 @@ TOOLS = {
     "sysinfo": ("PC", "Estado de la compu", "¿cómo está la compu?", "R0"),
     "cooling": ("PC", "Ventiladores", "¿cómo están los ventiladores?", "R0"),
     "pcinfo": ("PC", "Equipo y espacio", "¿cuánto espacio me queda?", "R0"),
+    "activity": ("PC", "Registro de actividad", "¿en qué estuve hoy?", "R0"),
     "perf": ("PC", "Historial de rendimiento", "¿cómo anduvo la compu hoy?", "R0"),
     "health": ("PC", "Diagnóstico", "¿cómo está el antivirus?", "R0"),
     "procs": ("PC", "Procesos", "¿qué está consumiendo?", "R0"),
