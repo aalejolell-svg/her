@@ -112,12 +112,14 @@ def check_safe(code):
 
 
 def run(path, timeout=30):
-    env = {k: v for k, v in os.environ.items() if not re.search(r"KEY|TOKEN|SECRET|PASSWORD", k, re.I)}   # sin claves
-    env["PYTHONIOENCODING"] = "utf-8"   # tildes bien en la salida
-    out = subprocess.run([sys.executable, "-I", "-X", "utf8", str(path)], cwd=str(path.parent), capture_output=True, text=True, encoding="utf-8",
-                         errors="replace", timeout=timeout, env=env, stdin=subprocess.DEVNULL,
-                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    return out.returncode, out.stdout.strip(), out.stderr.strip()
+    """Catálogo 405: corre en la caja (carpeta temporal, sin claves, 512 MB, sin otros procesos, tope de CPU y de tiempo)."""
+    import sandbox
+    code, out, err, why = sandbox.run_python(path, wall=timeout)
+    if why:
+        if "segundos" in why and "procesador" not in why:
+            raise subprocess.TimeoutExpired(str(path), timeout)
+        last["why"] = why
+    return code, out, err
 
 
 def _run_now(path):
@@ -126,6 +128,10 @@ def _run_now(path):
     except subprocess.TimeoutExpired:
         last["error"] = "se pasó de 30 segundos"
         return "Lo corté: tardó más de 30 segundos (¿espera algo o tiene un bucle?). Decime «arreglalo» si querés."
+    why = last.pop("why", None)
+    if why:
+        last["error"] = f"La caja lo cortó: {why}.\n{err[-1200:]}"
+        return f"Lo corté: {why}. Decime «arreglalo» si querés."
     if code == 0:
         last["error"] = None
         shown = out[-400:] if out else "no imprimió nada"
@@ -204,7 +210,7 @@ def handle(text):
             return (f"Ese no lo corro yo: usa «{risky}», que puede tocar archivos, programas o internet. Si querés, "
                     f"abrilo y correlo vos sabiendo qué hace."), None
         import confirm
-        return confirm.ask(f"Voy a correr «{path.name}» (30 segundos de tope, en su carpeta). ¿Dale?", lambda: _run_now(path)), None
+        return confirm.ask(f"Voy a correr «{path.name}» en la caja (aislado, 30 segundos de tope). ¿Dale?", lambda: _run_now(path)), None
     if m := FIX.match(t):
         if not (last["error"] or m.group("how")):
             return "Todavía no falló nada: decime qué querés que cambie.", None

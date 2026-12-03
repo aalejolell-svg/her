@@ -50,6 +50,7 @@ TOOLS = {
     "companion": ("Agenda", "Acompañamiento (estudio, trabajo, entreno)", "¿cuánto llevo?", "R0"),
     "week": ("Agenda", "Plan y balance de la semana", "¿cómo vengo esta semana?", "R0"),
     "audionotes": ("Archivos", "Transcribir audios", "transcribí el último audio", "R0"),
+    "sandbox": ("Sistema", "Caja para correr scripts", "¿cómo corrés los scripts?", "R0"),
     "checks": ("Sistema", "Comprobar y deshacer lo último", "deshacé lo último", "R1"),
     "safemode": ("Sistema", "Modo seguro", "modo seguro", "R0"),
     "audit": ("Sistema", "Informe de auditoría", "armame el informe de auditoría", "R0"),
