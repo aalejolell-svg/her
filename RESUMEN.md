@@ -95,4 +95,11 @@
 - **121 · Relaciones:** "Juan es mi hermano", "Martín es el novio de Sofi", "el cumple de Sofi es el 4 de diciembre", "¿quién es Sofi?", "¿qué cumpleaños hay este mes?". Avisa el día antes y ese día a la mañana.
 - Arreglos: "¿qué tengo programado?" ahora responde; "¿te tengo que llamar por tu nombre?" dice si la palabra clave está activa; tarjetas con "¿cómo voy con inglés?".
 
-**Próximo (si se corta la sesión):** nivel 3: 134 Editar archivos, 19 Errores, 31 Acompañamiento, 35 Personalidad evolutiva, 97 Comandos según la app, 140 Escritorio, 212/213 Evaluaciones y simulacros, 218 Plan de estudio, 219 Apuntes, 222 Idiomas, 225 Modo examen…; después nivel 4; al final VISION.md fase 2 (57-61).
+## Tanda 11 — nivel 3: 134, 19, 97, 140, 31 (qué probar)
+- **134 · Editar archivos:** "agregá al archivo ideas: probar pan casero" (suma al final), "en el archivo compras cambiá yerba por café" (pregunta; guarda copia en Documentos\Her respaldos\archivos), "deshacé el último cambio del archivo". Solo .txt y .md.
+- **19 · Errores:** si algo falla, Her lo dice y propone otra cosa en vez de hacer como que salió. "¿qué falló?", "probá de nuevo" (una vez).
+- **97 · Comandos según la app:** con Chrome adelante: "nueva pestaña", "cerrá la pestaña", "reabrí la pestaña", "volvé atrás", "recargá". Con VS Code: "guardá", "deshacé", "paleta de comandos". Con el Explorador: "carpeta nueva". "¿qué te puedo decir acá?".
+- **140 · Escritorio:** "creá un escritorio nuevo", "pasá al escritorio siguiente/anterior", "cerrá este escritorio" (las ventanas no se cierran), "mostrá el escritorio", "¿qué hay en el escritorio?". Probado de verdad creando y cerrando uno.
+- **31 · Acompañamiento:** "acompañame mientras estudio" (bloques de 25 + pausa de 5), "voy a estudiar 2 horas", "me pongo a entrenar" (agua cada 10 min), "voy a cocinar". "¿cuánto llevo?", "pausa", "sigo", "terminé".
+
+**Próximo (si se corta la sesión):** nivel 3: 35 Personalidad evolutiva, 212/213 Evaluaciones y simulacros, 218 Plan de estudio, 219 Apuntes, 222 Idiomas, 225 Modo examen, 238 Viajes, 239 Actividades, 240 Contactos, 241 Mensajes, 242 Reuniones, 258 Seguridad, 260 Permisos…; después nivel 4; al final VISION.md fase 2 (57-61).
