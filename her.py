@@ -30,6 +30,7 @@ import wake
 import recall
 import missions
 import metrics
+import backup
 import lists
 import commands
 import control
@@ -79,7 +80,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, selfdesc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, lists.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, selfdesc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -179,6 +180,9 @@ def main():
         print("Her ya está corriendo.")
         time.sleep(3)
         sys.exit(0)
+    if backup.apply_pending():   # catálogo 130: "restaurá el respaldo de ayer" se aplica acá
+        print("Volví al respaldo que pediste.")
+    backup.daily()               # una copia por día de her.db
     print("Despertando a Her...")
     ui_bus.launch()   # nivel 5: la pantalla, en otro proceso (si falla, Her anda igual)
     t = time.perf_counter()
