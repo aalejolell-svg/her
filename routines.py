@@ -4,6 +4,8 @@
 - Con horario: "todos los días a las 8, decime las noticias" / "los lunes a las 9 hacé modo estudio"
   / "de lunes a viernes a las 7:30, ¿qué hago primero?"
 - Al arrancar: "cuando arranques, decime qué tengo hoy".
+- Por programa (catálogo 156-171): "cuando abra Steam, bajá el volumen a 20" / "cuando cierre Zoom, poné lofi en YouTube"
+  (cada vez; se fija cada 20 s).
 - Ver y borrar: "¿qué rutinas tengo?", "borrá la rutina modo estudio" (pregunta antes),
   "¿qué rutinas corrieron hoy?" (historial). Todo en her.db.
 Cada paso pasa por las mismas órdenes locales de Her: no hace nada que no harías vos por voz."""
@@ -28,6 +30,8 @@ TIMED = re.compile(r"^(?:\w+,\s*)?(?P<days>todos los d[ií]as|de lunes a viernes
                    r"(?:\s*(?:de la|a la)\s*(?P<ampm>mañana|tarde|noche))?\s*,\s*(?P<steps>.+)$", re.I)
 AWAY = re.compile(r"^(?:\w+,\s*)?cuando (?:no est[eé]|me vaya|me levante|no toque nada)(?: (?:por|durante|m[aá]s de) (?P<n>\d+|cinco|diez|quince|veinte|treinta) minutos)?\s*,\s*(?P<steps>.+)$", re.I)
 BACK = re.compile(r"^(?:\w+,\s*)?cuando (?:vuelva|regrese|est[eé] de vuelta)\s*,\s*(?P<steps>.+)$", re.I)
+APP = re.compile(r"^(?:\w+,\s*)?(?:cuando|cada vez que|siempre que)\s+(?P<ev>abra|abro|cierre|cierro|se abra|se cierre|arranque|arranco)\s+(?:el |la )?"
+                 r"(?P<app>[\w.+\- ]{2,30}?)\s*,\s*(?P<steps>.+)$", re.I)   # catálogo 156-171: disparo por programa
 WORDS = {"cinco": 5, "diez": 10, "quince": 15, "veinte": 20, "treinta": 30}
 LIST = re.compile(r"\bqu[eé] rutinas tengo\b|\bmis rutinas\b|\bqu[eé] comandos (propios|m[ií]os) tengo\b", re.I)
 DELETE = re.compile(r"^(?:\w+,\s*)?(?:borr[aá]|elimin[aá]|sac[aá])\s+la rutina\s+(?:de\s+)?(?P<name>.+?)[.!]*$", re.I)
@@ -103,6 +107,8 @@ def describe(trigger):
         return f"sin vos {trigger['min']} minutos"
     if trigger["type"] == "back":
         return "cuando volvés"
+    if trigger["type"] in ("open", "close"):
+        return f"cuando {'abrís' if trigger['type'] == 'open' else 'cerrás'} {trigger['app']}"
     names = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"]
     d = trigger["days"]
     when = "todos los días" if len(d) == 7 else "de lunes a viernes" if d == [0, 1, 2, 3, 4] else ", ".join(names[i] for i in d)
@@ -125,6 +131,15 @@ def handle(text):
         steps = steps_of(m.group("steps"))
         save(f"sin vos {mins} min: {steps[0]}"[:60], steps, {"type": "away", "min": mins})
         return f"Listo: cuando no toques nada por {mins} minutos, {'; '.join(steps)}.", None
+    if m := APP.match(t):
+        kind = "close" if m.group("ev").lower().endswith(("cierre", "cierro")) else "open"
+        app = m.group("app").strip()
+        steps = steps_of(m.group("steps"))
+        if all(re.fullmatch(r"(?:avis[aá]me|dec[ií]me|avis[aá]|cont[aá]me)(?: algo)?", x.strip(" .!"), re.I) for x in steps):
+            import conditions   # "cuando se abra Discord, avisame" es un aviso (catálogo 108), no una rutina
+            return conditions.handle(f"avisame cuando se {'abra' if kind == 'open' else 'cierre'} {app}")
+        save(f"{'al abrir' if kind == 'open' else 'al cerrar'} {app}: {steps[0]}"[:60], steps, {"type": kind, "app": app})
+        return f"Listo: cada vez que {'abras' if kind == 'open' else 'cierres'} {app}, {'; '.join(steps)}.", None
     if m := BACK.match(t):
         steps = steps_of(m.group("steps"))
         save(f"al volver: {steps[0]}"[:60], steps, {"type": "back"})
@@ -192,6 +207,7 @@ def start():
                 out = run(name, steps)
                 if out:
                     say(out)
+        seen, seen_on = set(), set()   # programas vigilados y cuáles estaban abiertos la vuelta anterior
         away_done = set()   # rutinas "sin vos" que ya corrieron en esta ausencia
         was_away = False
         while True:
@@ -211,6 +227,21 @@ def start():
                         out = run(name, steps)
                         if out:
                             say(out)
+            watched = {trig["app"] for _, _, trig, _ in all_routines() if trig["type"] in ("open", "close")}
+            if watched:
+                import conditions
+                running = {a for a in watched if conditions._running(a.lower())}
+                for name, steps, trig, _ in all_routines():
+                    if trig["type"] not in ("open", "close") or trig["app"] not in seen:
+                        continue
+                    was, now_on = trig["app"] in seen_on, trig["app"] in running
+                    if (trig["type"] == "open" and now_on and not was) or (trig["type"] == "close" and was and not now_on):
+                        out = run(name, steps)
+                        log.info(f"Disparo {trig['type']} {trig['app']}: {out}")
+                        if out:
+                            say(out)
+                seen.clear(); seen.update(watched)
+                seen_on.clear(); seen_on.update(running)
             for name, steps, trig, last in all_routines():
                 if trig["type"] != "time" or now.weekday() not in trig["days"]:
                     continue
