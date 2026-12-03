@@ -109,4 +109,12 @@
 - **218 · Plan de estudio:** "armame un plan de estudio para el parcial de análisis del 20 de diciembre: límites, derivadas e integrales" → "¿qué estudio hoy?", "ya estudié derivadas", "¿cómo voy con el plan de análisis?". Te recuerda a la mañana.
 - ⚠ Durante las pruebas se cambió el volumen real de la PC (quedó en 50): ajustalo si hace falta.
 
-**Próximo (si se corta la sesión):** nivel 3: 219 Apuntes, 222 Idiomas, 238 Viajes, 239 Actividades, 240 Contactos, 241 Mensajes, 242 Reuniones, 258 Seguridad, 260 Permisos, 365 Científico, 374 Creatividad…; después nivel 4; al final VISION.md fase 2 (57-61).
+## Tanda 13 — nivel 3: 219, 222, 240, 241, 242 (qué probar)
+- **219 · Apuntes:** "apunte de análisis: la derivada de una constante es cero", "¿qué apunté de análisis?", "buscá en mis apuntes derivada", "exportá los apuntes de análisis" (a Documentos\Apuntes, nunca pisa), "pasá mis apuntes de análisis a tarjetas".
+- **222 · Idiomas:** "practiquemos inglés" (también portugués, francés, italiano) → te habla en inglés con voz nativa, te corrige en castellano ("Corrección: …") y te entiende si le hablás en inglés. "volvamos al castellano". Probado con Whisper y Haiku.
+- **240 · Contactos:** "el teléfono de Juan es 11 2345 6789", "el mail de Juan es juan punto perez arroba gmail punto com", "¿cuál es el teléfono de Juan?", "copiame el teléfono de Juan", "¿qué contactos tengo?".
+- **241 · Mensajes:** "escribile a Juan que llego media hora tarde" → borrador en el portapapeles (nunca lo manda). "más formal", "más corto". Copiá un mensaje que te llegó y decí "respondé esto" → te pregunta qué decir y arma la respuesta.
+- **242 · Reuniones:** "tengo reunión con Laura mañana a las 10 sobre el presupuesto" (aviso 15 min antes), "prepará la reunión con Laura" (lo que Her sabe + 3 puntos), "¿qué reuniones tengo?".
+- ⚠ Una prueba de "copiame el teléfono" pisó tu portapapeles real con un número de prueba.
+
+**Próximo (si se corta la sesión):** nivel 3: 238 Viajes, 239 Actividades, 258 Seguridad, 260 Permisos, 365 Científico, 374 Creatividad, 4-12 razonamiento/planes, 156-171 automatizaciones, 173-190 investigación web…; después nivel 4; al final VISION.md fase 2 (57-61).
