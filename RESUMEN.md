@@ -51,7 +51,7 @@
 
 ## Tanda 6 — TRAER 36 a 43, audio propio y catálogo 99-102, 236-237 (qué probar)
 **Primero reiniciá Her** (cerrala y `.venv\Scripts\python her.py`): todo esto es nuevo y la que está abierta es la vieja.
-- **36 · Palabra clave:** "solo contestá si te nombro" → después solo responde a «Jarvis» o «Her» (20 s de seguimiento). "contestá todo" lo apaga.
+- **36 · Palabra clave:** "activá la palabra clave" → después solo responde si decís «Jarvis» o «Her» (20 s de seguimiento). "apagá la palabra clave" la saca.
 - **37 · Cortarla:** hablale encima mientras contesta, con volumen alto y bajo: se tiene que callar y no cortarse sola.
 - **38 · Memoria por significado:** contale algo ("mi perro se llama Toto") y otro día preguntá "¿cómo se llamaba mi mascota?".
 - **39 · Misiones:** "misión: investigá qué placa de video conviene por 300 dólares" (pregunta antes, usa cuota de Claude) → "¿cómo van las misiones?".
