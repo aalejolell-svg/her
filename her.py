@@ -30,6 +30,7 @@ import wake
 import recall
 import missions
 import metrics
+import autocomplete
 import library
 import conditions
 import source
@@ -97,7 +98,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, library.handle, selfdesc.handle, validate.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, reminders.handle, week.handle, promises.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, reminders.handle, week.handle, promises.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, media.handle, tidy.handle, makefiles.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -131,7 +132,10 @@ def _echo(pieces):
 
 def local_command(text):
     """Órdenes que Her hace sola, sin pasar por el cerebro (más rápido): (respuesta, algo_para_después) o (None, None)."""
-    meant = context.rewrite(commands.apply(text))   # catálogo 102: alias; TRAER 10: "más" tras el volumen, "no, Discord" tras "abrí Spotify"
+    meant = autocomplete.complete(text)   # catálogo 103: la respuesta a "¿a qué hora?" completa la orden a medias
+    if meant == "__autocomplete_cancel__":
+        return "Bueno, nada.", None
+    meant = context.rewrite(commands.apply(meant))   # catálogo 102: alias; TRAER 10: "más" tras el volumen, "no, Discord" tras "abrí Spotify"
     if meant != text:
         log.info(f"Contexto: {text!r} = {meant!r}")
     if steps := compound_steps(meant):   # TRAER 35: "abrí Spotify y bajá el volumen"

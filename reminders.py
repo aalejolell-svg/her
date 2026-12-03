@@ -15,7 +15,7 @@ log = logging.getLogger("reminders")
 DB = Path(__file__).parent / "her.db"
 # Whisper escribe "recordame", "recordáme" o "recórdame" (neutro); igual "avisame/avísame", "despertame/despiértame"
 TRIGGER = re.compile(r"\b(timer|temporizador|alarmas?|recordatorios?|desp(?:i[eé]|e)rt[aá]me|"
-                     r"rec(?:[oó]|u[eé])rd[aá]r?me|av[ií]s[aá]r?me|ac(?:[oó]|u[eé])rd[aá]r?me)\b", re.I)
+                     r"rec(?:[oó]|u[eé])rd[aá]r?me|av[ií]s[aá]r?me|ac(?:[oó]|u[eé])rd[aá]r?me|programad[oa]s?)\b", re.I)
 WORDS = {"un": 1, "una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7,
          "ocho": 8, "nueve": 9, "diez": 10, "once": 11, "doce": 12, "quince": 15, "veinte": 20, "treinta": 30,
          "cuarenta": 40, "cuarenta y cinco": 45}
