@@ -25,12 +25,24 @@ MONTH = re.compile(r"\bqu[eé] cumplea[ñn]os hay (?:este mes|en (?P<m>" + "|".j
 KIN = re.compile(r"\b(?:herman|prim|amig|novi|parej|espos|mujer|marido|jef|compa|viej|mam[aá]|pap[aá]|madre|padre|t[ií][oa]|abuel|"
                  r"hij|sobrin|vecin|profe|cu[ñn]ad|suegr|ex\b|soci|perr|gat|m[eé]dic|psic[oó]log|terapeuta|nuera|yerno|ahijad|padrino|madrina|"
                  r"roommate|conocid|cliente|entrenador)", re.I)
+FIELDS = {"teléfono": "phone", "telefono": "phone", "celular": "phone", "número": "phone", "numero": "phone", "cel": "phone",
+          "mail": "email", "email": "email", "correo": "email", "dirección": "address", "direccion": "address"}
+SAY_FIELD = {"phone": "el teléfono", "email": "el mail", "address": "la dirección"}
+FIELD = r"(?P<f>tel[eé]fono|celular|cel|n[uú]mero|mail|email|correo|direcci[oó]n)"
+SET = re.compile(r"^(?:\w+,\s*)?(?:anot[aá] (?:que )?)?(?:el |la )?" + FIELD + r" de " + PERSON + r" es\s+(?P<v>.+?)[.!]*$")
+GET = re.compile(r"\b(?:cu[aá]l es |pasame |decime |dame )?(?:el |la )?" + FIELD + r" de " + PERSON + r"\s*\??$")
+COPY = re.compile(r"^(?:\w+,\s*)?copi[aá](?:me)? (?:el |la )?" + FIELD + r" de " + PERSON + r"[.!]*$")
+CONTACTS = re.compile(r"\bqu[eé] contactos tengo\b|\bmis contactos\b", re.I)
 NOT_PEOPLE = {"Esto", "Eso", "Hoy", "Mañana", "Ayer", "Ella", "Él", "Ese", "Esa", "Todo", "Nada", "Her", "Jarvis"}
 
 
 def _db():
     con = sqlite3.connect(chats.DB)
     con.execute("CREATE TABLE IF NOT EXISTS people (name TEXT PRIMARY KEY, rel TEXT, of TEXT, bday TEXT, told TEXT)")
+    cols = [c[1] for c in con.execute("PRAGMA table_info(people)")]
+    for c in ("phone", "email", "address"):   # catálogo 240: datos de contacto
+        if c not in cols:
+            con.execute(f"ALTER TABLE people ADD COLUMN {c} TEXT")
     return con
 
 
@@ -70,11 +82,58 @@ def describe(row):
     bits += [f"{n} es su {r.split(' ', 1)[1]}" for n, r in linked]   # "la novia" → "Martín es su novio"
     if bday:
         bits.append(f"cumple el {_bday_text(bday)}")
+    with _db() as con:
+        extra = con.execute("SELECT phone, email FROM people WHERE name = ?", (name,)).fetchone()
+    if extra and (extra[0] or extra[1]):
+        bits.append("tengo su " + " y su ".join(w for w, v in (("teléfono", extra[0]), ("mail", extra[1])) if v))
     return f"{name}: " + "; ".join(bits) + "." if bits else None
+
+
+def _value(field, v):
+    v = v.strip()
+    if field == "phone":
+        clean = re.sub(r"\s+", " ", re.sub(r"[^\d+ ]", " ", v)).strip()   # como lo dictaste: "11 2345 6789"
+        return clean if len(re.sub(r"\D", "", clean)) >= 6 else None
+    if field == "email":
+        v = v.lower().replace(" arroba ", "@").replace(" punto ", ".").replace(" ", "")
+        return v if re.fullmatch(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", v) else None
+    return v
+
+
+def _spell_phone(p):
+    if " " in p:
+        return p
+    d = re.sub(r"\D", "", p)   # sin espacios: de a 4 desde el final ("11 2345 6789")
+    return " ".join(x for x in (d[:-8], d[-8:-4], d[-4:]) if x) if len(d) >= 8 else d
 
 
 def handle(text):
     t = text.strip(" ¡¿")
+    if m := SET.match(t):
+        field = FIELDS[m.group("f").lower()]
+        v = _value(field, m.group("v"))
+        if not v:
+            return f"Eso no parece {'un teléfono' if field == 'phone' else 'un mail' if field == 'email' else 'una dirección'}. Decímelo de nuevo.", None
+        _upsert(m.group("who"), **{field: v})
+        return f"{'Anotada' if field == 'address' else 'Anotado'} {SAY_FIELD[field]} de {m.group('who')}" + (f": {_spell_phone(v)}." if field == "phone" else f": {v}."), None
+    if (m := COPY.match(t)) or (m := GET.search(t)):
+        field = FIELDS[m.group("f").lower()]
+        row = _get(m.group("who"))
+        with _db() as con:
+            v = con.execute(f"SELECT {field} FROM people WHERE lower(name) = lower(?)", (m.group("who"),)).fetchone() if row else None
+        if not v or not v[0]:
+            return f"No tengo {SAY_FIELD[field]} de {m.group('who')}. Decime «{SAY_FIELD[field]} de {m.group('who')} es …».", None
+        if COPY.match(t):
+            import clip
+            clip.write(re.sub(r"[^\d+]", "", v[0]) if field == "phone" else v[0])
+            return f"Copié {SAY_FIELD[field]} de {row[0]}: pegalo donde quieras.", None
+        return f"{SAY_FIELD[field].capitalize()} de {row[0]} es {_spell_phone(v[0]) if field == 'phone' else v[0]}.", None
+    if CONTACTS.search(t):
+        with _db() as con:
+            rows = con.execute("SELECT name, phone, email FROM people WHERE phone IS NOT NULL OR email IS NOT NULL ORDER BY name").fetchall()
+        if not rows:
+            return "No tengo datos de contacto. Decime «el teléfono de Juan es …».", None
+        return f"Tengo datos de {len(rows)}: " + ", ".join(n + (" (tel" + (" y mail)" if e else ")") if p else " (mail)") for n, p, e in rows) + ".", None
     if m := BDAY.search(t):
         mo = MONTHS.index(m.group("m").lower()) + 1
         try:
