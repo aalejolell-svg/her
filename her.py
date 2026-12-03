@@ -29,6 +29,7 @@ import nightly
 import wake
 import recall
 import missions
+import metrics
 import cooling
 import ajedrez
 import audioout
@@ -74,7 +75,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, selfdesc.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, selfdesc.handle, metrics.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audioout.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -126,6 +127,7 @@ def local_command(text):
         if answer:
             global last_local
             last_local = handler.__module__
+            metrics.count("orden." + last_local)
             context.note(handler.__module__, meant)
             return answer, after
     context.note(None, text)
@@ -164,6 +166,7 @@ def main():
     logging.basicConfig(filename="her.log", level=logging.INFO, encoding="utf-8",
                         format="%(asctime)s.%(msecs)03d | %(name)s | %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
     import redact; redact.install()   # TRAER 34: el log sin datos sensibles
+    metrics.install()   # TRAER 42: cuenta avisos y fallas por módulo
     if already_running():
         log.info("Ya hay una Her corriendo, no abro otra")
         print("Her ya está corriendo.")
@@ -295,6 +298,15 @@ def main():
         total = vad.END_MS + stt_ms + facts_ms + brain_ms + voice_ms
         log.info(f"Turno: silencio {vad.END_MS} + whisper {stt_ms:.0f} + datos {facts_ms:.0f} "
                  f"+ {who} {brain_ms:.0f} + voz {voice_ms:.0f} = {total:.0f} ms")
+        if audio is not None:   # TRAER 42: métricas internas (solo etapas y ms, nunca el texto)
+            metrics.record("whisper", stt_ms)
+            metrics.record("turno", total)
+        else:
+            metrics.record("escrito", total - vad.END_MS)
+        if facts_ms:
+            metrics.record("datos", facts_ms)
+        metrics.record(who, brain_ms)
+        metrics.record("voz", voice_ms)
         ui_bus.send("chat", who="her", text=answer.replace(" [ale me interrumpió]", ""))
         ui_bus.send("state", state=presence_state(), detail=f"Último turno: {total / 1000:.1f} s ({who})")
         show_reminders()

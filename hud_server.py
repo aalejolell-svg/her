@@ -67,6 +67,16 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/events":
             return self.events()
+        if path == "/metrics":   # TRAER 42: métricas internas (solo etapas, ms y conteos)
+            import metrics
+            body = json.dumps(metrics.snapshot()).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         file = (ROOT / (path.lstrip("/") or "index.html")).resolve()
         if ROOT.resolve() not in file.parents or not file.is_file():
             self.send_error(404)
