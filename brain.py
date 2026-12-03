@@ -161,7 +161,7 @@ class Brain:
 
 _SENTENCE_END = re.compile(r"(?<=[.!?…,;:])\s+")
 _CONNECTOR = re.compile(r" (?=(?:y|que|pero|porque|con|sobre|cuando|donde|para|aunque|mientras|así|si) )")
-_HIDDEN = re.compile(r"\s*(?:RECORDAR|ÁNIMO|ANIMO)\b:?")   # lo que va de ahí en adelante no se dice
+_HIDDEN = re.compile(r"\s*(?:RECORDAR|ÁNIMO|ANIMO|RESPUESTA)\b:?")   # lo que va de ahí en adelante no se dice
 
 
 def _speakable(texts, min_len=15):
