@@ -134,5 +134,5 @@ def handle(text, now=None):
         with _db() as con:
             con.execute("UPDATE todos SET done = ? WHERE id = ?", (time.time(), r[0]))
         left = len(pending())
-        return f"Tachado: {r[1]}. " + (f"Te quedan {left}." if left else "¡No te queda nada!"), None
+        return f"Tachado: {r[1]}. " + ((f"Te quedan {left}." if left > 1 else "Te queda uno.") if left else "¡No te queda nada!"), None
     return None, None
