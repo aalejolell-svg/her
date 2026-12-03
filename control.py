@@ -49,6 +49,7 @@ TOOLS = {
     "conditions": ("Agenda", "Avisos condicionales", "¿qué avisos tengo?", "R0"),
     "companion": ("Agenda", "Acompañamiento (estudio, trabajo, entreno)", "¿cuánto llevo?", "R0"),
     "week": ("Agenda", "Plan y balance de la semana", "¿cómo vengo esta semana?", "R0"),
+    "meetings": ("Agenda", "Reuniones", "¿qué reuniones tengo?", "R0"),
     "messages": ("Agenda", "Borradores de mensajes", "leeme el borrador", "R0"),
     "people": ("Memoria", "Personas y cumpleaños", "¿qué cumpleaños hay este mes?", "R0"),
     "projects": ("Agenda", "Proyectos", "¿qué proyectos tengo?", "R0"),
