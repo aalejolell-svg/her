@@ -20,7 +20,7 @@ ADD = re.compile(r"^(?:\w+,\s*)?(?:agreg[aá]|sum[aá]|anot[aá]|cre[aá])\s+una
 MAKE = re.compile(r"^(?:\w+,\s*)?(?:arm[aá]|hac[eé]|cre[aá]|gener[aá])(?:me)?\s+(?P<n>\d+|una|dos|tres|cuatro|cinco|diez)?\s*tarjetas"
                   r"(?: de (?P<deck>[\w ]{2,30}?))?\s+(?:sobre|de|del tema)\s+(?P<topic>.+?)[.!]*$", re.I)
 REVIEW = re.compile(r"^(?:\w+,\s*)?(?:repasemos|repas[aá]|tomame|preguntame|estudiemos)\s+(?:las tarjetas de\s+|lo de\s+)?(?P<deck>[\w ]{2,30}?)[.!?]*$", re.I)
-PROGRESS = re.compile(r"\bc[oó]mo vengo con\s+(?P<deck>[\w ]{2,30}?)[.!?]*$", re.I)
+PROGRESS = re.compile(r"\bc[oó]mo (?:vengo|voy) con\s+(?:las tarjetas de\s+)?(?P<deck>[\w ]{2,30}?)[.!?]*$", re.I)
 STOP = re.compile(r"^(?:\w+,\s*)?(terminamos|basta|cortemos|fin del repaso|dejemos ac[aá]|no quiero (estudiar|repasar) m[aá]s)[.!]*$", re.I)
 SKIP = re.compile(r"^(no s[eé]|paso|ni idea|no me acuerdo|siguiente)[.!]*$", re.I)
 NUM = {"una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "diez": 10}

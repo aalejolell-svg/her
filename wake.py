@@ -11,6 +11,7 @@ NAME = r"(?:jarvis|yarvis|charvis|jarvi|harvis|her)"
 CALL = re.compile(rf"^\W*(?:(?:oye|ey|hey|che|hola)\s*,?\s*)?{NAME}\b[\s,.:!?¡¿]*|[\s,]+{NAME}\W*$", re.I)
 ON = re.compile(r"\b(activ[aá]|prend[eé]|us[aá]) (la )?palabra (clave|de activaci[oó]n)\b|"
                 r"\bs[oó]lo (contestame|respondeme|hablame) si (te|me) (digo|dec[ií]s) (jarvis|her)\b", re.I)
+STATUS = re.compile(r"\bte tengo que (?:llamar|nombrar|decir) (?:por tu nombre|jarvis|her)\b|\bc[oó]mo est[aá] la palabra (?:clave|de activaci[oó]n)\b", re.I)
 OFF = re.compile(r"\b(desactiv[aá]|apag[aá]|sac[aá]|no uses) (la )?palabra (clave|de activaci[oó]n)\b|"
                  r"\bcontest[aá](me)? (todo|siempre) sin (que te diga )?(jarvis|her|nombre)\b", re.I)
 FOLLOW_S = 20
@@ -46,4 +47,8 @@ def handle(text):
     if ON.search(text):
         screen.put("wake_word", True)
         return "Dale: de ahora en más solo contesto si me decís «Jarvis» o «Her».", None
+    if STATUS.search(text):
+        on = screen.get("wake_word", False)
+        return ("Sí: ahora solo contesto si me decís «Jarvis» o «Her». Para cambiarlo: «desactivá la palabra clave»." if on else
+                "No: te contesto todo sin que me nombres. Si querés que solo conteste al nombrarme: «activá la palabra clave»."), None
     return None, None

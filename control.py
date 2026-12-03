@@ -37,7 +37,7 @@ TOOLS = {
     "phrases": ("Memoria", "Frases y chistes", "contame un chiste", "R0"),
     "decide": ("Agenda", "Ayuda para decidir", "¿qué había decidido sobre el viaje?", "R0"),
     "tutor": ("Estudio", "Clases, ejercicios y corrección", "terminamos la clase", "R0"),
-    "study": ("Estudio", "Tarjetas de estudio", "¿cómo voy con las tarjetas?", "R0"),
+    "study": ("Estudio", "Tarjetas de estudio", "¿cómo vengo con inglés?", "R0"),
     "todos": ("Agenda", "Pendientes", "¿qué hago primero?", "R0"),
     "backup": ("Memoria", "Respaldo", "¿cuándo fue el último respaldo?", "R0"),
     "conditions": ("Agenda", "Avisos condicionales", "¿qué avisos tengo?", "R0"),
