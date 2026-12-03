@@ -131,7 +131,9 @@ def _say(kokoro, text):
                     if i:
                         ready.put((np.zeros(int(PAUSE_S * 24000), np.float32), 24000))
                     if part := speakable(part):
-                        samples, rate = kokoro.create(part, voice=VOICE, speed=SPEED * tone.speed(), lang=LANG)
+                        import languages   # catálogo 222: lo que está en el idioma que practicás, con voz nativa
+                        lang, voice = languages.pick(part) or (LANG, VOICE)
+                        samples, rate = kokoro.create(part, voice=voice, speed=SPEED * tone.speed(), lang=lang)
                         ready.put((np.clip(samples * tone.volume() * GAIN, -1, 1), rate, part))   # función 24: de noche, más bajo y lento
         finally:
             ready.put(None)

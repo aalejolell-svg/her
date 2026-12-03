@@ -38,6 +38,7 @@ TOOLS = {
     "journal": ("Memoria", "Bitácora", "¿qué hicimos ayer?", "R0"),
     "phrases": ("Memoria", "Frases y chistes", "contame un chiste", "R0"),
     "decide": ("Agenda", "Ayuda para decidir", "¿qué había decidido sobre el viaje?", "R0"),
+    "languages": ("Estudio", "Práctica de idiomas", "practiquemos inglés", "R0"),
     "notes": ("Estudio", "Apuntes por materia", "¿de qué materias tengo apuntes?", "R0"),
     "studyplan": ("Estudio", "Plan de estudio", "¿qué estudio hoy?", "R0"),
     "exams": ("Estudio", "Pruebas y simulacros", "¿cómo me fue en las pruebas?", "R0"),

@@ -52,9 +52,12 @@ def wake(model):
     list(model.transcribe(np.zeros(8000, dtype=np.float32), language="es", beam_size=1)[0])
 
 
+LANG = "es"   # catálogo 222: en práctica de idiomas pasa a None (Whisper detecta castellano o el otro idioma)
+
+
 def transcribe(model, audio):
     # vad_filter (Silero) descarta ruidos que, sin filtro, Whisper inventa como "¡Suscríbete al canal!"
-    segments, _ = model.transcribe(audio, language="es", beam_size=1, vad_filter=True)
+    segments, _ = model.transcribe(audio, language=LANG, beam_size=1, vad_filter=True)   # LANG None: detecta (práctica de idiomas)
     text = " ".join(s.text.strip() for s in segments).strip()
     if is_noise(text):
         log.info(f"No es para Her, lo ignoro: {text!r}")

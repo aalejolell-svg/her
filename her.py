@@ -30,6 +30,7 @@ import wake
 import recall
 import missions
 import metrics
+import languages
 import notes
 import studyplan
 import exams
@@ -109,7 +110,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, exams.handle, ajedrez.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, reminders.handle, week.handle, promises.handle, people.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, exams.handle, ajedrez.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, languages.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, reminders.handle, week.handle, promises.handle, people.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, media.handle, tidy.handle, editfiles.handle, makefiles.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -314,7 +315,7 @@ def main():
             private = last_local in PRIVATE_LOCAL
             log.info(f"Orden: {'(privado)' if private else repr(answer)}")
         else:
-            facts = world.context(text) + hush + honest.hint() + sarcasm.hint() + control.address_hint() + opinions.hint(text) + tutor.hint(text) + decide.hint(text) + recovery.hint(text) + companion.hint() + style.hint() + exams.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
+            facts = world.context(text) + hush + honest.hint() + sarcasm.hint() + control.address_hint() + opinions.hint(text) + tutor.hint(text) + decide.hint(text) + recovery.hint(text) + companion.hint() + style.hint() + exams.hint() + languages.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
             facts_ms = (time.perf_counter() - t) * 1000
             t = time.perf_counter()
             private = privacy.is_private(text)
