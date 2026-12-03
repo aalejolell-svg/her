@@ -30,6 +30,8 @@ import wake
 import recall
 import missions
 import metrics
+import lists
+import commands
 import control
 import cooling
 import ajedrez
@@ -77,7 +79,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, selfdesc.handle, metrics.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, selfdesc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, lists.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -111,7 +113,7 @@ def _echo(pieces):
 
 def local_command(text):
     """Órdenes que Her hace sola, sin pasar por el cerebro (más rápido): (respuesta, algo_para_después) o (None, None)."""
-    meant = context.rewrite(text)   # TRAER 10: "más" tras el volumen, "no, Discord" tras "abrí Spotify"
+    meant = context.rewrite(commands.apply(text))   # catálogo 102: alias; TRAER 10: "más" tras el volumen, "no, Discord" tras "abrí Spotify"
     if meant != text:
         log.info(f"Contexto: {text!r} = {meant!r}")
     if steps := compound_steps(meant):   # TRAER 35: "abrí Spotify y bajá el volumen"
@@ -130,6 +132,7 @@ def local_command(text):
             global last_local
             last_local = handler.__module__
             metrics.count("orden." + last_local)
+            commands.record(meant, last_local)   # catálogo 99-101: historial, repetir y favoritos
             context.note(handler.__module__, meant)
             return answer, after
     context.note(None, text)
@@ -161,6 +164,8 @@ def _routine_step(step):
 
 
 routines.run_local = _routine_step
+commands.run_local = local_command
+commands.last_said = lambda: clip.last_said[0]
 PRIVATE_LOCAL = {"notify", "explain", "clip", "fileops"}   # lo que leen de tus notificaciones queda privado: nunca va a Claude
 
 
