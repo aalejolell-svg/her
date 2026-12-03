@@ -38,6 +38,7 @@ TOOLS = {
     "study": ("Estudio", "Tarjetas de estudio", "¿cómo voy con las tarjetas?", "R0"),
     "todos": ("Agenda", "Pendientes", "¿qué hago primero?", "R0"),
     "backup": ("Memoria", "Respaldo", "¿cuándo fue el último respaldo?", "R0"),
+    "promises": ("Agenda", "Compromisos", "¿qué compromisos tengo?", "R0"),
     "habits": ("Agenda", "Hábitos y rachas", "¿cómo vengo con mis hábitos?", "R0"),
     "goals": ("Agenda", "Objetivos", "¿cómo voy con mis objetivos?", "R0"),
     "lists": ("Agenda", "Listas y compras", "¿qué hay en la lista de compras?", "R0"),
