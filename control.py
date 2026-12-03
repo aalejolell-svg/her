@@ -49,6 +49,7 @@ TOOLS = {
     "conditions": ("Agenda", "Avisos condicionales", "¿qué avisos tengo?", "R0"),
     "companion": ("Agenda", "Acompañamiento (estudio, trabajo, entreno)", "¿cuánto llevo?", "R0"),
     "week": ("Agenda", "Plan y balance de la semana", "¿cómo vengo esta semana?", "R0"),
+    "permissions": ("Sistema", "Permisos por voz", "¿qué podés hacer sin preguntarme?", "R0"),
     "security": ("Sistema", "Seguridad (Defender y firewall)", "¿la compu está segura?", "R0"),
     "activities": ("Agenda", "Ideas de qué hacer", "estoy aburrido", "R0"),
     "trips": ("Agenda", "Viajes y valija", "¿cuánto falta para el viaje?", "R0"),
