@@ -91,6 +91,14 @@ def main():
     mons = monitors()
     main_mon = next((m for m in mons if m[4]), mons[0])
     left = min(mons, key=lambda m: m[0])
+    try:   # Ajustes → Monitores: el núcleo en el derecho (el escritorio va al otro)
+        import screen
+        if screen.get("core_monitor", "left") == "right" and len(mons) > 1:
+            left = max(mons, key=lambda m: m[0])
+            if left is main_mon:   # el escritorio (WorkDesk) va al que queda libre
+                main_mon = min(mons, key=lambda m: m[0])
+    except Exception:
+        pass
     displays = [{"id": "m1" if m is main_mon else f"m{i + 2}", "bounds": {"x": m[0], "y": m[1], "width": m[2], "height": m[3]},
                  "scale_factor": 1, "refresh_hz": m[5], "primary": m is main_mon} for i, m in enumerate(mons)]
     left_id = next(d["id"] for d, m in zip(displays, mons) if m is left)

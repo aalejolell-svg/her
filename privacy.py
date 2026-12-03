@@ -23,9 +23,19 @@ def _words(text):
     return {w for w in re.findall(r"\w+", text.lower()) if len(w) >= 5 and w not in COMMON}
 
 
+everything = []   # Ajustes: «todo privado» = toda la charla con Qwen, en la PC (se guarda en her.db)
+
+
+def all_private():
+    if not everything:
+        import screen
+        everything.append(bool(screen.get("private_all", False)))
+    return everything[0]
+
+
 def is_private(text):
     """¿Esta frase toca algo privado? Por tema, porque ale lo marcó, o porque nombra un recuerdo privado."""
-    if TOPICS.search(text) or MARK.search(text):
+    if all_private() or TOPICS.search(text) or MARK.search(text):
         return True
     said = _words(text)
     return any(said & _words(fact) for _, fact in memory.facts(private=True))

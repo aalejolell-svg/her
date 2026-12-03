@@ -57,10 +57,19 @@ export interface TryState {
   at: number;
 }
 
+export interface HerOption { id: string; label: string; full?: string; missing?: boolean }
+export interface HerItem {
+  key: string; kind: 'device' | 'seg' | 'range' | 'toggle'; label: string; hint?: string;
+  value: unknown; options?: HerOption[] | [string, string][]; gone?: boolean; min?: number; max?: number; step?: number; unit?: string;
+}
+export interface HerSettings { sections: { title: string; items: HerItem[] }[] }
+
 export class ControlStore {
   readonly tools = slot<ToolInfo[]>();
   readonly rules = slot<PolicyRule[]>();
   readonly prefs = slot<Prefs>();
+  /** Ajustes propios de Her (audio, voz, personalidad…): secciones que arma her.py. */
+  readonly her = slot<HerSettings>();
   readonly tries = new Map<string, TryState>();
   /** Pedido de escritura en curso (regla o preferencia), para no duplicar clics. */
   readonly saving = new Set<string>();
@@ -92,6 +101,7 @@ export class ControlStore {
     else {
       void this.load(this.rules, 'policy.list', (r) => (r as { rules?: PolicyRule[] }).rules ?? [], force);
       void this.load(this.prefs, 'prefs.get', (r) => r as Prefs, force);
+      void this.load(this.her, 'her.settings', (r) => r as HerSettings, force);
     }
   }
 
@@ -138,6 +148,37 @@ export class ControlStore {
       if (this.rules.data) this.rules.data = this.rules.data.map((x) => (x.action_type === action ? { ...x, ...rule } : x));
       this.notes.set(key, { ok: true, text: 'Guardado' });
     } else this.notes.set(key, { ok: false, text: errText(r) });
+    this.bump();
+  }
+
+  /** Cambia un ajuste de Her; la respuesta trae todas las secciones al día. */
+  async setHer(key: string, value: unknown): Promise<void> {
+    const k = `her:${key}`;
+    if (!this.req || this.saving.has(k)) return;
+    this.saving.add(k);
+    this.notes.delete(k);
+    this.bump();
+    const r = await this.req('her.set', { key, value });
+    this.saving.delete(k);
+    if (r.ok) {
+      this.her.data = r.result as HerSettings;
+      this.notes.set(k, { ok: true, text: 'Guardado' });
+    } else this.notes.set(k, { ok: false, text: errText(r) });
+    this.bump();
+  }
+
+  /** «Probar» una salida (dice una frase por ahí) o un micrófono (graba 2 s y dice el nivel). */
+  async testDevice(kind: 'out' | 'in', id: string): Promise<void> {
+    const k = `dev:${kind}:${id}`;
+    if (!this.req || this.tries.get(k)?.state === 'running') return;
+    this.tries.set(k, { state: 'running', text: kind === 'in' ? 'Escuchando 2 s… hablá' : 'Probando…', at: this.now() });
+    this.bump();
+    const r = await this.req('audio.test', { kind, id });
+    if (!r.ok) this.tries.set(k, { state: 'error', text: errText(r), at: this.now() });
+    else {
+      const res = r.result as { ok?: boolean; summary?: string; error?: { message?: string } };
+      this.tries.set(k, res.ok ? { state: 'ok', text: res.summary ?? 'Listo.', at: this.now() } : { state: 'error', text: res.error?.message ?? 'Falló.', at: this.now() });
+    }
     this.bump();
   }
 

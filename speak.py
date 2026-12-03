@@ -10,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 import sounddevice as sd
+
+import audiodev
 import tone
 import ui_bus
 from kokoro_onnx import Kokoro
@@ -22,6 +24,7 @@ FILES = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
 VOICE = "ef_dora"   # única voz femenina en español de Kokoro
 LANG = "es-419"     # español latino: seseo ("hacé" = "asé"), más cerca del rioplatense
 SPEED = 1.0
+GAIN = 1.0          # volumen propio de Her (Ajustes), aparte del de Windows
 
 
 PAUSE = re.compile(r"\s*\((?:pausa|silencio)\)\s*", re.I)
@@ -77,6 +80,19 @@ interrupted = False            # si la última respuesta se cortó
 first_text_ms = 0              # con texto en streaming: cuánto tardó en llegar el primer pedazo
 
 
+force_device = None   # «Probar» de Ajustes: una frase por un dispositivo puntual
+
+
+def say_on(kokoro, text, device):
+    global force_device
+    with _speaking:   # espera si Her está hablando
+        force_device = device
+    try:
+        return say(kokoro, text)
+    finally:
+        force_device = None
+
+
 def say(kokoro, text):
     """Habla frase por frase: mientras dice una, ya genera la siguiente.
     Devuelve los ms hasta que empezó a sonar la 1ª frase."""
@@ -116,7 +132,7 @@ def _say(kokoro, text):
                         ready.put((np.zeros(int(PAUSE_S * 24000), np.float32), 24000))
                     if part := speakable(part):
                         samples, rate = kokoro.create(part, voice=VOICE, speed=SPEED * tone.speed(), lang=LANG)
-                        ready.put((samples * tone.volume(), rate, part))   # función 24: de noche, más bajo y lento
+                        ready.put((np.clip(samples * tone.volume() * GAIN, -1, 1), rate, part))   # función 24: de noche, más bajo y lento
         finally:
             ready.put(None)
 
@@ -131,7 +147,11 @@ def _say(kokoro, text):
             break
         if said:
             ui_bus.send("say", text=said[0])   # función 33: subtítulo, justo cuando empieza a sonar
-        sd.play(samples, rate)
+        try:   # por donde elegiste (audiodev); si se desenchufó recién, por el predeterminado
+            sd.play(samples, rate, device=audiodev.index("out") if force_device is None else force_device)
+        except sd.PortAudioError:
+            audiodev.failed("out")
+            sd.play(samples, rate, device=audiodev.index("out"))
         began = time.perf_counter()
         end = began + len(samples) / rate
         while time.perf_counter() < end and not stop.is_set():   # como sd.wait(), pero se puede cortar

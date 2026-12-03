@@ -146,7 +146,8 @@ def address_hint():
 
 
 def apply_saved():
-    """Al arrancar: ciudad del clima y nivel de razonamiento guardados."""
+    """Al arrancar: ciudad del clima, nivel de razonamiento y voz guardados."""
+    apply_voice()
     city = _get("pref_weather_city")
     if city:
         _set_city(city, check=False)
@@ -242,6 +243,12 @@ def request(kind, payload):
         return _rule(m)
     if kind == "prefs.get":
         return prefs()
+    if kind == "her.settings":
+        return her_settings()
+    if kind == "her.set":
+        return her_set(str(payload.get("key", "")), payload.get("value"))
+    if kind == "audio.test":
+        return audio_test("in" if payload.get("kind") == "in" else "out", str(payload.get("id") or ""))
     if kind == "prefs.set":
         try:
             return set_prefs(payload)
@@ -253,3 +260,176 @@ def request(kind, payload):
 def run_later(after, delay=3.0):
     """Para lo permitido sin preguntar que dejaba algo para después de hablar."""
     threading.Timer(delay, after).start()
+
+
+# ── Puerto local: el HUD corre en otro proceso (ui.py) y le reenvía acá los pedidos ─────
+PORT = 47817
+
+
+def serve():
+    """En her.py: atiende /request y /metrics que hud_server.py (proceso de la pantalla) reenvía."""
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def _json(self, out):
+            data = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            if self.path == "/metrics":
+                import metrics
+                return self._json(metrics.snapshot())
+            self.send_error(404)
+
+        def do_POST(self):
+            if self.path != "/request":
+                return self.send_error(404)
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            except ValueError:
+                body = {}
+            self._json(answer(str(body.get("type", "")), body.get("payload")))
+
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+
+def answer(kind, payload):
+    try:
+        return {"ok": True, "result": request(kind, payload)}
+    except Refused as e:
+        return {"ok": False, "code": e.code, "message": str(e)}
+    except Exception as e:
+        log.warning(f"{kind} falló ({e})")
+        return {"ok": False, "code": "internal", "message": f"Falló: {e}"}
+
+
+def forward(method, path, body=None):
+    """En ui.py: reenvía a her.py. Devuelve (status, bytes)."""
+    import urllib.request
+    req = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", data=body, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status, r.read()
+    except OSError:
+        if path == "/request":
+            return 200, json.dumps({"ok": False, "code": "not_connected", "message": "Her no está corriendo."}).encode()
+        return 503, b"{}"
+
+
+# ── Ajustes de Her (panel Ajustes, secciones generadas acá) ─────────────────────────────
+VOICES = [("ef_dora", "Dora"), ("em_alex", "Alex"), ("em_santa", "Santa")]
+INITIATIVE = [("apagada", "Apagada"), ("baja", "Baja"), ("normal", "Normal"), ("alta", "Alta")]
+
+
+def _devs(kind):
+    import audiodev
+    cur = audiodev.chosen(kind)
+    opts = [{"id": "", "label": "Predeterminado de Windows"}] + [{"id": d, "label": audiodev.short(d), "full": d} for d in audiodev.devices(kind)]
+    if cur and cur not in audiodev.devices(kind):
+        opts.append({"id": cur, "label": audiodev.short(cur), "full": cur, "missing": True})
+    return {"options": opts, "value": cur, "gone": audiodev.gone[kind]}
+
+
+def her_settings():
+    import speak, sarcasm, initiative, wake, privacy, chats, screen
+    return {"sections": [
+        {"title": "Audio", "items": [
+            {"key": "audio_out", "kind": "device", "label": "Salida de Her", "hint": "Por dónde te habla (no cambia la de Windows)", **_devs("out")},
+            {"key": "audio_in", "kind": "device", "label": "Micrófono", "hint": "Por dónde te escucha (recalibra el ruido al cambiar)", **_devs("in")},
+            {"key": "gain", "kind": "range", "label": "Volumen de Her", "hint": "Aparte del volumen de Windows", "min": 0.3, "max": 1.5, "step": 0.05, "value": speak.GAIN, "unit": "%"},
+        ]},
+        {"title": "Voz", "items": [
+            {"key": "voice", "kind": "seg", "label": "Voz", "hint": "Kokoro, en tu PC", "options": VOICES, "value": speak.VOICE},
+            {"key": "speed", "kind": "range", "label": "Velocidad", "hint": "De noche igual habla un poco más lento", "min": 0.8, "max": 1.3, "step": 0.05, "value": speak.SPEED, "unit": "x"},
+        ]},
+        {"title": "Personalidad", "items": [
+            {"key": "sarcasm", "kind": "range", "label": "Sarcasmo", "hint": "0 = nada, 100 = a full", "min": 0, "max": 100, "step": 5, "value": sarcasm.level(), "unit": ""},
+            {"key": "initiative", "kind": "seg", "label": "Iniciativa", "hint": "Cuánto te habla sola", "options": INITIATIVE, "value": initiative.level()},
+        ]},
+        {"title": "Privacidad", "items": [
+            {"key": "private_all", "kind": "toggle", "label": "Todo privado", "hint": "Toda la charla con Qwen, en tu PC (más lenta, nada va a Claude)", "value": privacy.all_private()},
+            {"key": "no_save", "kind": "toggle", "label": "No guardar nada", "hint": "Ni recuerdos ni charla, hasta que lo apagues o reinicies", "value": bool(chats.paused)},
+        ]},
+        {"title": "Escucha", "items": [
+            {"key": "wake_word", "kind": "toggle", "label": "Palabra clave", "hint": "Solo contesta si decís «Jarvis» o «Her»", "value": wake.enabled()},
+        ]},
+        {"title": "Monitores", "items": [
+            {"key": "core_monitor", "kind": "seg", "label": "Núcleo y paneles", "hint": "Se aplica la próxima vez que abras Her",
+             "options": [("left", "Izquierdo"), ("right", "Derecho")], "value": screen.get("core_monitor", "left")},
+        ]},
+    ]}
+
+
+def her_set(key, value):
+    import speak, sarcasm, initiative, wake, privacy, chats, screen, audiodev
+    if key in ("audio_out", "audio_in"):
+        kind = key[6:]
+        if value and value not in audiodev.devices(kind):
+            raise Refused("invalid", "Ese dispositivo no está conectado.")
+        audiodev.choose(kind, value or "")
+    elif key == "gain":
+        speak.GAIN = min(1.5, max(0.3, float(value))); screen.put("gain", speak.GAIN)
+    elif key == "speed":
+        speak.SPEED = min(1.3, max(0.8, float(value))); screen.put("speed", speak.SPEED)
+    elif key == "voice":
+        if value not in dict(VOICES):
+            raise Refused("invalid", "Voz desconocida.")
+        speak.VOICE = value; screen.put("voice", value)
+    elif key == "sarcasm":
+        v = int(min(100, max(0, float(value)))); screen.put("sarcasm", v); sarcasm._cache[:] = [v]
+    elif key == "initiative":
+        if value not in dict(INITIATIVE):
+            raise Refused("invalid", "Nivel desconocido.")
+        screen.put("initiative", value); initiative._level[:] = [value]
+    elif key == "private_all":
+        screen.put("private_all", bool(value)); privacy.everything[:] = [bool(value)]
+    elif key == "no_save":
+        chats.paused = bool(value)
+    elif key == "wake_word":
+        screen.put("wake_word", bool(value))
+    elif key == "core_monitor":
+        if value not in ("left", "right"):
+            raise Refused("invalid", "Monitor desconocido.")
+        screen.put("core_monitor", value)
+    else:
+        raise Refused("invalid", f"No conozco el ajuste {key}.")
+    log.info(f"Ajuste: {key} = {value!r}")
+    return her_settings()
+
+
+def apply_voice():
+    """Al arrancar: voz, velocidad y volumen guardados."""
+    import speak, screen
+    speak.VOICE = screen.get("voice", speak.VOICE)
+    speak.SPEED = float(screen.get("speed", speak.SPEED))
+    speak.GAIN = float(screen.get("gain", speak.GAIN))
+
+
+def audio_test(kind, name):
+    import audiodev, speak
+    if kind == "in":
+        ok, text = audiodev.test_in(name)
+        return {"ok": ok, "summary": text} if ok else {"ok": False, "error": {"message": text}}
+    if test_say is None:
+        raise Refused("not_connected", "Her no está corriendo.")
+    import sounddevice as sd
+    api = audiodev._ds()
+    idx = next((i for i, d in enumerate(sd.query_devices()) if d["hostapi"] == api and d["name"] == (name or audiodev.DEFAULT_OUT)
+                and d["max_output_channels"] > 0), None)
+    if idx is None:
+        return {"ok": False, "error": {"message": "No lo encuentro: ¿está conectado?"}}
+    test_say(f"Hola, te hablo por {audiodev.short(name)}.", idx)
+    return {"ok": True, "summary": "Sonó una frase de prueba por ahí."}
+
+
+test_say = None   # her.py: (texto, índice) → lo dice por ese dispositivo

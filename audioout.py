@@ -50,7 +50,12 @@ def handle(text):
         others = [_short(d.FriendlyName) for d in outputs() if d.FriendlyName != now.FriendlyName]
         return f"Ahora sale por {_short(now.FriendlyName)}." + (f" También tenés: {', '.join(others)}." if others else ""), None
     if m := SET.search(t):
-        dev, doubt = match(m.group("to"), outputs())
+        import audiodev   # misma elección que "hablame por…" (auriculares = el Game, no el Chat)
+        name, names = audiodev.match(m.group("to"), "out")
+        by = {d.FriendlyName: d for d in outputs()}
+        dev, doubt = by.get(name), [by[n] for n in names if n in by]
+        if name is None and not names:
+            dev, doubt = match(m.group("to"), outputs())
         if doubt:
             return "¿Cuál? " + ", ".join(_short(d.FriendlyName) for d in doubt[:4]) + ".", None
         if not dev:

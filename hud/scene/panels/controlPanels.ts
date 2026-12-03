@@ -9,7 +9,7 @@
 import type { PolicyDecision, PolicyRule, ReasoningLevel, ToolInfo } from '@jarvis/contracts';
 import {
   categories, DECISION_ES, matchTool, REASONING_ES, RISK_ES, STATUS_ES, THEMES,
-  type Appearance, type ControlStore,
+  type Appearance, type ControlStore, type HerItem, type HerOption,
 } from './control';
 
 export interface ControlUi {
@@ -77,6 +77,21 @@ export const CONTROL_CSS = `
 .jv-seg.policy button.on[data-v="ask"] { background: #FFB547; box-shadow: 0 0 14px rgba(255,181,71,.4); }
 .jv-seg.policy button.on[data-v="allow"] { background: #4FE3B0; box-shadow: 0 0 14px rgba(79,227,176,.4); }
 .jv-seg.busy { opacity: .55; pointer-events: none; }
+.jv-devs { grid-column: 1 / -1; display: grid; gap: 6px; margin-top: 4px; }
+.jv-dev { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 7px 10px; border-radius: 10px; background: rgba(0,0,0,.18); box-shadow: inset 0 0 0 1px rgba(0,207,255,.08); }
+.jv-dev.on { background: rgba(0,207,255,.12); box-shadow: inset 0 0 0 1px rgba(0,207,255,.55), 0 0 14px rgba(0,207,255,.12); }
+.jv-dev .pick { all: unset; cursor: pointer; font-size: calc(13px * var(--jv-scale, 1)); color: #E6F8FF; display: flex; align-items: center; gap: 9px; }
+.jv-dev .pick::before { content: ""; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(0,207,255,.6); flex: none; }
+.jv-dev.on .pick::before { background: #00CFFF; box-shadow: 0 0 8px #00CFFF; }
+.jv-dev .pick small { font-size: 11px; color: rgba(189,239,255,.45); }
+.jv-dev.missing .pick { color: rgba(255,181,71,.9); }
+.jv-dev .try { all: unset; cursor: pointer; font: 600 10.5px/1 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #9FE8FF; padding: 6px 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0,207,255,.35); }
+.jv-dev .try:hover { background: rgba(0,207,255,.16); color: #F0FBFF; }
+.jv-dev .try[disabled] { opacity: .35; cursor: default; }
+.jv-dev .res { grid-column: 1 / -1; font-size: 11.5px; padding: 6px 9px; border-radius: 8px; background: rgba(0,0,0,.25); border-left: 2px solid var(--c); color: rgba(230,248,255,.9); filter: var(--jv-keep, none); }
+.jv-dev .res.running { --c: #00CFFF; } .jv-dev .res.ok { --c: #4FE3B0; } .jv-dev .res.error { --c: #FF6B6B; }
+.jv-row .val { font-size: 11px; color: rgba(189,239,255,.6); margin-left: 8px; }
+.jv-rng { display: flex; align-items: center; gap: 8px; }
 .jv-cc-field { display: flex; align-items: center; gap: 8px; min-width: 260px; padding: 7px 8px 7px 12px; border-radius: 10px; background: rgba(0,207,255,.05); box-shadow: inset 0 0 0 1px rgba(0,207,255,.18); }
 .jv-cc-field:focus-within { box-shadow: inset 0 0 0 1px rgba(0,207,255,.55); }
 .jv-cc-btn { padding: 6px 12px; }
@@ -221,7 +236,7 @@ export function fillSettings(body: HTMLElement, store: ControlStore, ui: Control
   let root = body.querySelector<HTMLElement>(':scope > .jv-cfg');
   if (!root) {
     root = el(doc, 'div', 'jv-cfg');
-    for (const id of ['you', 'rules', 'look', 'access']) {
+    for (const id of ['you', 'her', 'rules', 'look', 'access']) {
       const s = el(doc, 'section', 'jv-set');
       s.dataset.s = id;
       root.append(s);
@@ -239,6 +254,9 @@ export function fillSettings(body: HTMLElement, store: ControlStore, ui: Control
   const p = store.prefs;
   const notesSig = [...store.notes.entries()].map(([k, v]) => `${k}=${v.ok}${v.text}`).join('|') + [...store.saving].join(',');
   part('you', `${store.connected}|${JSON.stringify(p.data)}|${p.error}|${p.loading}|${notesSig}|${ui.displays().map((d) => d.id).join()}`, (s) => buildYou(s, store, ui));
+  const h = store.her;
+  const triesSig = [...store.tries.entries()].filter(([k]) => k.startsWith('dev:')).map(([k, v]) => `${k}=${v.state}${v.text}`).join('|');
+  part('her', `${store.connected}|${JSON.stringify(h.data)}|${h.error}|${h.loading}|${notesSig}|${triesSig}`, (s) => buildHer(s, store));
   const a = ui.appearance();
   part('look', JSON.stringify([a.theme, a.glass]), (s) => buildLook(s, ui));
   part('access', JSON.stringify([a.contrast, a.scale, a.reduceMotion, a.music]), (s) => buildAccess(s, ui));
@@ -267,6 +285,81 @@ function buildYou(s: HTMLElement, store: ControlStore, ui: ControlUi): void {
     textRow(doc, store, ui, 'weather_city', 'Ciudad del clima', 'Vacío apaga el clima', d.weather_city ?? '', 'Ciudad', (v) => ({ weather_city: v })),
   );
   s.replaceChildren(...out);
+}
+
+function buildHer(s: HTMLElement, store: ControlStore): void {
+  const doc = s.ownerDocument;
+  if (!store.connected) return void s.replaceChildren(sec(doc, 'Her'), err(doc, 'Her no está corriendo: estos ajustes viven en Her.'));
+  const h = store.her;
+  if (!h.data) return void s.replaceChildren(sec(doc, 'Her'), h.error ? err(doc, h.error, () => store.ensure('settings', true)) : wait(doc, 'Leyendo los ajustes de Her…'));
+  const out: HTMLElement[] = [];
+  for (const section of h.data.sections) {
+    out.push(sec(doc, section.title));
+    for (const it of section.items) out.push(herRow(doc, store, it));
+  }
+  s.replaceChildren(...out);
+}
+
+function herRow(doc: Document, store: ControlStore, it: HerItem): HTMLElement {
+  const k = `her:${it.key}`;
+  const set = (v: unknown) => void store.setHer(it.key, v);
+  let r: HTMLElement;
+  if (it.kind === 'toggle') r = row(doc, it.label, it.hint ?? '', toggle(doc, Boolean(it.value), set));
+  else if (it.kind === 'range') {
+    const v = Number(it.value);
+    const shown = (x: number) => (it.unit === '%' ? `${Math.round(x * 100)} %` : it.unit === 'x' ? `${x.toFixed(2)}x` : String(Math.round(x)));
+    const w = el(doc, 'div', 'jv-rng');
+    const label = el(doc, 'span', 'val', shown(v));
+    const rg = range(doc, v, it.min ?? 0, it.max ?? 1, it.step ?? 0.05, set);
+    rg.addEventListener('input', () => (label.textContent = shown(Number((rg as HTMLInputElement).value))));
+    w.append(rg, label);
+    r = row(doc, it.label, it.hint ?? '', w);
+  } else if (it.kind === 'seg') {
+    const seg = el(doc, 'div', `jv-seg${store.saving.has(k) ? ' busy' : ''}`);
+    seg.setAttribute('role', 'radiogroup');
+    for (const [v, t] of it.options as [string, string][]) {
+      const b = doc.createElement('button');
+      b.type = 'button';
+      b.className = it.value === v ? 'on' : '';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(it.value === v));
+      b.textContent = t;
+      b.addEventListener('click', () => it.value !== v && set(v));
+      seg.append(b);
+    }
+    r = row(doc, it.label, it.hint ?? '', seg);
+  } else {
+    // device: lista real de Windows, con «Probar» para cada uno
+    const kind = it.key === 'audio_in' ? 'in' : 'out';
+    r = row(doc, it.label, it.gone ? `${it.hint ?? ''} · desconectado: usando el predeterminado` : it.hint ?? '', el(doc, 'span', ''));
+    const list = el(doc, 'div', `jv-devs${store.saving.has(k) ? ' busy' : ''}`);
+    for (const o of it.options as HerOption[]) {
+      const d = el(doc, 'div', `jv-dev${it.value === o.id ? ' on' : ''}${o.missing ? ' missing' : ''}`);
+      const pick = doc.createElement('button');
+      pick.type = 'button';
+      pick.className = 'pick';
+      pick.setAttribute('role', 'radio');
+      pick.setAttribute('aria-checked', String(it.value === o.id));
+      pick.textContent = o.label;
+      if (o.missing) pick.append(el(doc, 'small', '', '(no conectado)'));
+      else if (o.full && o.full !== o.label) pick.append(el(doc, 'small', '', o.full));
+      pick.addEventListener('click', () => it.value !== o.id && !o.missing && set(o.id));
+      const t = store.tries.get(`dev:${kind}:${o.id}`);
+      const tb = doc.createElement('button');
+      tb.type = 'button';
+      tb.className = 'try';
+      tb.textContent = 'Probar';
+      tb.disabled = Boolean(o.missing) || t?.state === 'running';
+      tb.title = kind === 'in' ? 'Graba 2 s y te dice el nivel' : 'Dice una frase por ahí';
+      tb.addEventListener('click', () => void store.testDevice(kind, o.id));
+      d.append(pick, tb);
+      if (t) d.append(el(doc, 'div', `res ${t.state}`, t.text));
+      list.append(d);
+    }
+    r.append(list);
+  }
+  note(doc, r, store, k);
+  return r;
 }
 
 function buildLook(s: HTMLElement, ui: ControlUi): void {

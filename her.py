@@ -34,6 +34,7 @@ import control
 import cooling
 import ajedrez
 import audioout
+import audiodev
 import procs
 import startup
 import pcinfo
@@ -77,7 +78,7 @@ log = logging.getLogger("her")
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
 LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, selfdesc.handle, metrics.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, todos.handle, memctl.handle, memory.handle, journal.handle,
-         phrases.handle, notify.handle, youtube.handle, news.handle, audioout.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
+         phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, media.handle, tidy.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
 def already_running():
@@ -190,6 +191,8 @@ def main():
     control.brain = brain              # TRAER 43: paneles Comandos y Ajustes del HUD
     control.try_hook = lambda t: local_command(t)[0]
     control.apply_saved()
+    control.test_say = lambda t, i: speak.say_on(voice, t, i)   # «Probar» una salida
+    control.serve()   # el HUD (ui.py, otro proceso) le pide acá Comandos, Ajustes y /metrics
     explain.brain = brain
     study.brain = brain
     apps.preload()
@@ -212,6 +215,8 @@ def main():
         show_reminders()
     reminders.start(remind)   # después del saludo: lo vencido se avisa en orden
     anticipate.start(remind, quiet=lambda: presence.state != "awake")   # función 44: 10 min antes
+    audiodev.say = remind   # se desconectaron los auriculares / volvieron
+    audiodev.watch()
     health.say = remind   # TRAER 16: la respuesta de Windows Update llega después
     perf.start(remind, quiet=lambda: presence.state != "awake")   # TRAER 18: historial y alertas de recursos
     routines.say = remind      # TRAER 31: rutinas con horario y al arrancar
