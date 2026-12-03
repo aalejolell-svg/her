@@ -114,7 +114,7 @@ def check_safe(code):
 def run(path, timeout=30):
     env = {k: v for k, v in os.environ.items() if not re.search(r"KEY|TOKEN|SECRET|PASSWORD", k, re.I)}   # sin claves
     env["PYTHONIOENCODING"] = "utf-8"   # tildes bien en la salida
-    out = subprocess.run([sys.executable, "-I", str(path)], cwd=str(path.parent), capture_output=True, text=True, encoding="utf-8",
+    out = subprocess.run([sys.executable, "-I", "-X", "utf8", str(path)], cwd=str(path.parent), capture_output=True, text=True, encoding="utf-8",
                          errors="replace", timeout=timeout, env=env, stdin=subprocess.DEVNULL,
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return out.returncode, out.stdout.strip(), out.stderr.strip()
