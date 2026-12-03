@@ -30,6 +30,7 @@ import wake
 import recall
 import missions
 import metrics
+import opinions
 import backup
 import lists
 import commands
@@ -271,7 +272,7 @@ def main():
             private = last_local in PRIVATE_LOCAL
             log.info(f"Orden: {'(privado)' if private else repr(answer)}")
         else:
-            facts = world.context(text) + hush + honest.hint() + sarcasm.hint() + control.address_hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
+            facts = world.context(text) + hush + honest.hint() + sarcasm.hint() + control.address_hint() + opinions.hint(text) + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
             facts_ms = (time.perf_counter() - t) * 1000
             t = time.perf_counter()
             private = privacy.is_private(text)
@@ -292,6 +293,7 @@ def main():
             saved = memory.TAG.search(answer)
             answer = memory.extract(answer, private)   # las líneas RECORDAR se guardan y no se dicen
             answer = moods.extract(answer, private)    # función 29: y las de ÁNIMO
+            opinions.remember(answer)                  # catálogo 24: lo que opinó, para ser coherente
             if private and not saved and not text.rstrip().endswith("?"):
                 memory.add("ale dijo: " + text, private=True)   # Qwen no siempre marca qué recordar
         if streamed:
