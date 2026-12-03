@@ -51,6 +51,7 @@ import mediasort
 import classes
 import office
 import versions
+import scripts
 import audionotes
 import brain as brain_mod
 import exams
@@ -130,7 +131,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, exams.handle, ajedrez.handle, permissions.handle, planrun.handle, verify.handle, troubleshoot.handle, classes.handle, office.handle, versions.handle, research.handle, trips.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, languages.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, meetings.handle, creative.handle, breakdown.handle, audionotes.handle, activities.handle, security.handle, reminders.handle, week.handle, promises.handle, people.handle, messages.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, exams.handle, ajedrez.handle, permissions.handle, planrun.handle, verify.handle, troubleshoot.handle, classes.handle, office.handle, versions.handle, scripts.handle, research.handle, trips.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, languages.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, meetings.handle, creative.handle, breakdown.handle, audionotes.handle, activities.handle, security.handle, reminders.handle, week.handle, promises.handle, people.handle, messages.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, mediasort.handle, media.handle, tidy.handle, editfiles.handle, makefiles.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -303,6 +304,7 @@ def main():
     trips.start(remind, quiet=lambda: presence.state != "awake")   # catálogo 238: aviso el día antes
     security.start()   # catálogo 258: estado de Defender/firewall precalculado
     classes.start(remind, quiet=lambda: presence.state != "awake")   # catálogo 208: aviso antes de clase
+    scripts.start(remind)   # catálogo 384-389: scripts
     office.start(remind)   # catálogo 376-380: documentos, presentaciones, planillas e informes
     research.start(remind)   # catálogo 173-190: investigación web de fondo
     audionotes.start(remind, lambda: stt)   # catálogo 197: transcribir audios con el mismo Whisper
