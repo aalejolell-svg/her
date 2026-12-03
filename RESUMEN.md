@@ -102,4 +102,11 @@
 - **140 · Escritorio:** "creá un escritorio nuevo", "pasá al escritorio siguiente/anterior", "cerrá este escritorio" (las ventanas no se cierran), "mostrá el escritorio", "¿qué hay en el escritorio?". Probado de verdad creando y cerrando uno.
 - **31 · Acompañamiento:** "acompañame mientras estudio" (bloques de 25 + pausa de 5), "voy a estudiar 2 horas", "me pongo a entrenar" (agua cada 10 min), "voy a cocinar". "¿cuánto llevo?", "pausa", "sigo", "terminé".
 
-**Próximo (si se corta la sesión):** nivel 3: 35 Personalidad evolutiva, 212/213 Evaluaciones y simulacros, 218 Plan de estudio, 219 Apuntes, 222 Idiomas, 225 Modo examen, 238 Viajes, 239 Actividades, 240 Contactos, 241 Mensajes, 242 Reuniones, 258 Seguridad, 260 Permisos…; después nivel 4; al final VISION.md fase 2 (57-61).
+## Tanda 12 — nivel 3: 35, 212, 213, 225, 218 (qué probar)
+- **35 · Personalidad evolutiva:** "no me digas campeón", "de ahora en más respondeme más corto", "me gusta cuando me hablás con humor" → lo cumple en todas las charlas (probado con Haiku). "¿qué aprendiste de cómo hablarme?", "olvidate de la regla del humor".
+- **212 · Pruebas:** "tomame una prueba de inglés" (usa tus tarjetas; si no hay, Claude arma preguntas). Te corrige cada respuesta. "repetí la pregunta", "paso".
+- **213/225 · Simulacro y modo examen:** "haceme un simulacro de 10 preguntas en 15 minutos de historia" → sin ayuda hasta el final, aviso a la mitad y al último minuto, corta al terminar el tiempo. "¿cuánto tiempo me queda?", "terminá la prueba", "¿cómo me fue en las pruebas?".
+- **218 · Plan de estudio:** "armame un plan de estudio para el parcial de análisis del 20 de diciembre: límites, derivadas e integrales" → "¿qué estudio hoy?", "ya estudié derivadas", "¿cómo voy con el plan de análisis?". Te recuerda a la mañana.
+- ⚠ Durante las pruebas se cambió el volumen real de la PC (quedó en 50): ajustalo si hace falta.
+
+**Próximo (si se corta la sesión):** nivel 3: 219 Apuntes, 222 Idiomas, 238 Viajes, 239 Actividades, 240 Contactos, 241 Mensajes, 242 Reuniones, 258 Seguridad, 260 Permisos, 365 Científico, 374 Creatividad…; después nivel 4; al final VISION.md fase 2 (57-61).
