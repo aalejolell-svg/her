@@ -73,4 +73,12 @@
 - **231 · Plan semanal:** "armame el plan de la semana" → día por día, con lo sin fecha repartido en los días libres (marcado «sugerido»).
 - **244 · Balance:** "¿cómo vengo esta semana?" → pendientes tachados, hábitos, compromisos y objetivos de los últimos 7 días.
 
-**Próximo (si se corta la sesión):** catálogo nivel 2 que falta: 133 Crear archivos, 259 Registro de actividad, 361 Matemática, 364 Estadística, 206-211 tutor, 245 Ayuda para decidir, 417 Validar entradas; después nivel 3 y 4; al final VISION.md fase 2 (57-61).
+## Tanda 8 — nivel 2 terminado: 133, 259, 361, 364, 206-211, 245, 417 (qué probar)
+- **133 · Crear archivos:** "creá una nota en el escritorio que diga: llamar a Juan", "creá una carpeta Facultad en documentos", "abrí el archivo que creaste". Nunca pisa: si existe, le pone (2).
+- **259 · Registro de actividad:** usá la PC un rato y preguntá "¿en qué estuve hoy?", "¿cuánto estuve en Chrome hoy?", "¿cuánto usé la compu ayer?". Guarda solo el nombre del programa, nunca títulos.
+- **361/364 · Cuentas:** "¿cuánto es 15 por 23?", "el 15 por ciento de 2300", "1500 menos el 20 %", "raíz cuadrada de 2", "promedio de 4, 7 y 9", "desvío estándar de 2, 4, 4 y 5". Al instante, sin cerebro.
+- **206-211 · Tutora:** "enseñame qué es una derivada" → "explicámelo más fácil" → "haceme un ejercicio" (la respuesta no se dice) → contestá → te corrige. "explicame paso a paso…" + "siguiente". "terminamos la clase".
+- **245 · Decidir:** "no sé si ir al cumple o quedarme estudiando" → pros/contras y una pregunta. "decidí ir al cumple" → "¿qué había decidido sobre el cumple?".
+- **417 · Validar:** "recordame a las 25…", "el 31 de febrero…", "recordame ayer…", "timer de 0 minutos", "volumen al 150" → te explica en vez de hacerlo mal.
+
+**Próximo (si se corta la sesión):** nivel 3 (medio), empezando por los que no necesitan hardware: 362 Álgebra, 127 Caducidad, 123 Contradicciones, 124 Procedencia, 108 Condicionales, 93 Biblioteca de comandos, 103 Autocompletado…; después nivel 4; al final VISION.md fase 2 (57-61).
