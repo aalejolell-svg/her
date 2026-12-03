@@ -42,6 +42,7 @@ TOOLS = {
     "backup": ("Memoria", "Respaldo", "¿cuándo fue el último respaldo?", "R0"),
     "conditions": ("Agenda", "Avisos condicionales", "¿qué avisos tengo?", "R0"),
     "week": ("Agenda", "Plan y balance de la semana", "¿cómo vengo esta semana?", "R0"),
+    "people": ("Memoria", "Personas y cumpleaños", "¿qué cumpleaños hay este mes?", "R0"),
     "projects": ("Agenda", "Proyectos", "¿qué proyectos tengo?", "R0"),
     "promises": ("Agenda", "Compromisos", "¿qué compromisos tengo?", "R0"),
     "habits": ("Agenda", "Hábitos y rachas", "¿cómo vengo con mis hábitos?", "R0"),
