@@ -87,4 +87,12 @@
 - **123 · Contradicciones:** "acordate que vivo en Córdoba" y después "acordate que vivo en Rosario" → "¿qué cambió de lo que sabés de mí?". El viejo queda guardado pero ya no se usa.
 - **124/125 · Procedencia y confianza:** "¿de dónde sacaste que tengo un perro?", "¿estás segura de que vivo en Rosario?" → te cita lo que dijiste y cuándo; lo privado no lo cita; si es viejo te pregunta si sigue así.
 
-**Próximo (si se corta la sesión):** nivel 3: 108 Condicionales, 93 Biblioteca de comandos, 103 Autocompletado, 114 Proyectos, 121 Relaciones, 134 Editar archivos, 19 Errores, 31 Acompañamiento…; después nivel 4; al final VISION.md fase 2 (57-61).
+## Tanda 10 — nivel 3: 108, 93, 103, 114, 121 (qué probar)
+- **108 · Avisos condicionales:** "avisame si la CPU pasa del 90", "avisame si me quedan menos de 50 gigas", "avisame cuando se cierre Steam", "avisame si mañana llueve" (pronóstico real). "¿qué avisos tengo?", "cancelá los avisos". Cada uno suena una vez.
+- **93 · Biblioteca de comandos:** "¿cuántas cosas sabés hacer?", "¿qué comandos hay de agenda?", "¿cómo te pido un recordatorio?".
+- **103 · Autocompletar:** "recordame que llame a Juan" → «¿cuándo?» → "a las 5". También "poné una alarma", "poné un timer", "agregá a la lista de compras", "abrí". "nada" cancela.
+- **114 · Proyectos:** "nuevo proyecto: la tesis", "en la tesis anotá: …", "agregá a la tesis la tarea: …", "¿cómo va la tesis?", "terminé el proyecto de la tesis".
+- **121 · Relaciones:** "Juan es mi hermano", "Martín es el novio de Sofi", "el cumple de Sofi es el 4 de diciembre", "¿quién es Sofi?", "¿qué cumpleaños hay este mes?". Avisa el día antes y ese día a la mañana.
+- Arreglos: "¿qué tengo programado?" ahora responde; "¿te tengo que llamar por tu nombre?" dice si la palabra clave está activa; tarjetas con "¿cómo voy con inglés?".
+
+**Próximo (si se corta la sesión):** nivel 3: 134 Editar archivos, 19 Errores, 31 Acompañamiento, 35 Personalidad evolutiva, 97 Comandos según la app, 140 Escritorio, 212/213 Evaluaciones y simulacros, 218 Plan de estudio, 219 Apuntes, 222 Idiomas, 225 Modo examen…; después nivel 4; al final VISION.md fase 2 (57-61).
