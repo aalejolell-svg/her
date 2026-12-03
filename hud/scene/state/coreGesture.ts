@@ -62,10 +62,12 @@ export interface GestureFrame {
   dance: number; kick: number;
   /** 16 bandas suavizadas (sube rápido, baja lento). */
   bands: number[];
+  /** 0..1 el núcleo se hace chico y tenue porque sus partículas se fueron al holograma. */
+  holo: number;
 }
 
 export interface CoreCommand {
-  op: 'shape' | 'mood' | 'flash' | 'look' | 'sleep' | 'alert' | 'assemble' | 'face' | 'dance';
+  op: 'shape' | 'mood' | 'flash' | 'look' | 'sleep' | 'alert' | 'assemble' | 'face' | 'dance' | 'holo';
   shape?: CoreShape; ms?: number; mood?: CoreMood; intensity?: number; kind?: 'joke' | 'idea' | 'ok';
   x?: number; y?: number; on?: boolean;
 }
@@ -87,6 +89,9 @@ class CoreGesture {
   private dance = new Spring(0, 2.5); private kick = 0; private lastBass = 0;
   private speakingSince = 0;
   private musicUntil = 0;
+  private holo = new Spring(0, 3);
+  /** true mientras hay algo animándose (el render saca el tope de 30 fps del reposo). */
+  busy = false;
   private danceCmd: boolean | null = null;
   private bandsNow = new Array(16).fill(0);
   private bandsTarget = new Array(16).fill(0);
@@ -121,6 +126,7 @@ class CoreGesture {
       case 'alert': this.red.target = c.on === false ? 0 : 1; this.redUntil = c.on === false ? 0 : now + (c.ms ?? 8000); break;
       case 'assemble': this.buildT = now; break;
       case 'face': this.faceForced = c.on === undefined ? null : c.on; break;
+      case 'holo': this.holo.target = c.on === false ? 0 : 1; break;
       case 'dance': this.danceCmd = c.on === false ? false : true; break;
     }
   }
@@ -182,6 +188,7 @@ class CoreGesture {
     const auto = now < this.musicUntil && this.danceCmd !== false ? 1 : 0;
     this.dance.target = this.danceCmd === true ? 1 : auto;
     const dance = this.dance.step(dt);
+    const holo = this.holo.step(dt);
     for (let i = 0; i < 16; i++) {
       const d = this.bandsTarget[i] - this.bandsNow[i];
       this.bandsNow[i] += d * Math.min(1, dt * (d > 0 ? 22 : 5));
@@ -191,11 +198,12 @@ class CoreGesture {
     this.kick = Math.max(0, this.kick - dt * 4);
     this.lastBass = this.lastBass + (bass - this.lastBass) * Math.min(1, dt * 6);
 
+    this.busy = ring + column + wheel + pulse > 0.01 || this.faceOn.x > 0.01 || dance > 0.01 || this.red.x > 0.01 || holo > 0.01 || build !== null || this.spark > 0 || Math.abs(this.lookX.x) + Math.abs(this.lookY.x) > 0.01;
     return {
       ring, column, wheel, pulse,
       face: { ...face, on: this.faceOn.step(dt), blink, lookX: lx, lookY: ly },
       spark: this.spark * this.spark, sparkHue: this.sparkHue,
-      look: { x: lx, y: ly }, sleep, red, build, pieces, dance, kick: this.kick, bands: this.bandsNow,
+      look: { x: lx, y: ly }, sleep, red, build, pieces, dance, kick: this.kick, bands: this.bandsNow, holo,
     };
   }
 }

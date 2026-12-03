@@ -100,6 +100,26 @@ automatizaciones de mi rutina
 
 **ORDEN (pedido de Ale):** terminar Motor 2 → 10 → 11 → 12 → 3, 4, 5, 6, 7, 8 → al final el 9.
 
+**Agregados el 3/12/2026 (tercer pedido de Ale):**
+
+**MOTOR 14 · VISOR DE PROCESOS** (va después del Motor 2)
+- Estilo E.V. (Spider-Man: Brand New Day): blueprint azul noche, líneas cian de 1 px, esquinas en L, títulos en
+  mayúsculas con fuente monoespaciada, menú FILE/EDIT/VIEW/TOOLS/SYSTEM/HELP arriba y TERMINAL/SENSORS/WATCH + IP y
+  reloj abajo, columnas de números tenues a los costados.
+- Cada herramienta o cosa que Her usa abre una MINI VENTANA animada (aparece dibujándose, de líneas a relleno) con
+  ícono de línea fina y estado abajo («AGENT ACTIVE», «SENDING», «LOADED»). Se conectan entre sí y con el núcleo con
+  líneas de puntos animadas en la dirección de la orden.
+- Panel de progreso: título («COMPILANDO…»), etiqueta LOADING en rojo, porcentaje grande, barra y pasos con OK.
+- El núcleo NO se va: queda en el centro y las ventanas se abren alrededor. Al terminar, se cierran animadas.
+- Tema «E.V.»: «poné el modo E.V.» pasa TODO el HUD a este estilo; «volvé a Jarvis» lo vuelve atrás. Se recuerda el elegido.
+- Captura comparando con el estilo de antes antes de darlo por bueno.
+
+**MOTOR 15 · HER EN EL CELULAR**
+- Bot de Telegram (gratis) para hablarle y mandarle tareas desde el celu cuando Ale no está en la PC.
+- Solo responde a la cuenta de Ale. Lo privado sigue sin ir a Claude.
+
+**ORDEN ACTUALIZADO:** Motor 2 → 14 → 10 → 11 → 12 → 3 → 4 → 5 → 6 → 7 → 8 → 15 → 9.
+
 ---
 
 ## Lo que ya hay (base sobre la que se construye)
@@ -275,7 +295,9 @@ código en el núcleo mientras programa o busca.
 - [ ] Motor 11 — Bitácora
 - [ ] Motor 12 — Opinión propia
 - [ ] Motor 9 — Escenas de película
+- [ ] Motor 14 — Visor de procesos (estilo E.V.)
+- [ ] Motor 15 — Her en el celular (Telegram)
 
-**Orden de trabajo:** Motor 2 → 10 → 11 → 12 → 3 → 4 → 5 → 6 → 7 → 8 → 9.
+**Orden de trabajo:** Motor 2 → 14 → 10 → 11 → 12 → 3 → 4 → 5 → 6 → 7 → 8 → 15 → 9. (Motor 15: dónde ubicarlo lo puede cambiar Ale.)
 
 Pausado (para el final): catálogo interno 403 MCP y el resto del nivel 4/5 técnico.

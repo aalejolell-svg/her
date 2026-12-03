@@ -5,6 +5,7 @@ Usa las mismas ventanas que apps.py (no toca Her ni sus pantallas, ni la consola
 import ctypes
 import ctypes.wintypes as wt
 import logging
+import math
 import re
 
 import apps
@@ -80,9 +81,33 @@ def move(hwnd, dest, mons):
     fy = (t - src[1]) / max(1, (src[3] - src[1]) - (b - t)) if (src[3] - src[1]) > (b - t) else 0
     x = dst[0] + round(max(0, min(1, fx)) * ((dst[2] - dst[0]) - w))
     y = dst[1] + round(max(0, min(1, fy)) * ((dst[3] - dst[1]) - h))
-    user32.SetWindowPos(hwnd, None, x, y, w, h, 0x0004 | 0x0010)   # sin cambiar el orden ni el foco
+    glide(hwnd, (l, t, r - l, b - t), (x, y, w, h))
     if was_max:
         user32.ShowWindow(hwnd, 3)   # SW_MAXIMIZE
+
+
+def glide(hwnd, a, b, ms=360, steps=22):
+    """MOTOR 2 · función 10: la ventana viaja con una curva suave (acelera y frena) en vez de saltar, y el núcleo la
+    sigue con la mirada. ~360 ms, sin cambiar el orden ni el foco."""
+    import time
+    try:
+        import core
+        core.look_screen(b[0] + b[2] / 2, b[1] + b[3] / 2, ms=1800)
+    except Exception:
+        pass
+    t0 = time.perf_counter()
+    for i in range(1, steps + 1):
+        k = i / steps
+        e = 4 * k ** 3 if k < 0.5 else 1 - (-2 * k + 2) ** 3 / 2   # ease-in-out cúbica
+        dip = 1 - 0.06 * math.sin(math.pi * k)                        # se achica apenas en el medio del viaje
+        w, h = (a[2] + (b[2] - a[2]) * e) * dip, (a[3] + (b[3] - a[3]) * e) * dip
+        cx = a[0] + a[2] / 2 + ((b[0] + b[2] / 2) - (a[0] + a[2] / 2)) * e
+        cy = a[1] + a[3] / 2 + ((b[1] + b[3] / 2) - (a[1] + a[3] / 2)) * e
+        user32.SetWindowPos(hwnd, None, round(cx - w / 2), round(cy - h / 2), round(w), round(h), 0x0004 | 0x0010)
+        wait = t0 + ms / 1000 * k - time.perf_counter()
+        if wait > 0:
+            time.sleep(wait)
+    user32.SetWindowPos(hwnd, None, *b, 0x0004 | 0x0010)
 
 
 def focus(hwnd):

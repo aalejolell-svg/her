@@ -6,7 +6,7 @@
  * Y el reloj arranca en 0 como en su simulador (dev/main.ts): con Date.now() la GPU pierde precisión.
  */
 import { coreGesture, type CoreCommand, DEFAULT_DIRECTOR_OPTIONS, HudDirector, hudEvent, parseHudEvent, HudEventError, type AnyHudEvent, type HudEventPayloads, type HudEventType } from '@jarvis/hud-scene';
-import { HudRenderer, Palette, PresenceScreen, WorkDesk, setDisplayEpoch } from '@jarvis/hud-scene/render';
+import { HudRenderer, pushHolo, type HoloCommand, Palette, PresenceScreen, WorkDesk, setDisplayEpoch } from '@jarvis/hud-scene/render';
 
 const params = new URLSearchParams(location.search);
 const DISPLAY_ID = params.get('display') ?? 'm2';
@@ -123,7 +123,8 @@ function handle(m: any) {
     case 'net': emit('system.network', { down_bps: m.down_bps, up_bps: m.up_bps }, 'bridge'); break;   // TRAER 24
     case 'palette': for (const fn of paletteListeners) fn(); break;
     case 'quit': window.close(); break;
-    case 'core': coreGesture.push(m as unknown as CoreCommand); break;   // MOTOR 1: lenguaje corporal del núcleo
+    case 'core': coreGesture.push(m as unknown as CoreCommand); break;
+    case 'holo': pushHolo(m as unknown as HoloCommand); break;   // MOTOR 2: hologramas   // MOTOR 1: lenguaje corporal del núcleo
   }
 }
 

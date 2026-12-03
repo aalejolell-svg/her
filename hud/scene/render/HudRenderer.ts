@@ -10,6 +10,8 @@ import * as THREE from 'three/webgpu';
 import { pass, vec4, max, Fn, clamp } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { CoreVisual } from './CoreVisual';
+import { Hologram } from './Hologram';
+import { coreGesture } from '../state/coreGesture';
 import { AmbientLayer } from './AmbientLayer';
 import { cameraDistance, displayById, type WorldLayout } from '../world/layout';
 import type { HudFrame } from '../director/HudDirector';
@@ -41,6 +43,8 @@ export class HudRenderer {
   readonly camera = new THREE.PerspectiveCamera(FOV, 16 / 9, 10, 100000);
   readonly core = new CoreVisual();
   readonly ambient = new AmbientLayer();
+  /** MOTOR 2: hologramas (encima del núcleo, mismo centro). */
+  readonly holo = new Hologram();
   private pipeline: THREE.RenderPipeline | null = null;
   private layout: WorldLayout | null = null;
   private lastRenderAt = -Infinity;
@@ -53,7 +57,7 @@ export class HudRenderer {
     readonly renderer: THREE.WebGPURenderer,
     private readonly opts: HudRendererOptions,
   ) {
-    this.scene.add(this.ambient.root, this.core.root);
+    this.scene.add(this.ambient.root, this.core.root, this.holo.root);
   }
 
   static async create(opts: HudRendererOptions): Promise<HudRenderer> {
@@ -109,11 +113,13 @@ export class HudRenderer {
   render(frame: HudFrame): boolean {
     if (!this.layout || !this.pipeline) return false;
     const idle = frame.activity === 'idle' && frame.boot.finished;
-    const cap = fpsCap(frame.intensity, idle);
+    // Mientras el núcleo se transforma o hay un holograma, sin tope: las animaciones van a 60 fps o más.
+    const cap = this.holo.root.visible || coreGesture.busy ? 0 : fpsCap(frame.intensity, idle);
     if (cap > 0 && frame.now - this.lastRenderAt < 1000 / cap - 1) return false;
     const t0 = performance.now();
     this.lastRenderAt = frame.now;
     this.core.update(frame);
+    this.holo.update(frame.now, frame.core, this.camera, this.renderer.domElement);
     this.ambient.update(frame);
     if (this.bloomNode) {
       // El bloom es parte de la intensidad: discreto en lo cotidiano, pleno en lo cinematográfico.

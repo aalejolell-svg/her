@@ -1,5 +1,6 @@
 export { HudRenderer, fpsCap, type HudRendererOptions } from './HudRenderer';
 export { CoreVisual } from './CoreVisual';
+export { Hologram, pushHolo, type HoloCommand } from './Hologram';
 export { AmbientLayer } from './AmbientLayer';
 export { GlanceOverlay } from '../overlay/GlanceOverlay';
 export { PresenceScreen } from '../panels/PresenceScreen';

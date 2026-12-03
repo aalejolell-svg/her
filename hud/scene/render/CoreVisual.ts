@@ -242,7 +242,7 @@ export class CoreVisual {
     const sleepBreath = Math.sin(t * Math.PI * 2 * 0.12) * 0.9;
     const awakeBreath = p.breathHz > 0 ? Math.sin(t * Math.PI * 2 * p.breathHz) * p.breathDepth : 0;
     const breath = awakeBreath + (sleepBreath - awakeBreath) * g.sleep;
-    this.u.glow.value = p.heartGlow * (1 + breath * 0.35) * (1 - frame.tone.night * 0.18) * (1 - f.on * 0.38) * (1 - g.sleep * 0.35) * (1 + g.red * 0.35);
+    this.u.glow.value = p.heartGlow * (1 + breath * 0.35) * (1 - frame.tone.night * 0.18) * (1 - f.on * 0.38) * (1 - g.sleep * 0.35) * (1 + g.red * 0.35) * (1 - g.holo * 0.45);
     this.u.warm.value = frame.tone.warm;
     this.u.night.value = frame.tone.night;
     this.u.scene.value = frame.scene;
@@ -263,7 +263,7 @@ export class CoreVisual {
     const shake = g.red > 0.05 ? Math.sin(t * 61) * g.red * frame.core.diameter * 0.004 : 0;
     this.root.position.set(frame.core.x + g.look.x * frame.core.diameter * 0.06 + shake, frame.core.y + g.look.y * frame.core.diameter * 0.04, 0);
     this.root.rotation.set(-g.look.y * 0.28, g.look.x * 0.4, 0);
-    this.root.scale.setScalar((frame.core.diameter / 2) * (1 - g.sleep * 0.42 + breath * g.sleep * 0.03));
+    this.root.scale.setScalar((frame.core.diameter / 2) * (1 - g.sleep * 0.42 + breath * g.sleep * 0.03) * (1 - g.holo * 0.72));
     this.root.visible = frame.core.diameter > 0;
 
     // Construcción progresiva (apertura): cada capa aparece en su tramo.

@@ -53,6 +53,7 @@ TOOLS = {
     "audionotes": ("Archivos", "Transcribir audios", "transcribí el último audio", "R0"),
     "profiles": ("Sistema", "Perfiles: modo invitado", "modo invitado", "R1"),
     "core": ("HUD", "Formas del núcleo: forma, cara, alerta, baile", "mostrame tus formas", "R0"),
+    "holo": ("HUD", "Hologramas 3D, mapas conceptuales y quiz", "mostrame un holograma de Saturno", "R0"),
     "sandbox": ("Sistema", "Caja para correr scripts", "¿cómo corrés los scripts?", "R0"),
     "checks": ("Sistema", "Comprobar y deshacer lo último", "deshacé lo último", "R1"),
     "safemode": ("Sistema", "Modo seguro", "modo seguro", "R0"),
