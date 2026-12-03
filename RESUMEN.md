@@ -126,4 +126,11 @@
 - Arreglo de paso: "anotá un pendiente para hoy: X" ya no guarda ": X".
 - ⚠ Durante una prueba de viajes, la frase "volver a la playa" le llegó a la música y tocó tu Spotify real ("no me hizo caso"). Ya no pasa: viajes se fija antes.
 
-**Próximo (si se corta la sesión):** nivel 3: 374 Creatividad, 4-12 razonamiento/planes, 156-171 automatizaciones, 173-190 investigación web, y el resto de nivel 3; después nivel 4; al final VISION.md fase 2 (57-61).
+## Tanda 15 — nivel 3: 374, 11, 5 y 7, 197 (qué probar)
+- **374 · Creatividad:** "escribime un haiku de otoño", "un cuento corto de un robot que aprende a cocinar", "una letra de canción sobre extrañar", "contame un chiste sobre programadores", "lluvia de ideas para el nombre de mi banda" → "otra versión", "más corto", "más ideas", "guardalo" (a Documentos\Her creaciones, nunca pisa).
+- **11 · Elegir modelo:** preguntas difíciles ("pensalo bien: …", "analizá…", "pros y contras de…", "compará X con Y", "escribime una función…", o muy largas) → dice "Dame un segundo, que lo pienso bien" y contesta Sonnet (~7 s) con el contexto de la charla. Lo demás sigue igual con Haiku. "rápido: …" fuerza Haiku.
+- **5 y 7 · Planificar y dividir objetivos:** "dividí mi objetivo de leer 12 libros en pasos", "¿por dónde arranco con la tesis?", "armame un plan para aprender guitarra" → 4 a 7 pasos; "sí" los anota como pendientes (el primero, importante).
+- **197 · Transcribir audios:** "transcribí el último audio" (Descargas, Escritorio, Documentos, Música), "transcribí el audio de la clase" → te avisa al terminar y lo guarda en Documentos\Her transcripciones; "copiá la transcripción". Probado con una nota de voz Opus como las de WhatsApp.
+- ⚠ Para todo lo de las tandas 13 a 15, **reiniciá Her** (la que está abierta tiene el código viejo).
+
+**Próximo (si se corta la sesión):** nivel 3: 4 Razonamiento, 6 Ejecutar planes, 8 Resolver problemas, 9 Autocorrección, 10 Verificar, 12 Elegir herramienta, 156-171 automatizaciones, 173-190 investigación web, 201 Ordenar multimedia, 208 Clases, 376-380 documentos/planillas/informes, 395-397 correo/calendario/almacenamiento…; después nivel 4; al final VISION.md fase 2 (57-61).
