@@ -49,6 +49,7 @@ TOOLS = {
     "reminders": ("Agenda", "Alarmas y recordatorios", "¿qué tengo programado?", "R0"),
     "routines": ("Agenda", "Rutinas", "¿qué rutinas tengo?", "R0"),
     "missions": ("Agenda", "Misiones de Claude Code", "¿cómo van las misiones?", "R0"),
+    "algebra": ("Info", "Álgebra", "resolvé 2x más 3 igual a 7", "R0"),
     "calc": ("Info", "Cuentas y estadística", "¿cuánto es 15 por 23?", "R0"),
     "news": ("Info", "Noticias", "¿qué noticias hay?", "R0"),
     "explain": ("Info", "Explicar errores", "explicame esto", "R0"),

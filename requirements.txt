@@ -17,3 +17,4 @@ winrt-Windows.Graphics.Imaging
 winrt-Windows.Globalization
 psutil
 PyAudioWPatch
+sympy

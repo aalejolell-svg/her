@@ -30,6 +30,7 @@ import wake
 import recall
 import missions
 import metrics
+import algebra
 import validate
 import decide
 import tutor
@@ -91,7 +92,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, selfdesc.handle, validate.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, week.handle, promises.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, ajedrez.handle, presence.handle, study.handle, selfdesc.handle, validate.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, reminders.handle, week.handle, promises.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, media.handle, tidy.handle, makefiles.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -237,6 +238,7 @@ def main():
     anticipate.start(remind, quiet=lambda: presence.state != "awake")   # función 44: 10 min antes
     promises.start(remind, quiet=lambda: presence.state != "awake")   # catálogo 243: el día que vence
     activity.start(routines.idle_seconds)   # catálogo 259: en qué programas estuviste
+    algebra.warm()   # catálogo 362: sympy carga de fondo (~0,5 s)
     habits.start(remind, quiet=lambda: presence.state != "awake")   # catálogo 233: aviso de las 21
     audiodev.say = remind   # se desconectaron los auriculares / volvieron
     audiodev.watch()
