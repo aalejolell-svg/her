@@ -22,12 +22,15 @@ def ask(question, action):
     global _pending
     import control   # TRAER 43: permisos del panel Ajustes
     module = control.caller_module()
-    rule = control.decision(module)
+    import autonomy   # catálogo 331-345: modo supervisado, freno y registro de lo que hace
+    rule = autonomy.filter_rule(module, control.decision(module))
     if rule == "deny":
+        autonomy.record(module, question, "denied")
         log.info(f"Prohibido en Permisos ({module}): {question!r}")
         return "Eso lo tenés prohibido en Permisos. Si querés, cambialo en Ajustes del HUD."
     if rule == "allow":
         log.info(f"Permitido sin preguntar ({module}): {question!r}")
+        autonomy.record(module, question, "auto")
         result = action()
         if isinstance(result, tuple):
             result, after = result
@@ -36,6 +39,7 @@ def ask(question, action):
         return result
     _end("expired")   # si había otra pendiente, se cae
     _pending = (question, action, time.time() + TIMEOUT_S)
+    _module[0] = module
     _shown.append(f"c{int(time.time() * 1000)}-{next(_seq)}")
     ui_bus.send("confirm", id=_shown[-1], text=question, expires=int((time.time() + TIMEOUT_S) * 1000))   # TRAER 26
     log.info(f"Pregunta: {question!r}")
@@ -43,6 +47,7 @@ def ask(question, action):
 
 
 _shown = []   # id de la pregunta que está en pantalla
+_module = [""]   # de qué módulo es la pregunta pendiente
 _seq = itertools.count()
 
 
@@ -60,17 +65,24 @@ def handle(text):
     question, action, expires = _pending
     _pending = None
     t = text.strip().lstrip("¡¿")
+    import autonomy
     if time.time() > expires:
+        autonomy.record(_module[0], question, "expired")
         _end("expired")
         log.info(f"Venció sin respuesta: {question!r}")
         return None, None
     if YES.match(t):
         log.info(f"Confirmado: {question!r}")
         _end("approved")
+        autonomy.record(_module[0], question, "yes")
         result = action()   # texto, o (texto, algo para después de decirlo)
-        return result if isinstance(result, tuple) else (result, None)
+        result, after = result if isinstance(result, tuple) else (result, None)
+        if isinstance(result, str):
+            result += autonomy.suggestion(_module[0])
+        return result, after
     if NO.match(t):
         log.info(f"No confirmado: {question!r}")
+        autonomy.record(_module[0], question, "no")
         _end("denied")
         return "Dale, lo dejo como está.", None
     log.info(f"Otra cosa en vez de sí/no, olvido: {question!r}")
