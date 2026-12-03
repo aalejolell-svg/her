@@ -64,4 +64,13 @@
 - **99-102 · Órdenes:** "¿qué te pedí hoy?", "otra vez", "¿qué dijiste?", "guardá eso en favoritos", "¿cuáles son mis favoritos?", "favorito 1", "cuando diga Spoti, es Spotify" y después "abrí Spoti", "¿qué alias tengo?".
 - **236-237 · Listas:** "agregá leche y pan a la lista de compras", "anotá en la lista del súper: yerba y café", "¿qué hay en la lista de compras?", "ya compré la leche", "agregá Interestelar a la lista de películas", "¿qué listas tengo?", "vaciá la lista de compras" (pregunta).
 
-**Próximo (si se corta la sesión):** catálogo nivel 2, empezando por 130 Respaldo; después nivel 3 y 4; al final VISION.md fase 2 (57-61).
+## Tanda 7 — catálogo nivel 2: 130, 24, 232, 233, 243, 231, 244 (qué probar)
+- **130 · Respaldo:** "hacé un respaldo", "¿cuándo fue el último respaldo?". Se hace uno por día solo, en Documentos\Her respaldos. "volvé al último respaldo" pregunta y se aplica al reiniciar (antes guarda lo de ahora).
+- **24 · Opiniones:** "¿qué opinás del mate dulce?" → elige y da una razón. Preguntale lo mismo otro día: sostiene lo que dijo.
+- **232 · Objetivos:** "mi objetivo es leer 12 libros este año", "quiero ahorrar 300 mil pesos para diciembre", "ya leí 3 libros", "sumá 50 mil al ahorro", "¿cómo voy con mis objetivos?" (te dice si vas al ritmo).
+- **233 · Hábitos:** "quiero armar el hábito de meditar", "hoy medité", "¿cómo vengo con mis hábitos?" (racha y días de la semana). A las 21, si falta alguno, te lo recuerda una vez.
+- **243 · Compromisos:** "le prometí a Juan mandarle el TP el viernes", "¿qué le prometí a Juan?", "ya le mandé el TP a Juan". El día que vence te lo dice a la mañana.
+- **231 · Plan semanal:** "armame el plan de la semana" → día por día, con lo sin fecha repartido en los días libres (marcado «sugerido»).
+- **244 · Balance:** "¿cómo vengo esta semana?" → pendientes tachados, hábitos, compromisos y objetivos de los últimos 7 días.
+
+**Próximo (si se corta la sesión):** catálogo nivel 2 que falta: 133 Crear archivos, 259 Registro de actividad, 361 Matemática, 364 Estadística, 206-211 tutor, 245 Ayuda para decidir, 417 Validar entradas; después nivel 3 y 4; al final VISION.md fase 2 (57-61).
