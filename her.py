@@ -40,6 +40,8 @@ import activities
 import security
 import permissions
 import creative
+import modelchoice
+import brain as brain_mod
 import exams
 import style
 import companion
@@ -140,6 +142,16 @@ def show_reminders():
     events = [{"id": i, "title": titles.get(k, m), "start": int(w.timestamp() * 1000)} for i, w, k, m in reminders.pending()]
     events = sorted(events + anticipate.calendar_events(), key=lambda e: e["start"])[:6]
     ui_bus.send("reminders", events=events)
+
+
+def _deep(brain, voice, text, facts, model):
+    """Catálogo 11: avisa y le pasa la pregunta difícil al modelo grande; None si falla (sigue el de siempre)."""
+    speak.say(voice, "Dame un segundo, que lo pienso bien.")
+    try:
+        return brain.deep(f"{text}\n{facts}", model)
+    except Exception as e:
+        log.warning(f"El modelo grande falló ({e}), sigo con el de siempre")
+        return None
 
 
 def _echo(pieces):
@@ -332,9 +344,11 @@ def main():
             if private:   # salud, plata, claves, íntimo o marcado: solo Qwen, nunca Claude
                 answer, who = brain.ask_local(f"{text}\n{facts}",
                                               memory.private_block() + " " + moods.prompt_block(private=True))
+            elif (big := modelchoice.pick(text, brain_mod.CLAUDE_MODEL)) and (deep := _deep(brain, voice, text, facts, big)):
+                answer, who = deep   # catálogo 11: la pensó el modelo grande
             else:   # función 23: Her empieza a decir la 1ª frase mientras Claude escribe el resto
                 facts += "".join(f"\n[Memoria: {n}.]" for n in memory.take_notes())   # lo que se olvidó
-                pieces = brain.stream(f"{text}\n{facts}")
+                pieces = brain.stream(f"{modelchoice.strip(text)}\n{facts}")
                 print("💬 Her: ", end="", flush=True)
                 voice_ms = speak.say(voice, _echo(pieces))
                 for _ in pieces:   # si la interrumpiste, igual se termina de recibir la respuesta

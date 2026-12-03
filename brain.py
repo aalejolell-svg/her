@@ -137,6 +137,22 @@ class Brain:
         log.info(f"Respondió {who} (en streaming) en {(time.perf_counter() - t) * 1000:.0f} ms: {answer!r}")
         self.last = (answer, who)
 
+    def deep(self, text, model="sonnet", timeout=90):
+        """Catálogo 11: una pregunta difícil al modelo grande, de una vez (sin tocar el proceso de Haiku),
+        con la charla reciente como contexto. Queda en el historial como cualquier turno."""
+        t = time.perf_counter()
+        recent = "\n".join(f"{'Ale' if m['role'] == 'user' else 'Vos'}: {m['content']}" for m in self.history[-8:])
+        prompt = (f"Charla reciente:\n{recent}\n\n" if recent else "") + f"Ale ahora dice: {text}"
+        out = subprocess.run(["claude", "-p", "--model", model, "--system-prompt", self.system, "--tools", "", "--strict-mcp-config",
+                              "--setting-sources", ""], input=prompt, capture_output=True, text=True, encoding="utf-8",
+                             timeout=timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        answer = out.stdout.strip()
+        if not answer:
+            raise RuntimeError("el modelo grande no respondió")
+        self.history += [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
+        log.info(f"Respondió {model} en {(time.perf_counter() - t) * 1000:.0f} ms: {answer!r}")
+        return answer, model
+
     def ask_local(self, text, extra=""):
         """Solo Qwen, en la PC: para lo privado (nunca pasa por Claude)."""
         t = time.perf_counter()
