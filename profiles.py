@@ -18,7 +18,7 @@ import time
 log = logging.getLogger("profiles")
 
 # lo que el invitado puede usar siempre (nada tuyo, nada que cambie ajustes)
-GUEST_OK = {"stop", "wake", "profiles", "calc", "algebra", "tutor", "creative", "activities", "languages", "selfdesc", "decide",
+GUEST_OK = {"stop", "wake", "profiles", "core", "calc", "algebra", "tutor", "creative", "activities", "languages", "selfdesc", "decide",
             "sysinfo", "pcinfo", "ajedrez", "phrases", "confirm", "autocomplete", "validate", "sandbox", "cooling", "health", "perf"}
 OPTIONAL = {"música": {"media", "youtube", "audioout"}, "programas": {"apps"}, "búsquedas": {"research", "news"}}
 DEFAULT = {"música": True, "programas": False, "búsquedas": True}

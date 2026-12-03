@@ -123,6 +123,11 @@ def _say(kokoro, text):
         global first_text_ms
         try:
             for s in sentences:
+                try:
+                    import core
+                    core.sentence(s)   # MOTOR 1: destello en el chiste, cara según lo que dice
+                except Exception:
+                    pass
                 if not first_text_ms:
                     first_text_ms = (time.perf_counter() - t) * 1000
                 if stop.is_set():

@@ -133,6 +133,7 @@ import silence
 import privacy
 import reminders
 import speak
+import core
 import transcribe
 import vad
 import world
@@ -142,7 +143,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, profiles.handle, safemode.handle, exams.handle, ajedrez.handle, autonomy.handle, guard.handle, audit.handle, checks.handle, sandbox.handle, permissions.handle, planrun.handle, verify.handle, troubleshoot.handle, classes.handle, office.handle, versions.handle, scripts.handle, emailer.handle, calevents.handle, storage.handle, boot.handle, research.handle, trips.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, languages.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, meetings.handle, creative.handle, breakdown.handle, audionotes.handle, activities.handle, security.handle, reminders.handle, week.handle, promises.handle, people.handle, messages.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, profiles.handle, safemode.handle, exams.handle, ajedrez.handle, core.handle, autonomy.handle, guard.handle, audit.handle, checks.handle, sandbox.handle, permissions.handle, planrun.handle, verify.handle, troubleshoot.handle, classes.handle, office.handle, versions.handle, scripts.handle, emailer.handle, calevents.handle, storage.handle, boot.handle, research.handle, trips.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, languages.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, meetings.handle, creative.handle, breakdown.handle, audionotes.handle, activities.handle, security.handle, reminders.handle, week.handle, promises.handle, people.handle, messages.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, mediasort.handle, media.handle, tidy.handle, editfiles.handle, makefiles.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -306,6 +307,8 @@ def main():
     if crashed := boot.check_previous():   # catálogo 302-308: si la otra vez se cerró de golpe
         hello += " " + crashed
     boot.start()
+    core.assemble()   # MOTOR 1: el núcleo se arma desde pedazos al arrancar
+    core.start()      # y mira las ventanas nuevas / se duerme si no estás
     if first_time:
         hello = onboarding.INTRO
     screen.sync()   # la pantalla recupera subtítulos, forma, etc.
@@ -317,6 +320,7 @@ def main():
         if profiles.hold(text):   # catálogo 407: con un invitado, tus avisos esperan a que vuelvas
             return
         ui_bus.send("notice", text=text)
+        core.urgent(text)   # MOTOR 1: lo urgente pone el núcleo en alerta roja
         speak.say(voice, text)
         show_reminders()
     reminders.start(remind)   # después del saludo: lo vencido se avisa en orden
@@ -428,6 +432,7 @@ def main():
         if not guest:   # la charla del invitado no queda en tu historial
             chats.log_turn("ale", text, private)
             chats.log_turn("her", answer, private)
+        core.react(text, answer)   # MOTOR 1: se despierta y deja la cara del final
         clip.last_said[0] = answer   # TRAER 11: "copiá lo que dijiste"
         silence.her_said(answer)
         initiative.touch()

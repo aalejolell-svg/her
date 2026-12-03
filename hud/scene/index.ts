@@ -3,6 +3,7 @@ export * from './world/layout';
 export * from './state/coreState';
 export * from './state/coreParams';
 export * from './state/presence';
+export * from './state/coreGesture';
 export * from './motion/spring';
 export * from './motion/analytic';
 export * from './motion/sequence';

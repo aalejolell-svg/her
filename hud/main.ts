@@ -5,7 +5,7 @@
  * llegan de ui.py por EventSource (/events) y se traducen a los eventos del contrato del viejo.
  * Y el reloj arranca en 0 como en su simulador (dev/main.ts): con Date.now() la GPU pierde precisión.
  */
-import { DEFAULT_DIRECTOR_OPTIONS, HudDirector, hudEvent, parseHudEvent, HudEventError, type AnyHudEvent, type HudEventPayloads, type HudEventType } from '@jarvis/hud-scene';
+import { coreGesture, type CoreCommand, DEFAULT_DIRECTOR_OPTIONS, HudDirector, hudEvent, parseHudEvent, HudEventError, type AnyHudEvent, type HudEventPayloads, type HudEventType } from '@jarvis/hud-scene';
 import { HudRenderer, Palette, PresenceScreen, WorkDesk, setDisplayEpoch } from '@jarvis/hud-scene/render';
 
 const params = new URLSearchParams(location.search);
@@ -62,10 +62,15 @@ function setState(next: string) {
   if (next === state) return;
   if (state === 'listening') emit('voice.listen.end', { reason: 'silence' } as never, 'voice');
   if (state === 'thinking') emit('llm.request.end', { request_id: 'her', ok: true } as never);
+  // MOTOR 1: después de «chau» el núcleo se duerme (chiquito, respirando) y al volver se despierta.
+  if (next === 'sleep') coreGesture.push({ op: 'sleep', on: true });
+  else if (state === 'sleep') coreGesture.push({ op: 'sleep', on: false });
   state = next;
   if (next === 'listening') emit('voice.listen.start', {} as never, 'voice');
   if (next === 'thinking') emit('llm.request.start', { request_id: 'her', provider: 'her', model: '-', purpose: 'chat', local: false } as never);
 }
+
+(window as unknown as { __coreGesture: unknown }).__coreGesture = coreGesture;   // para las pruebas visuales (tools_hudshot)
 
 function handle(m: any) {
   switch (m.k) {
@@ -114,10 +119,11 @@ function handle(m: any) {
     case 'weather': {   // TRAER 25
       const { k: _k, ...rest } = m; emit('ambient.weather', rest as never, 'bridge'); break;
     }
-    case 'spectrum': emit('media.spectrum', { bands: m.bands }, 'bridge'); break;   // TRAER 23
+    case 'spectrum': emit('media.spectrum', { bands: m.bands }, 'bridge'); coreGesture.spectrum(m.bands); break;   // TRAER 23
     case 'net': emit('system.network', { down_bps: m.down_bps, up_bps: m.up_bps }, 'bridge'); break;   // TRAER 24
     case 'palette': for (const fn of paletteListeners) fn(); break;
     case 'quit': window.close(); break;
+    case 'core': coreGesture.push(m as unknown as CoreCommand); break;   // MOTOR 1: lenguaje corporal del núcleo
   }
 }
 

@@ -20,6 +20,9 @@ import {
 import { PALETTE } from '../identity/palette';
 import { ParticleCore } from './ParticleCore';
 import type { HudFrame } from '../director/HudDirector';
+import { coreGesture } from '../state/coreGesture';
+
+const SPARK = [new THREE.Color('#FFC24A'), new THREE.Color('#7FF3FF'), new THREE.Color('#6BFFA8')];
 
 const SEGMENTS_MAX = 12;
 
@@ -221,25 +224,46 @@ export class CoreVisual {
     const p = frame.params;
     const t = frame.now / 1000;
 
-    const breath = p.breathHz > 0 ? Math.sin(t * Math.PI * 2 * p.breathHz) * p.breathDepth : 0;
-    this.u.glow.value = p.heartGlow * (1 + breath * 0.35) * (1 - frame.tone.night * 0.18);
+    // MOTOR 1: lenguaje corporal (forma, cara, destello, mirada, sueño, alerta, armado, baile).
+    const g = coreGesture.update(dt, frame.now, frame.activity, frame.music.bass + frame.music.mid * 0.3);
+    const G = this.particleCore.g;
+    G.wRing.value = g.ring; G.wColumn.value = g.column; G.wWheel.value = g.wheel; G.wPulse.value = g.pulse;
+    G.morph.value = Math.min(1, g.ring + g.column + g.wheel + g.pulse);
+    G.red.value = g.red; G.sleep.value = g.sleep; G.pieces.value = g.pieces; G.kick.value = g.kick * g.dance; G.dance.value = g.dance;
+    const arr = this.particleCore.bands.array as number[];
+    for (let i = 0; i < 16; i++) arr[i] = g.bands[i]!; G.spark.value = g.spark;
+    G.sparkCol.value.copy(SPARK[g.sparkHue] ?? SPARK[0]!);
+    const f = g.face;
+    G.faceOn.value = f.on; G.eyeOpen.value = Math.max(0.03, f.open * f.blink); G.eyeSmile.value = f.smile; G.eyeSad.value = f.sad;
+    G.eyeSize.value = f.size; G.mouthCurve.value = f.curve; G.mouthOpen.value = f.mouthOpen; G.mouthWidth.value = f.width;
+    G.faceTilt.value = f.tilt; G.lookX.value = f.lookX; G.lookY.value = f.lookY;
+
+    // Dormida: respira lento y hondo (≈7 por minuto).
+    const sleepBreath = Math.sin(t * Math.PI * 2 * 0.12) * 0.9;
+    const awakeBreath = p.breathHz > 0 ? Math.sin(t * Math.PI * 2 * p.breathHz) * p.breathDepth : 0;
+    const breath = awakeBreath + (sleepBreath - awakeBreath) * g.sleep;
+    this.u.glow.value = p.heartGlow * (1 + breath * 0.35) * (1 - frame.tone.night * 0.18) * (1 - f.on * 0.38) * (1 - g.sleep * 0.35) * (1 + g.red * 0.35);
     this.u.warm.value = frame.tone.warm;
     this.u.night.value = frame.tone.night;
     this.u.scene.value = frame.scene;
     this.u.turbulence.value = p.turbulence;
     this.u.voice.value = frame.voiceLevel * p.voiceCoupling;
-    this.u.bass.value = frame.music.bass;
-    this.u.mid.value = frame.music.mid;
-    this.u.high.value = frame.music.high;
+    const boost = 1 + g.dance * 0.9; // bailando, la música mueve más
+    this.u.bass.value = Math.min(1.4, frame.music.bass * boost);
+    this.u.mid.value = Math.min(1.4, frame.music.mid * boost);
+    this.u.high.value = Math.min(1.4, frame.music.high * boost);
     this.u.breath.value = breath;
     this.u.violet.value = p.violet;
-    this.u.alert.value = p.alert;
+    this.u.alert.value = p.alert * (1 - g.red);
     this.u.flash.value = p.flash * Math.max(0, Math.sin(Math.min(1, (frame.now % 900) / 900) * Math.PI));
-    this.u.build.value = Math.min(1, frame.coreBuild * 1.25);
+    this.u.build.value = g.build ?? Math.min(1, frame.coreBuild * 1.25);
 
     // Posición y escala en el mundo.
-    this.root.position.set(frame.core.x, frame.core.y, 0);
-    this.root.scale.setScalar(frame.core.diameter / 2);
+    // Mira hacia donde pasa algo: se corre un poco y gira hacia ese lado. Dormida: se achica.
+    const shake = g.red > 0.05 ? Math.sin(t * 61) * g.red * frame.core.diameter * 0.004 : 0;
+    this.root.position.set(frame.core.x + g.look.x * frame.core.diameter * 0.06 + shake, frame.core.y + g.look.y * frame.core.diameter * 0.04, 0);
+    this.root.rotation.set(-g.look.y * 0.28, g.look.x * 0.4, 0);
+    this.root.scale.setScalar((frame.core.diameter / 2) * (1 - g.sleep * 0.42 + breath * g.sleep * 0.03));
     this.root.visible = frame.core.diameter > 0;
 
     // Construcción progresiva (apertura): cada capa aparece en su tramo.
