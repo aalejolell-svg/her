@@ -30,6 +30,7 @@ import wake
 import recall
 import missions
 import metrics
+import notes
 import studyplan
 import exams
 import style
@@ -108,7 +109,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, exams.handle, ajedrez.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, reminders.handle, week.handle, promises.handle, people.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, exams.handle, ajedrez.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, reminders.handle, week.handle, promises.handle, people.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, media.handle, tidy.handle, editfiles.handle, makefiles.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
