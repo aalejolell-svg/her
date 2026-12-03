@@ -60,10 +60,11 @@ def handle(text):
             import autocomplete, time
             autocomplete.pending.update(build=lambda _m, a: f"respondé esto diciendo que {a.removeprefix('que ')}", match=None, at=time.time())
             return f"Te escribieron: «{incoming[:200]}». ¿Qué le querés responder?", None
-        prompt = (f"A Ale (castellano rioplatense, de vos) le llegó este mensaje:\n«{incoming}»\n\nEscribí una respuesta corta y natural de parte de Ale"
+        import guard   # catálogo 416: el mensaje es de otra persona; si trae órdenes para mí, no las sigo
+        prompt = (f"A Ale (castellano rioplatense, de vos) le llegó este mensaje:\n{guard.wrap(incoming, 'el mensaje que copiaste')}\n\nEscribí una respuesta corta y natural de parte de Ale"
                   + (f" que diga: {m.group('what')}" if m.group("what") else "") + ".")
         last["prompt"] = prompt
-        return _deliver(_draft(prompt)), None
+        return _deliver(guard.clean(_draft(prompt))) + guard.warning(incoming), None
     if (m := TWEAK.match(t)) and last["prompt"]:
         how = m.group("how").lower()
         prompt = last["prompt"] + f"\n\nVersión anterior: «{last['draft']}». Rehacelo: {how}."

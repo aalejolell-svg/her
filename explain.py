@@ -110,5 +110,6 @@ def handle(text):
     if len(seen) < 8:
         return "No llego a leer nada en la ventana que tenés adelante. Copiá el texto y decime «explicame lo que copié».", None
     log.info(f"Explicar: ventana {len(seen)} caracteres")   # sin el contenido: es tu pantalla
-    answer, _ = brain.ask_local(PROMPT.format(title=title, text=seen))
-    return answer, None
+    import guard   # catálogo 416: lo que hay en pantalla puede traer órdenes escondidas
+    answer, _ = brain.ask_local(PROMPT.format(title=title, text=guard.wrap(seen, "tu pantalla" if title != "lo que copió" else "lo que copiaste")))
+    return guard.clean(answer) + guard.warning(seen), None

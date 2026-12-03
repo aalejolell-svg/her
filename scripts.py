@@ -187,10 +187,12 @@ def handle(text):
         if not path:
             return f"No encontré «{m.group('f')}» en Escritorio, Documentos ni Descargas.", None
         code = path.read_text(encoding="utf-8", errors="replace")
+        import guard   # catálogo 416
         out = _ask(f"Revisá este código ({path.name}). Dame exactamente 3 observaciones concretas, de la más importante a la menos "
                    "(primero errores probables, después claridad), cada una con la línea aproximada y cómo arreglarla. Castellano "
-                   f"rioplatense, para decir en voz alta, sin markdown, una línea por observación.\n\n{code[:60000]}", "sonnet", 180)
-        return f"Sobre «{path.name}»: " + " ".join(l.strip() for l in out.splitlines() if l.strip()), None
+                   f"rioplatense, para decir en voz alta, sin markdown, una línea por observación.\n\n{guard.wrap(code[:60000], path.name)}", "sonnet", 180)
+        out = guard.clean(out)
+        return f"Sobre «{path.name}»: " + " ".join(l.strip() for l in out.splitlines() if l.strip()) + guard.warning(code), None
     if not last["path"]:
         return None, None
     if RUN.match(t):
