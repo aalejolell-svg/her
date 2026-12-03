@@ -20,7 +20,7 @@ MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agost
           "noviembre", "diciembre"]
 ADD = re.compile(r"^(?:\w+,\s*)?(?:anot[aá](?:me)?|agreg[aá](?:me)?|sum[aá](?:me)?|pon[eé](?:me)?)\s+"
                  r"(?:un |una |como |de |el )?(?:pendiente|tarea|a (?:mis |los )?pendientes|en (?:mis |los )?pendientes)\s*[:,]?\s*(?P<x>.+)$", re.I)
-LIST = re.compile(r"\bqu[eé] (pendientes|tareas) tengo\b|\b(mis|los) pendientes\b\??$|\bqu[eé] me falta hacer\b", re.I)
+LIST = re.compile(r"\bqu[eé] (pendientes|tareas) tengo\b|\bqu[eé] tengo (?:de )?pendientes?\b|\b(mis|los) pendientes\b\??$|\bqu[eé] me falta hacer\b", re.I)
 FIRST = re.compile(r"\bqu[eé] (hago|deber[ií]a hacer|me conviene hacer) primero\b|\bpor d[oó]nde empiezo\b|\bqu[eé] es lo m[aá]s urgente\b", re.I)
 DONE = re.compile(r"^(?:\w+,\s*)?(?:ya hice|ya termin[eé]|termin[eé]|tach[aá](?:me)?|list[oa]|hecho)\s+(?:con\s+)?(?:lo de\s+|el pendiente\s+|la tarea\s+)?(?P<x>.+?)[.!]*$", re.I)
 PRIO = re.compile(r"[,.]?\s*\b(?:es\s+)?(urgente|importante|prioritari[oa]|con prioridad)\b[,.]?", re.I)

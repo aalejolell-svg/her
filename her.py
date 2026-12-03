@@ -59,6 +59,7 @@ import boot
 import autonomy
 import guard
 import audit
+import safemode
 import audionotes
 import brain as brain_mod
 import exams
@@ -138,7 +139,7 @@ log = logging.getLogger("her")
 
 # En orden: despedida/no molestar, confirm (si Her preguntó "¿lo cierro?", la próxima frase es la respuesta),
 # recordatorios ("avisame en 5 minutos que pause la música" no es pausar ahora), música y programas
-LOCAL = (stop.handle, wake.handle, exams.handle, ajedrez.handle, autonomy.handle, guard.handle, audit.handle, permissions.handle, planrun.handle, verify.handle, troubleshoot.handle, classes.handle, office.handle, versions.handle, scripts.handle, emailer.handle, calevents.handle, storage.handle, boot.handle, research.handle, trips.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, languages.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, meetings.handle, creative.handle, breakdown.handle, audionotes.handle, activities.handle, security.handle, reminders.handle, week.handle, promises.handle, people.handle, messages.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
+LOCAL = (stop.handle, wake.handle, safemode.handle, exams.handle, ajedrez.handle, autonomy.handle, guard.handle, audit.handle, permissions.handle, planrun.handle, verify.handle, troubleshoot.handle, classes.handle, office.handle, versions.handle, scripts.handle, emailer.handle, calevents.handle, storage.handle, boot.handle, research.handle, trips.handle, presence.handle, study.handle, recovery.handle, companion.handle, style.handle, languages.handle, library.handle, selfdesc.handle, autocomplete.handle, validate.handle, contextual.handle, desktop.handle, expiry.handle, contradict.handle, source.handle, algebra.handle, decide.handle, tutor.handle, calc.handle, metrics.handle, commands.handle, privacy.handle, honest.handle, sarcasm.handle, initiative.handle, tone.handle, screen.handle, cooling.handle, sysinfo.handle, explain.handle, clip.handle, nightly.handle, power.handle, procs.handle, startup.handle, pcinfo.handle, health.handle, displays.handle, perf.handle, activity.handle, rgb.handle, confirm.handle, routines.handle, missions.handle, conditions.handle, meetings.handle, creative.handle, breakdown.handle, audionotes.handle, activities.handle, security.handle, reminders.handle, week.handle, promises.handle, people.handle, messages.handle, notes.handle, studyplan.handle, projects.handle, goals.handle, habits.handle, lists.handle, todos.handle, backup.handle, memctl.handle, memory.handle, journal.handle,
          phrases.handle, notify.handle, youtube.handle, news.handle, audiodev.handle, audioout.handle, mediasort.handle, media.handle, tidy.handle, editfiles.handle, makefiles.handle, fileops.handle, files.handle, winmove.handle, keys.handle, shot.handle, apps.handle)
 
 
@@ -194,7 +195,11 @@ def local_command(text):
             afters = [f for _, _, f in done if f]
             said = " ".join(a if a else f"«{s}» no lo puedo hacer sola." for s, a, _ in done)
             return said, ((lambda: [f() for f in afters]) if afters else None)
+    blocked = False
     for handler in LOCAL:
+        if safemode.blocks(handler.__module__):   # catálogo 413: en modo seguro ni lo intento
+            blocked = True
+            continue
         try:
             answer, after = handler(meant)
         except Exception as e:
@@ -208,9 +213,12 @@ def local_command(text):
             commands.record(meant, last_local)   # catálogo 99-101: historial, repetir y favoritos
             context.note(handler.__module__, meant)
             return answer, after
-    answer, after = toolpick.run(meant, local_command)   # catálogo 12: la misma orden con otras palabras
-    if answer:
-        return answer, after
+    if blocked and safemode.active() and toolpick.IMPERATIVE.match(meant):
+        return safemode.refusal(), None   # parece una orden para algo bloqueado: lo digo en vez de mandarlo al cerebro
+    if not safemode.active():
+        answer, after = toolpick.run(meant, local_command)   # catálogo 12: la misma orden con otras palabras
+        if answer:
+            return answer, after
     context.note(None, text)
     return None, None
 
@@ -276,6 +284,7 @@ def main():
     control.brain = brain              # TRAER 43: paneles Comandos y Ajustes del HUD
     control.try_hook = lambda t: local_command(t)[0]
     control.apply_saved()
+    safemode.boot_flag()   # catálogo 413: python her.py --seguro
     audit.install()   # catálogo 414: cada cambio de permiso queda anotado
     control.test_say = lambda t, i: speak.say_on(voice, t, i)   # «Probar» una salida
     control.serve()   # el HUD (ui.py, otro proceso) le pide acá Comandos, Ajustes y /metrics
@@ -368,7 +377,7 @@ def main():
             private = last_local in PRIVATE_LOCAL
             log.info(f"Orden: {'(privado)' if private else repr(answer)}")
         else:
-            facts = world.context(text) + hush + honest.hint() + sarcasm.hint() + control.address_hint() + opinions.hint(text) + tutor.hint(text) + decide.hint(text) + troubleshoot.hint(text) + recovery.hint(text) + companion.hint() + style.hint() + exams.hint() + languages.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
+            facts = world.context(text) + hush + honest.hint() + sarcasm.hint() + control.address_hint() + opinions.hint(text) + tutor.hint(text) + decide.hint(text) + troubleshoot.hint(text) + safemode.hint() + recovery.hint(text) + companion.hint() + style.hint() + exams.hint() + languages.hint() + (f"\n{voice_hint}" if voice_hint else "")   # hora; clima si preguntás
             facts_ms = (time.perf_counter() - t) * 1000
             t = time.perf_counter()
             private = privacy.is_private(text)
