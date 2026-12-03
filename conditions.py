@@ -58,8 +58,15 @@ def parse(c):
     if m := APP.search(c):
         shown = (m.group("app") or m.group("app2")).strip()
         opens = (m.group("how") or "").lower().startswith("abr")
-        return ("app_open" if opens else "app_close"), shown.lower(), None, None, f"se {'abre' if opens else 'cierra'} {shown}"
+        return ("app_open" if opens else "app_close"), shown.lower(), None, None, f"se {'abrió' if opens else 'cerró'} {shown}"
     return None
+
+
+def _future(said):
+    """'se abrió Discord' → 'cuando se abra Discord'; 'la CPU pasa del 90 %' → 'si la CPU pasa del 90 %'."""
+    if said.startswith(("se abrió", "se cerró")):
+        return "cuando " + said.replace("se abrió", "se abra", 1).replace("se cerró", "se cierre", 1)
+    return "si " + said
 
 
 def add(c):
@@ -68,12 +75,12 @@ def add(c):
         return None
     kind, arg, n, until, said = p
     if kind == "app_close" and not _running(arg):
-        return f"Ahora no veo {said.removeprefix('se cierra ')} abierto: no tendría qué avisarte."
+        return f"Ahora no veo {said.removeprefix('se cerró ')} abierto: no tendría qué avisarte."
     with _db() as con:
         con.execute("INSERT INTO conditions (kind, arg, n, said, created, until) VALUES (?, ?, ?, ?, ?, ?)",
                     (kind, arg, n, said, time.time(), until))
     log.info(f"Aviso condicional: {kind} {arg} {n}")
-    return f"Dale, te aviso {'cuando' if kind.startswith('app') else 'si'} {said}."
+    return f"Dale, te aviso {_future(said)}."
 
 
 def _running(app):
@@ -161,7 +168,7 @@ def handle(text):
     if LIST.search(t):
         with _db() as con:
             rows = con.execute("SELECT said FROM conditions WHERE fired IS NULL ORDER BY id").fetchall()
-        return ("Te aviso si " + "; si ".join(s for s, in rows) + "." if rows else "No tengo avisos puestos."), None
+        return ("Te aviso " + "; ".join(_future(x) for x, in rows) + "." if rows else "No tengo avisos puestos."), None
     if CANCEL.search(t):
         with _db() as con:
             n = con.execute("UPDATE conditions SET fired = -2 WHERE fired IS NULL").rowcount
