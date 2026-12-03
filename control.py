@@ -80,6 +80,7 @@ TOOLS = {
     "shot": ("Escritorio", "Captura de pantalla", "sacá una captura", "R1"),
     "files": ("Archivos", "Buscar y abrir archivos", "buscá el archivo presupuesto", "R0"),
     "editfiles": ("Archivos", "Editar archivos de texto", "agregá al archivo ideas: probar pan casero", "R1"),
+    "desktop": ("Escritorio", "Escritorios virtuales", "¿qué hay en el escritorio?", "R0"),
     "contextual": ("Escritorio", "Comandos según la app activa", "¿qué te puedo decir acá?", "R1"),
     "makefiles": ("Archivos", "Crear archivos y carpetas", "creá una nota en el escritorio que diga: hola", "R1"),
     "fileops": ("Archivos", "Notas y mover archivos", "leeme mis notas", "R0"),
