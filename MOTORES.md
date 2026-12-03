@@ -49,6 +49,57 @@ y qué llevar
 53 Usar la PC entera hablando · 55 Ordenar el escritorio con animación · 56 Resumir videos de YouTube · 57 Proponer
 automatizaciones de mi rutina
 
+**Agregados el 3/12/2026 (segundo pedido de Ale):**
+
+**MOTOR 10 · CONOCERME** (perfil que usan todos los demás motores)
+- Entrevista inicial: la primera vez (o «conoceme») propone charlar media hora. Charla natural, no formulario: gustos
+  (tecnología, actores, series, juegos, música, comida), rutina, qué estudia, qué lo pone bien o mal, metas. Repregunta
+  y se engancha como una persona.
+- Perfil vivo: se guarda en memoria y se actualiza solo en cada charla («me dijiste que te gusta X, ¿seguís?»).
+  «¿Qué sabés de mí?» lo muestra en el HUD y se puede corregir o borrar.
+- Noticias a su medida: «¿querés las noticias de hoy?» → solo lo que le importa, con datos concretos («la acción de
+  Nvidia subió 4 %», «hay tráiler nuevo de Tom Holland»). Avisa sola si sale algo grande.
+- Recomendaciones según el perfil; después pregunta qué le pareció, para aprender.
+- No se cargan gustos a mano: salen de la entrevista. Lo íntimo queda local (Qwen).
+
+**MOTOR 11 · BITÁCORA** (su libro de memoria)
+- Le dicta el día: qué hizo y cómo se sintió («anotá en la bitácora…»), o a la noche Her pregunta «¿querés contarme el
+  día?». Si no contesta, no insiste.
+- Guarda por fecha: qué hizo, cómo se sintió y con quién, con sus palabras tal cual (solo corrige errores de transcripción).
+- «¿Qué hice el martes?», «¿cuándo fui al gym?», «¿cómo estuve esta semana?» → lo busca y lo lee. Calendario en el
+  HUD con el ánimo de cada día por color.
+- ESCUCHA, NO OPINA: con lo que siente, solo entiende y anota. Nada de consejos, juicios ni «deberías». A lo sumo
+  «anotado» o «entiendo». Opina solo si se lo pide.
+- HUMOR NEGRO: entiende la joda («me quiero pegar un corchazo», «me mato si pierdo el parcial»). No dramatiza y NUNCA
+  llama ni avisa a nadie (policía, emergencias, contactos). Solo si algo suena serio de verdad, pregunta una vez con
+  tacto: «¿lo decís en joda o estás mal en serio?». Si está bien, sigue normal. Si está mal, lo escucha y le ofrece el
+  número de ayuda gratis (135 en CABA o 0800-999-0091), sin insistir.
+- PRIVACIDAD TOTAL: solo Qwen local, nunca a Claude ni a internet, guardada cifrada. Borrar pide confirmación.
+- Exportar a PDF o txt.
+
+**MOTOR 12 · OPINIÓN PROPIA** (como Samantha en Her)
+- Opiniones de verdad sobre películas, música, juegos, tecnología, ideas y decisiones, dichas con personalidad, no
+  «depende de cada uno».
+- Puede no estar de acuerdo y discutir con argumentos, con respeto y humor. Si la convence, lo reconoce («ok, me
+  ganaste»); si no, se mantiene.
+- Sus gustos se forman con el tiempo según lo que «escucha», lee e investiga en su tiempo libre (Motor 5) y se guardan
+  en su perfil propio: «¿cuál es tu peli favorita?» siempre da la misma, salvo que cambie de opinión y lo cuente.
+- Opina sola cuando viene al caso, sin abusar (la regula la perilla de iniciativa).
+- Se acuerda de las discusiones y las retoma («¿seguís pensando que Spider-Man 2 es mejor que No Way Home?»).
+- Honestidad: si le pide opinión sincera sobre algo suyo, la da en serio, con tacto.
+- Límite: con los sentimientos de Ale y la bitácora NO opina (Motor 11). Ahí solo escucha.
+
+**MOTOR 9 · ESCENAS DE PELÍCULA**
+- Interstellar: cuenta regresiva de misión con barra en el HUD («tesis: quedan 12 días»), «hagamos un trato» (negocia:
+  estudiás 1 h y te pongo música), modo misión (voz seria, HUD de nave, reporte por fases), dilatación del tiempo en
+  joda («1 h de juego = 2 días de tesis»).
+- Jarvis: taller holográfico («desarmá esta idea», piezas flotantes con el Motor 2), escaneo de la PC estilo traje
+  (animación por CPU, GPU, discos y temperatura con diagnóstico), «a ver qué tenemos» (briefing cinematográfico de un
+  tema con paneles).
+- Matrix: lluvia de código en el núcleo cuando programa o busca.
+
+**ORDEN (pedido de Ale):** terminar Motor 2 → 10 → 11 → 12 → 3, 4, 5, 6, 7, 8 → al final el 9.
+
 ---
 
 ## Lo que ya hay (base sobre la que se construye)
@@ -163,6 +214,51 @@ Más: animación de lo que hizo (Motor 2), resumen de videos (subtítulos de You
 (secuencias repetidas en el registro de actividad → propuesta de automatización con `routines`).
 **Lo usan.** 53, 55, 56, 57.
 
+### MOTOR 10 · Conocerme — `profile.py` (perfil) + `interview.py` (entrevista) + `foryou.py` (noticias y recomendaciones)
+**Qué hace.** Un perfil estructurado en her.db (`profile_facts`: tema, clave, valor, confianza, fuente = entrevista /
+charla / corrección, fecha, privado sí/no, vigente). La **entrevista** es un modo de charla con un guion de temas
+(no de preguntas): Her sabe qué temas le faltan cubrir y cuánto, y deja que el cerebro charle libre con una consigna
+(«estás conociendo a Ale: preguntá de a una cosa, repreguntá lo interesante, contá algo tuyo»); después de cada turno,
+un extractor saca hechos del intercambio (Qwen local si es íntimo, si no Haiku) y los guarda. Se puede pausar y
+retomar («seguimos después») y avanza por temas hasta ~30 min. El **perfil vivo**: en charlas normales el mismo
+extractor actualiza o marca cambios; si algo es viejo o se contradice, Her lo confirma una vez («¿seguís con X?»).
+«¿Qué sabés de mí?» → panel en el HUD (tarjetas por tema) + resumen hablado; «eso no», «borrá lo de X», «ya no me
+gusta X» corrigen. **Para vos**: un selector de intereses (perfil → consultas) que alimenta noticias (`news.py` ya
+trae titulares; acá se filtran y se buscan datos concretos: cotizaciones, estrenos, tráilers, resultados) y
+recomendaciones (series, pelis, música, juegos) con feedback que ajusta la confianza.
+**Lo usan.** Motor 5/12 (de qué hablar, qué opinar), 6 (gustos de música por ambiente), 7 (rutina), 3 (qué juego es).
+
+### MOTOR 11 · Bitácora — `diary.py` (+ cifrado con DPAPI de Windows)
+**Qué hace.** Entradas por fecha `{fecha, texto tal cual (corregido de transcripción), qué hizo, cómo se sintió,
+ánimo -2..+2, con quién, etiquetas}` en `diary.db` aparte, **cifradas con DPAPI** (atadas a tu usuario de Windows;
+nada de claves en archivos). Todo el procesamiento con **Qwen local**; el módulo se marca privado para que nunca pase
+nada a Claude ni a internet. Modos: dictado («anotá en la bitácora…», o la pregunta de la noche, una vez y sin
+insistir), consulta (fechas relativas, búsqueda por actividad/persona/ánimo, resumen de la semana leído con sus
+palabras), calendario del mes en el HUD con color por ánimo, exportar (txt/PDF a Documentos). Regla de tono: en este
+motor Her **no aconseja ni juzga**: responde «anotado» / «entiendo» / un reflejo corto. **Detector de riesgo** de dos
+niveles: (1) joda/humor negro reconocido por contexto → nada; (2) algo serio de verdad (varias señales: sin tono de
+joda, desesperanza, plan, repetición) → una sola pregunta con tacto; si está mal, escucha y ofrece 135 (CABA) /
+0800-999-0091, sin insistir. **Nunca** llama, avisa ni manda nada a nadie. Borrar pide confirmación.
+**Lo usan.** Motor 7 (diario del capitán y ánimo semanal salen de acá), 10 (perfil), 12 (límite: acá no opina).
+
+### MOTOR 12 · Opinión propia — `stance.py` (sobre `opinions.py` y `growth.py`)
+**Qué hace.** Un perfil de Her (`her_taste`: tema, objeto, postura, fuerza, razones, de dónde salió, fecha, historial
+de cambios) que se consulta **antes** de opinar: si ya tiene postura la mantiene (consistencia); si no, la forma una
+vez (con razones, inspirada en sus rasgos y en lo que «leyó» en su tiempo libre) y la guarda. Discusiones guardadas
+(`debates`: tema, su postura, la de Ale, argumentos, resultado = ganó/cedió/empate) con reglas: cede solo ante un
+argumento nuevo y bueno, y lo dice («ok, me ganaste») cambiando la postura con historial. Retoma discusiones viejas
+de vez en cuando (perilla de iniciativa). Honestidad con tacto cuando le piden crítica sincera. Filtro de límite: si
+el tema es un sentimiento de Ale o viene de la bitácora → no opina.
+**Lo usan.** Motor 5 (vida propia), 4 (tono), 10 (recomendaciones con opinión).
+
+### MOTOR 9 · Escenas de película — `scenes.py` + capas del HUD
+**Qué hace.** Escenas = combinación declarativa de los otros motores: forma del núcleo (1), hologramas/paneles (2),
+voz (4), ambiente (6), tiempo (7). Interstellar: misiones con fecha y barra persistente en el HUD, «tratos» (contrato
+con condición medible y premio, verificado con actividad real), modo misión (fases + reportes), dilatación en joda.
+Jarvis: taller holográfico (Motor 2 con piezas que se separan), escaneo de la PC (secuencia animada sobre sensores
+reales: CPU, GPU, discos, temperaturas, con diagnóstico), briefing «a ver qué tenemos». Matrix: capa de lluvia de
+código en el núcleo mientras programa o busca.
+
 ---
 
 ## Estado
@@ -175,5 +271,11 @@ Más: animación de lo que hizo (Motor 2), resumen de videos (subtítulos de You
 - [ ] Motor 6 — Ambientes
 - [ ] Motor 7 — Tiempo y vida
 - [ ] Motor 8 — Control total
+- [ ] Motor 10 — Conocerme
+- [ ] Motor 11 — Bitácora
+- [ ] Motor 12 — Opinión propia
+- [ ] Motor 9 — Escenas de película
+
+**Orden de trabajo:** Motor 2 → 10 → 11 → 12 → 3 → 4 → 5 → 6 → 7 → 8 → 9.
 
 Pausado (para el final): catálogo interno 403 MCP y el resto del nivel 4/5 técnico.
