@@ -49,6 +49,7 @@ TOOLS = {
     "conditions": ("Agenda", "Avisos condicionales", "¿qué avisos tengo?", "R0"),
     "companion": ("Agenda", "Acompañamiento (estudio, trabajo, entreno)", "¿cuánto llevo?", "R0"),
     "week": ("Agenda", "Plan y balance de la semana", "¿cómo vengo esta semana?", "R0"),
+    "audionotes": ("Archivos", "Transcribir audios", "transcribí el último audio", "R0"),
     "breakdown": ("Agenda", "Dividir objetivos en pasos", "¿por dónde arranco con la mudanza?", "R0"),
     "creative": ("Charla", "Poemas, cuentos e ideas", "escribime un haiku de otoño", "R0"),
     "permissions": ("Sistema", "Permisos por voz", "¿qué podés hacer sin preguntarme?", "R0"),
