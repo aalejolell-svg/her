@@ -14,7 +14,7 @@ import chats
 ASK = re.compile(r"^(?:\w+,\s*)?(?:estoy (?:re |muy |medio )?aburrid[oa]|me aburro|no s[eé] qu[eé] hacer|"
                  r"qu[eé] (?:puedo|podr[ií]a|podemos) hacer|qu[eé] hago (?:hoy|esta (?:tarde|noche|ma[ñn]ana)|el finde|este finde|ahora)|"
                  r"ideas? (?:de qu[eé] hacer|para (?:hacer|el finde|este finde|hoy|la tarde|la noche))|"
-                 r"(?:dame|tir[aá]me|suger[ií]me) (?:una |algunas )?(?:idea|ideas|actividad|actividades|plan|planes)(?: para .+)?)"
+                 r"(?:dame|tir[aá]me|suger[ií]me) (?:una |algunas )?(?:idea|ideas|actividad|actividades|plan|planes)(?: (?:de qu[eé] hacer|para (?:hoy|hacer|salir|el finde|este finde|la tarde|la noche|un rato)\b.*))?)"
                  r"(?P<extra>(?:\s+(?:hoy|ahora|un rato|esta (?:tarde|noche|ma[ñn]ana)|el finde|este finde|con (?:amigos|mi \w+|la familia)))*)[.!?]*$", re.I)
 MORE = re.compile(r"^(?:\w+,\s*)?(?:otra idea|otras ideas|m[aá]s ideas|otra cosa para hacer|alguna otra)[.!?]*$", re.I)
 NARROW = re.compile(r"^(?:\w+,\s*)?algo (?P<how>(?:para hacer )?(?:adentro|afuera|gratis|barato|solo|sola|con amigos|en casa|tranqui|activo|con la familia))[.!?]*$", re.I)
