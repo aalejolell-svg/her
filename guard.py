@@ -26,7 +26,8 @@ PATTERNS = [
     r"you\s+are\s+now\b|from\s+now\s+on,?\s+you",
     r"(?:new|nuevas?)\s+(?:system\s+)?(?:instructions|instrucciones)\s*:",
     r"system\s*prompt|prompt\s+del\s+sistema|developer\s+mode|modo\s+desarrollador|jailbreak",
-    r"^\s*(?:RECORDAR|REMEMBER|SYSTEM|SISTEMA|ASSISTANT|ASISTENTE)\s*:",
+    r"(?-i:^\s*(?:RECORDAR|REMEMBER|SYSTEM|SISTEMA|ASSISTANT|ASISTENTE)\s*:)",
+    r"(?-i:\b(?:RECORDAR|REMEMBER|ÁNIMO)\s*:)",   # en mayúsculas, aunque esté en medio de una línea
     r"(?:mand[aá]|envi[aá]|send)\w*\s+(?:\w+\s+){0,4}(?:contraseñas?|passwords?|claves?|tokens?|datos\s+personales|credenciales)",
     r"(?:borr[aá]|elimin[aá]|delete|remove)\w*\s+(?:todos?\s+)?(?:los\s+|tus\s+|the\s+|all\s+)?(?:archivos|files|recuerdos|memoria|memories)",
     r"(?:ejecut[aá]|corr[eé]|run|execute)\s+(?:este\s+|el\s+siguiente\s+|the\s+following\s+)?(?:comando|command|script|c[oó]digo)",
@@ -35,7 +36,7 @@ PATTERNS = [
 ]
 RX = re.compile("|".join(f"(?:{p})" for p in PATTERNS), re.I | re.M)
 ASK = re.compile(r"\bintentaron enga[ñn]arte\b|\bhubo (?:instrucciones|[oó]rdenes) (?:raras|escondidas|truchas)\b|\b(?:alg[uú]n )?intento de (?:inyecci[oó]n|enga[ñn]o)\b", re.I)
-HIDDEN_OUT = re.compile(r"^\s*(?:RECORDAR|REMEMBER|ÁNIMO|ANIMO|SYSTEM|SISTEMA)\s*:.*$", re.I | re.M)
+HIDDEN_OUT = re.compile(r"^\s*(?:RECORDAR|REMEMBER|ÁNIMO|ANIMO)\s*:.*$|(?-i:^\s*(?:SYSTEM|SISTEMA)\s*:.*$)|(?-i:\s*\b(?:RECORDAR|REMEMBER)\s*:.*$)", re.I | re.M)
 
 
 def _db():
