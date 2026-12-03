@@ -78,6 +78,7 @@ TOOLS = {
     "keys": ("Escritorio", "Teclado y mouse", "escribí: hola", "R2"),
     "shot": ("Escritorio", "Captura de pantalla", "sacá una captura", "R1"),
     "files": ("Archivos", "Buscar y abrir archivos", "buscá el archivo presupuesto", "R0"),
+    "editfiles": ("Archivos", "Editar archivos de texto", "agregá al archivo ideas: probar pan casero", "R1"),
     "makefiles": ("Archivos", "Crear archivos y carpetas", "creá una nota en el escritorio que diga: hola", "R1"),
     "fileops": ("Archivos", "Notas y mover archivos", "leeme mis notas", "R0"),
     "tidy": ("Archivos", "Ordenar carpetas", "ordená Descargas", "R1"),
@@ -86,6 +87,7 @@ TOOLS = {
 
 # Lo que Her pregunta antes de hacer (confirm.ask): módulo → (nombre, riesgo, se puede «Permitir»)
 RULES = {
+    "editfiles": ("Editar archivos de texto", "R1", True),
     "apps": ("Cerrar programas", "R1", True),
     "tidy": ("Ordenar carpetas en subcarpetas", "R1", True),
     "routines": ("Borrar una rutina", "R1", True),
