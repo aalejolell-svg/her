@@ -50,6 +50,7 @@ TOOLS = {
     "companion": ("Agenda", "Acompañamiento (estudio, trabajo, entreno)", "¿cuánto llevo?", "R0"),
     "week": ("Agenda", "Plan y balance de la semana", "¿cómo vengo esta semana?", "R0"),
     "audionotes": ("Archivos", "Transcribir audios", "transcribí el último audio", "R0"),
+    "calevents": ("Organización", "Agregar eventos al calendario", "agendá el dentista el jueves a las 15", "R0"),
     "emailer": ("Comunicación", "Redactar mails (no los manda)", "mandale un mail a Juan diciendo que llego tarde", "R0"),
     "scripts": ("Archivos", "Escribir, correr y revisar scripts", "escribime un script que cuente palabras", "R1"),
     "versions": ("Archivos", "Versiones de proyectos", "¿qué versiones tengo de la tesis?", "R0"),
