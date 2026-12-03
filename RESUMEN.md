@@ -81,4 +81,10 @@
 - **245 · Decidir:** "no sé si ir al cumple o quedarme estudiando" → pros/contras y una pregunta. "decidí ir al cumple" → "¿qué había decidido sobre el cumple?".
 - **417 · Validar:** "recordame a las 25…", "el 31 de febrero…", "recordame ayer…", "timer de 0 minutos", "volumen al 150" → te explica en vez de hacerlo mal.
 
-**Próximo (si se corta la sesión):** nivel 3 (medio), empezando por los que no necesitan hardware: 362 Álgebra, 127 Caducidad, 123 Contradicciones, 124 Procedencia, 108 Condicionales, 93 Biblioteca de comandos, 103 Autocompletado…; después nivel 4; al final VISION.md fase 2 (57-61).
+## Tanda 9 — nivel 3: 362, 127, 123, 124, 125 (qué probar)
+- **362 · Álgebra:** "resolvé 2x más 3 igual a 7", "resolvé x al cuadrado menos 2 igual a 0", "derivada de x al cubo más 2x", "integral de 2x", "factorizá x al cuadrado menos 1". Exacto (sympy, se instaló), sin cerebro.
+- **127 · Caducidad:** contale "mañana tengo parcial"; pasados unos días deja de mencionarlo. "¿qué recuerdos vencieron?" los lista (no se borran).
+- **123 · Contradicciones:** "acordate que vivo en Córdoba" y después "acordate que vivo en Rosario" → "¿qué cambió de lo que sabés de mí?". El viejo queda guardado pero ya no se usa.
+- **124/125 · Procedencia y confianza:** "¿de dónde sacaste que tengo un perro?", "¿estás segura de que vivo en Rosario?" → te cita lo que dijiste y cuándo; lo privado no lo cita; si es viejo te pregunta si sigue así.
+
+**Próximo (si se corta la sesión):** nivel 3: 108 Condicionales, 93 Biblioteca de comandos, 103 Autocompletado, 114 Proyectos, 121 Relaciones, 134 Editar archivos, 19 Errores, 31 Acompañamiento…; después nivel 4; al final VISION.md fase 2 (57-61).
