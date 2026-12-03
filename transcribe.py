@@ -24,8 +24,26 @@ for noisy in ("httpx2", "faster_whisper"):  # no llenar el log con detalles inte
 MODEL = "large-v3-turbo"   # buena calidad en español y rápido en GPU
 
 
+def _free_gpu():
+    """Si Qwen quedó cargado en la GPU de la vez anterior (keep_alive -1), Whisper no entra en los 8 GB y el
+    calentamiento se queda trabado para siempre. Se descarga acá; brain.py lo vuelve a cargar después."""
+    import json
+    import urllib.request
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:11434/api/ps", timeout=2) as r:
+            loaded = [m["name"] for m in json.load(r).get("models", [])]
+        for name in loaded:
+            req = urllib.request.Request("http://127.0.0.1:11434/api/generate", json.dumps({"model": name, "keep_alive": 0}).encode(),
+                                         {"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=10).read()
+            log.info(f"Descargué {name} de la GPU para que entre Whisper")
+    except Exception as e:   # sin Ollama no hay nada que liberar
+        log.debug(f"No pude liberar la GPU: {e}")
+
+
 def load_model():
     t = time.perf_counter()
+    _free_gpu()
     try:
         model = WhisperModel(MODEL, device="cuda", compute_type="int8_float16")
         warm_up(model)  # si CUDA falla, falla acá

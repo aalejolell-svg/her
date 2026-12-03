@@ -126,8 +126,12 @@ def missing_today(today=None):
     return [h for h in habits() if today not in days(h[0])]
 
 
-def start(say_fn, quiet_fn=lambda: False):
+def start(say_fn, quiet=lambda: False):   # her.py lo llama con quiet= como los demás módulos
     """Recordatorio de las 21: una vez por día, si falta alguno."""
+    _set(say_fn, quiet)
+
+
+def _set(say_fn, quiet_fn):
     global say, quiet
     say, quiet = say_fn, quiet_fn
 
