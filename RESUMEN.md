@@ -48,3 +48,20 @@
 - **Casa limpia:** "protocolo casa limpia" → dice qué cierra y pregunta; nunca fuerza; después pregunta si apaga.
 - **Logs:** her.log ya no guarda mails, claves, tarjetas, teléfonos ni tu carpeta de usuario.
 - **Compuestas:** "¿cuánto espacio me queda y qué pendientes tengo?", "abrí Spotify y bajá el volumen".
+
+## Tanda 6 — TRAER 36 a 43, audio propio y catálogo 99-102, 236-237 (qué probar)
+**Primero reiniciá Her** (cerrala y `.venv\Scripts\python her.py`): todo esto es nuevo y la que está abierta es la vieja.
+- **36 · Palabra clave:** "solo contestá si te nombro" → después solo responde a «Jarvis» o «Her» (20 s de seguimiento). "contestá todo" lo apaga.
+- **37 · Cortarla:** hablale encima mientras contesta, con volumen alto y bajo: se tiene que callar y no cortarse sola.
+- **38 · Memoria por significado:** contale algo ("mi perro se llama Toto") y otro día preguntá "¿cómo se llamaba mi mascota?".
+- **39 · Misiones:** "misión: investigá qué placa de video conviene por 300 dólares" (pregunta antes, usa cuota de Claude) → "¿cómo van las misiones?".
+- **40 · Ventiladores:** "¿cómo están los ventiladores?", "¿está bien refrigerada?".
+- **41 · Ajedrez:** "juguemos al ajedrez", "me rindo".
+- **42 · Métricas:** "¿qué tan rápido estás?", "¿tuviste errores?". También en el navegador: http://127.0.0.1:47812/metrics
+- **43 · Paneles del HUD (monitor izquierdo, menú del núcleo → Comandos y Ajustes):** Comandos lista lo que Her hace sola; «Probar» corre los que solo miran. En Ajustes → Permisos: poné «Mover archivos» en Prohibir y pedí "mové el archivo X a documentos" → no lo hace. Apagar/forzar cierres no se pueden poner en Permitir.
+- **Audio propio:** en Ajustes → Audio están tus salidas y micrófonos reales con «Probar». Por voz: "hablame por los auriculares", "pasate a los parlantes" (te pregunta cuál), "hablame por el G24F", "escuchame por el otro mic", "usá el micrófono del HyperX", "¿por dónde me hablás?", "¿qué micrófono usás?". Reiniciá Her: tiene que seguir por lo que elegiste. Desenchufá los auriculares: avisa y pasa al predeterminado; enchufalos: avisa y vuelve.
+- **Ajustes de Her:** voz (Dora/Alex/Santa), volumen y velocidad de Her, sarcasmo, iniciativa, todo privado, no guardar nada, palabra clave, y en qué monitor va el núcleo (se aplica al reabrir).
+- **99-102 · Órdenes:** "¿qué te pedí hoy?", "otra vez", "¿qué dijiste?", "guardá eso en favoritos", "¿cuáles son mis favoritos?", "favorito 1", "cuando diga Spoti, es Spotify" y después "abrí Spoti", "¿qué alias tengo?".
+- **236-237 · Listas:** "agregá leche y pan a la lista de compras", "anotá en la lista del súper: yerba y café", "¿qué hay en la lista de compras?", "ya compré la leche", "agregá Interestelar a la lista de películas", "¿qué listas tengo?", "vaciá la lista de compras" (pregunta).
+
+**Próximo (si se corta la sesión):** catálogo nivel 2, empezando por 130 Respaldo; después nivel 3 y 4; al final VISION.md fase 2 (57-61).
