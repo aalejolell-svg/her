@@ -38,17 +38,22 @@ def add(text, private=False):
         return False
     with _db() as con:
         if con.execute("SELECT 1 FROM facts WHERE lower(text) = lower(?)", (text,)).fetchone():
+            # catálogo 127: si era por un tiempo y lo vuelve a decir, vale de nuevo desde hoy
+            con.execute("UPDATE facts SET created = CURRENT_TIMESTAMP WHERE lower(text) = lower(?)", (text,))
             return False
         con.execute("INSERT INTO facts (text, private) VALUES (?, ?)", (text, int(private)))
     log.info(f"Recuerdo nuevo{' (privado)' if private else ''}: {text!r}")
     return True
 
 
-def facts(private=None):
-    """Todos, o solo los privados (True) / solo los que puede ver Claude (False)."""
+def facts(private=None, include_expired=False):
+    """Todos, o solo los privados (True) / solo los que puede ver Claude (False).
+    Catálogo 127: los que eran por un tiempo ("mañana tengo parcial") y ya vencieron no salen, salvo include_expired."""
+    import expiry
     where = "" if private is None else f" WHERE private = {int(private)}"
     with _db() as con:
-        return con.execute(f"SELECT id, text FROM facts{where} ORDER BY id").fetchall()
+        rows = con.execute(f"SELECT id, text, created FROM facts{where} ORDER BY id").fetchall()
+    return [(i, t) for i, t, c in rows if include_expired or not expiry.expired(t, c)]
 
 
 def prompt_block():
@@ -56,7 +61,11 @@ def prompt_block():
     known = facts(private=False)[-MAX_IN_PROMPT:]
     block = INSTRUCTION
     if known:
-        block += " Lo que ya sabés de ale: " + "; ".join(t for _, t in known) + "."
+        import expiry
+        with _db() as con:   # catálogo 127: a lo que es por un tiempo, la fecha en que lo dijo ("mañana" ¿de cuándo?)
+            when = dict(con.execute("SELECT id, created FROM facts").fetchall())
+        dated = lambda i, t: f"{t} (lo dijo el {expiry._created(when.get(i)):%d/%m})" if expiry.valid_days(t) and expiry._created(when.get(i)) else t
+        block += " Lo que ya sabés de ale: " + "; ".join(dated(i, t) for i, t in known) + "."
     return block
 
 
@@ -115,7 +124,7 @@ def _words(text):
 def find(spoken):
     """El recuerdo que más palabras comparte con lo dicho, o None."""
     want = _words(spoken)
-    scored = [(len(want & _words(t)), i, t) for i, t in facts()]
+    scored = [(len(want & _words(t)), i, t) for i, t in facts(include_expired=True)]
     best = max(scored, default=(0, None, None))
     return best[1:] if best[0] else None
 
@@ -147,7 +156,7 @@ def handle(text):
     """Guardar ("acordate que..."), ver ("¿qué sabés de mí?") y borrar ("olvidate de...") recuerdos."""
     t = text.strip("¡¿ ")
     if FORGET_ALL.search(t):
-        known = facts()
+        known = facts(include_expired=True)
         if not known:
             return "No tengo nada guardado de vos.", None
         return confirm.ask(f"¿Me olvido de las {len(known)} cosas que sé de vos?",

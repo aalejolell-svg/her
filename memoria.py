@@ -12,7 +12,7 @@ import memory
 
 def main(args):
     if not args:
-        known = memory.facts()
+        known = memory.facts(include_expired=True)
         if not known:
             print("Her todavía no sabe nada de vos.")
         for fact_id, text in known:
@@ -23,8 +23,8 @@ def main(args):
         memory.edit(int(rest[0]), rest[1])
         print(f"Recuerdo {rest[0]} cambiado.")
     elif cmd == "borrar" and rest == ["todo"]:
-        if input(f"¿Borrar los {len(memory.facts())} recuerdos? (s/n) ").strip().lower() == "s":
-            memory.delete([i for i, _ in memory.facts()])
+        if input(f"¿Borrar los {len(memory.facts(include_expired=True))} recuerdos? (s/n) ").strip().lower() == "s":
+            memory.delete([i for i, _ in memory.facts(include_expired=True)])
             print("Borrados.")
     elif cmd == "borrar" and rest and all(r.isdigit() for r in rest):
         memory.delete([int(r) for r in rest])
