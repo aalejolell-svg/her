@@ -117,4 +117,13 @@
 - **242 · Reuniones:** "tengo reunión con Laura mañana a las 10 sobre el presupuesto" (aviso 15 min antes), "prepará la reunión con Laura" (lo que Her sabe + 3 puntos), "¿qué reuniones tengo?".
 - ⚠ Una prueba de "copiame el teléfono" pisó tu portapapeles real con un número de prueba.
 
-**Próximo (si se corta la sesión):** nivel 3: 238 Viajes, 239 Actividades, 258 Seguridad, 260 Permisos, 365 Científico, 374 Creatividad, 4-12 razonamiento/planes, 156-171 automatizaciones, 173-190 investigación web…; después nivel 4; al final VISION.md fase 2 (57-61).
+## Tanda 14 — nivel 3: 238, 239, 258, 260, 365 (qué probar)
+- **238 · Viajes:** "me voy de viaje a Córdoba del 15 al 20 de enero", "para el viaje llevar pasaporte, cargador y protector solar", "ya guardé el cargador", "¿qué me falta llevar?", "el 16 en Córdoba: subir al Champaquí", "¿cómo es el itinerario del viaje?", "¿cuánto falta para el viaje?". El día antes te avisa a la mañana con lo que falta guardar.
+- **239 · Actividades:** "estoy aburrido", "¿qué hago esta tarde?", "¿qué hago este finde?" → 3 ideas según hora, clima y tus gustos (si le dijiste "recordá que me gusta…"); "otra idea", "algo gratis".
+- **258 · Seguridad:** "¿la compu está segura?", "¿anda el antivirus?", "¿cómo está el firewall?" → Defender, firmas, último análisis, firewall y amenazas del mes. Solo mira, nunca cambia nada.
+- **260 · Permisos:** "¿qué podés hacer sin preguntarme?", "podés mover archivos sin preguntarme" (te pide confirmación), "no quiero que cierres programas", "preguntame antes de cerrar programas". También "¿qué apps tienen permiso para el micrófono?" (Windows no guarda quién lo usó).
+- **365 · Científica:** "seno de 30", "coseno de 60", "seno de pi/2", "arcoseno de 0,5", "logaritmo de 1000", "ln de 10", "logaritmo en base 2 de 8", "factorial de 6", "combinaciones de 10 tomadas de a 3", "cuánto es pi por 2".
+- Arreglo de paso: "anotá un pendiente para hoy: X" ya no guarda ": X".
+- ⚠ Durante una prueba de viajes, la frase "volver a la playa" le llegó a la música y tocó tu Spotify real ("no me hizo caso"). Ya no pasa: viajes se fija antes.
+
+**Próximo (si se corta la sesión):** nivel 3: 374 Creatividad, 4-12 razonamiento/planes, 156-171 automatizaciones, 173-190 investigación web, y el resto de nivel 3; después nivel 4; al final VISION.md fase 2 (57-61).
