@@ -23,6 +23,7 @@ TOOLS = {
     "stop": ("Control", "Parar todo", "pará todo", "R1"),
     "wake": ("Control", "Palabra de activación", "¿te tengo que llamar por tu nombre?", "R0"),
     "presence": ("Control", "Despedida y no molestar", "no molestes", "R1"),
+    "recovery": ("Her", "Qué falló y reintentar", "¿qué falló?", "R0"),
     "metrics": ("Her", "Métricas internas", "¿qué tan rápido estás?", "R0"),
     "selfdesc": ("Her", "Quién es y qué hace", "¿qué podés hacer?", "R0"),
     "privacy": ("Her", "Privacidad", "esto es privado", "R1"),
